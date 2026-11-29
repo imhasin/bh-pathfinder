@@ -37,6 +37,22 @@ def _is_privileged(graph: BHGraph, nid: str) -> bool:
     return False
 
 
+def _is_domain_controller(graph: BHGraph, nid: str) -> bool:
+    """Collector output has no boolean 'isdc' property on Computer objects
+    in practice - a DC is identified the same way BloodHound itself does,
+    by membership in the built-in DOMAIN CONTROLLERS group (which
+    computers get via PrimaryGroupSID, or explicit group membership)."""
+    props = graph.g.nodes.get(nid, {}).get("props", {})
+    if _ci_bool(props, "isdc"):
+        return True
+    for _, dst, k in graph.g.out_edges(nid, keys=True):
+        if k == "MemberOf":
+            name = (graph.g.nodes.get(dst, {}).get("name") or "").upper()
+            if "DOMAIN CONTROLLERS" in name:
+                return True
+    return False
+
+
 def find_quick_wins(graph: BHGraph) -> list[QuickWin]:
     wins: list[QuickWin] = []
     g = graph.g
@@ -106,8 +122,7 @@ def find_quick_wins(graph: BHGraph) -> list[QuickWin]:
         props = data.get("props", {})
 
         if data.get("unconstrained_delegation") or _ci_bool(props, "unconstraineddelegation"):
-            is_dc = _ci_bool(props, "isdc")
-            if not is_dc:
+            if not _is_domain_controller(graph, nid):
                 wins.append(QuickWin(
                     title="Computer configured for unconstrained delegation",
                     severity="critical",
