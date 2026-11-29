@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bh-pathfinder"
+version = "0.1.0"
+description = "Standalone BloodHound quick-win hunter and Domain Admins path finder for bloodhound-python / SharpHound(CE) / nxc bloodhound output, with plain-English per-hop explanations"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+neo4j = ["neo4j>=5.0"]
+
+[project.scripts]
+bh-pathfinder = "bh_pathfinder.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bh_pathfinder"]

@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .graphmodel import BHGraph
+from .ingest import load
+from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
+from .quickwins import find_quick_wins
+from .render import render_path, render_quick_wins, render_shortcut
+
+
+def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | None) -> None:
+    names: list[str] = []
+    if owned_args:
+        names.extend(owned_args)
+    if owned_file:
+        with open(owned_file, encoding="utf-8") as fh:
+            names.extend(line.strip() for line in fh if line.strip() and not line.startswith("#"))
+    for n in names:
+        if not graph.mark_owned(n):
+            print(f"[!] warning: couldn't find a node matching owned principal '{n}'", file=sys.stderr)
+
+
+def _build_graph(args) -> BHGraph:
+    if args.neo4j_uri:
+        from .neo4j_source import fetch_graph_from_neo4j
+        return fetch_graph_from_neo4j(args.neo4j_uri, args.neo4j_user, args.neo4j_password, args.neo4j_database)
+    if not args.data:
+        print("error: provide at least one --data zip/json/dir, or use --neo4j-uri", file=sys.stderr)
+        sys.exit(2)
+    return load(args.data)
+
+
+def cmd_stats(args) -> None:
+    graph = _build_graph(args)
+    _load_owned(graph, args.owned, args.owned_file)
+    stats = graph.stats()
+    print(f"Nodes: {stats['nodes']}  Edges: {stats['edges']}  Owned: {stats['owned']}")
+    for t, c in sorted(stats["by_type"].items()):
+        print(f"  {t}: {c}")
+    da_targets = graph.find_da_like_nodes()
+    print(f"\nHigh-value (Domain/Enterprise Admins-equivalent) groups found: {len(da_targets)}")
+    for t in da_targets:
+        print(f"  - {graph.display(t)}")
+
+
+def cmd_paths(args) -> None:
+    graph = _build_graph(args)
+    _load_owned(graph, args.owned, args.owned_file)
+
+    targets = graph.find_da_like_nodes()
+    if not targets:
+        print("No Domain Admins / Enterprise Admins-equivalent group found in this dataset.", file=sys.stderr)
+        sys.exit(1)
+
+    all_nodes = [n for n in graph.g.nodes if n not in targets]
+    owned = graph.owned_nodes()
+
+    outputs = []
+
+    if not args.owned_only:
+        res = shortest_path_hops(graph, all_nodes, targets)
+        if res:
+            outputs.append(render_path(graph, res, "Shortest path to Domain Admins (from any starting point)"))
+            shortcut = find_shortcut(graph, res, targets)
+            if shortcut:
+                outputs.append(render_shortcut(graph, shortcut, res))
+        else:
+            outputs.append("No path to Domain Admins found from any node in this dataset.")
+
+    if owned:
+        res = shortest_path_hops(graph, owned, targets)
+        if res:
+            outputs.append(render_path(graph, res, "Shortest path to Domain Admins FROM OWNED OBJECTS"))
+            shortcut = find_shortcut(graph, res, targets)
+            if shortcut:
+                outputs.append(render_shortcut(graph, shortcut, res))
+            if args.stealth:
+                stealth_res = stealthiest_path(graph, owned, targets)
+                if stealth_res and stealth_res.nodes != res.nodes:
+                    outputs.append(render_path(
+                        graph, stealth_res,
+                        "Quietest (risk-weighted) path to Domain Admins from owned objects",
+                    ))
+        else:
+            outputs.append("No path to Domain Admins found from any currently-owned object.")
+    elif not args.owned_only:
+        outputs.append("\n(No owned objects marked - pass --owned <name> or --owned-file to also "
+                        "compute a path from your compromised foothold(s).)")
+
+    print(("\n" + "-" * 70 + "\n").join(outputs))
+
+
+def cmd_quickwins(args) -> None:
+    graph = _build_graph(args)
+    _load_owned(graph, args.owned, args.owned_file)
+    wins = find_quick_wins(graph)
+    print(render_quick_wins(wins))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="bh-pathfinder",
+        description="BloodHound quick-win hunter and Domain Admins path finder "
+                    "for bloodhound-python / SharpHound(CE) / nxc bloodhound output.",
+    )
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--data", action="append", metavar="PATH",
+                         help="BloodHound collector .zip, a single .json, or a directory of .json "
+                              "files. Repeatable to merge multiple collection runs.")
+    common.add_argument("--neo4j-uri", help="Read live from neo4j instead of files, e.g. bolt://127.0.0.1:7687")
+    common.add_argument("--neo4j-user", default="neo4j")
+    common.add_argument("--neo4j-password", default="")
+    common.add_argument("--neo4j-database", default="neo4j")
+    common.add_argument("--owned", action="append", metavar="NAME",
+                         help="Mark a principal as owned/compromised (name or SID). Repeatable.")
+    common.add_argument("--owned-file", metavar="FILE",
+                         help="File with one owned principal name/SID per line.")
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_stats = sub.add_parser("stats", parents=[common], help="Summarise the ingested graph.")
+    p_stats.set_defaults(func=cmd_stats)
+
+    p_paths = sub.add_parser("paths", parents=[common],
+                              help="Find shortest path(s) to Domain Admins.")
+    p_paths.add_argument("--owned-only", action="store_true",
+                          help="Only compute the path from owned objects, skip the any-source path.")
+    p_paths.add_argument("--stealth", action="store_true",
+                          help="Also compute the risk-weighted quietest path (owned-objects only).")
+    p_paths.set_defaults(func=cmd_paths)
+
+    p_qw = sub.add_parser("quickwins", parents=[common],
+                           help="Hunt for quick-win misconfigurations (Kerberoast/ASREPRoast/DCSync/etc).")
+    p_qw.set_defaults(func=cmd_quickwins)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

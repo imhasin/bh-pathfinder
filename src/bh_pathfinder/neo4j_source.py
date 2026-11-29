@@ -1,0 +1,97 @@
+"""
+Optional live-graph backend: read directly from the neo4j instance that
+BloodHound (legacy or CE) already loaded your collector data into, instead
+of re-parsing the zip/JSON yourself.
+
+This is more reliable whenever it's available: neo4j already has
+BloodHound's own derived edges (DCSync, transitive object control,
+cross-domain trust edges, ADCS edges in CE) computed and indexed, so you
+don't have to reimplement BloodHound's ingestion quirks - you just read
+the graph it already built. Falls back to file ingestion when no neo4j
+connection is given.
+
+Requires the optional `neo4j` package: pip install bh-pathfinder[neo4j]
+"""
+
+from __future__ import annotations
+
+from .graphmodel import BHGraph
+
+# Edge kinds BloodHound CE's schema marks as traversable for attack-path
+# purposes (ACL abuse, session/logon, delegation, group membership,
+# credential-material edges). Kept in sync with explain.EDGE_INFO.
+TRAVERSABLE_EDGE_KINDS = [
+    "MemberOf", "AdminTo", "CanRDP", "CanPSRemote", "ExecuteDCOM", "SQLAdmin",
+    "HasSession", "Owns", "GenericAll", "GenericWrite", "WriteOwner", "WriteDacl",
+    "AllExtendedRights", "ForceChangePassword", "AddMember", "AddSelf",
+    "AddAllowedToAct", "AllowedToAct", "AllowedToDelegate", "ReadLAPSPassword",
+    "ReadGMSAPassword", "DCSync", "GetChanges", "GetChangesAll", "AddKeyCredentialLink",
+    "WriteSPN", "WriteAccountRestrictions", "SyncLAPSPassword", "HasSIDHistory",
+    "Contains", "GPLink", "TrustedBy", "SameForestTrust",
+]
+
+
+def _require_driver():
+    try:
+        import neo4j  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(
+            "The 'neo4j' package is required for --neo4j mode. "
+            "Install it with: pipx inject bh-pathfinder neo4j"
+        ) from exc
+    return neo4j
+
+
+def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "neo4j") -> BHGraph:
+    """Pull every node and every traversable-kind relationship out of a
+    live BloodHound neo4j database into a BHGraph, so the same
+    pathfinding/quickwin/explanation code works on both file-ingested and
+    live data."""
+    neo4j = _require_driver()
+    graph = BHGraph()
+
+    driver = neo4j.GraphDatabase.driver(uri, auth=(user, password))
+    try:
+        with driver.session(database=database) as session:
+            node_result = session.run(
+                "MATCH (n) WHERE n.objectid IS NOT NULL "
+                "RETURN n.objectid AS oid, labels(n) AS labels, n.name AS name, "
+                "n.enabled AS enabled, n.highvalue AS highvalue, n.admincount AS admincount, "
+                "n.hasspn AS hasspn, n.dontreqpreauth AS dontreqpreauth, "
+                "n.unconstraineddelegation AS unconstraineddelegation, "
+                "n.pwdneverexpires AS pwdneverexpires, n.haslaps AS haslaps, "
+                "n.isdc AS isdc"
+            )
+            for rec in node_result:
+                labels = [l for l in (rec["labels"] or []) if l not in ("Base",)]
+                node_type = labels[0] if labels else "Base"
+                props = {
+                    "hasspn": rec["hasspn"],
+                    "dontreqpreauth": rec["dontreqpreauth"],
+                    "unconstraineddelegation": rec["unconstraineddelegation"],
+                    "pwdneverexpires": rec["pwdneverexpires"],
+                    "haslaps": rec["haslaps"],
+                    "isdc": rec["isdc"],
+                }
+                graph.add_node(
+                    rec["oid"], node_type, rec["name"] or rec["oid"],
+                    enabled=rec["enabled"],
+                    highvalue=bool(rec["highvalue"]),
+                    admincount=bool(rec["admincount"]),
+                    props={k: v for k, v in props.items() if v is not None},
+                )
+                if rec["unconstraineddelegation"]:
+                    graph.g.nodes[rec["oid"].upper()]["unconstrained_delegation"] = True
+
+            kinds_literal = "[" + ", ".join(f"'{k}'" for k in TRAVERSABLE_EDGE_KINDS) + "]"
+            edge_result = session.run(
+                f"MATCH (a)-[r]->(b) WHERE type(r) IN {kinds_literal} "
+                "AND a.objectid IS NOT NULL AND b.objectid IS NOT NULL "
+                "RETURN a.objectid AS src, b.objectid AS dst, type(r) AS kind"
+            )
+            for rec in edge_result:
+                graph.add_edge(rec["src"], rec["dst"], rec["kind"])
+    finally:
+        driver.close()
+
+    return graph

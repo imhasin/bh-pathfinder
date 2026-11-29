@@ -1,0 +1,157 @@
+"""
+Thin wrapper around a networkx MultiDiGraph holding a BloodHound-style graph.
+
+Node id = ObjectIdentifier (SID/GUID string), always uppercase.
+Node attrs: type (User/Computer/Group/Domain/GPO/OU/Container), name
+(display name, usually name@DOMAIN), owned (bool), enabled (bool or None
+if not applicable), highvalue (bool), props (dict of raw properties).
+
+Edge: (src_id, dst_id, key=edge_type) with attrs: type=edge_type.
+Direction always matches BloodHound's convention: the edge points from the
+principal that HOLDS the capability to the object/principal it affects
+(e.g. User -[AdminTo]-> Computer, User -[MemberOf]-> Group,
+Computer -[HasSession]-> User).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import networkx as nx
+
+
+HIGH_VALUE_GROUP_NAME_HINTS = (
+    "DOMAIN ADMINS",
+    "ENTERPRISE ADMINS",
+    "ADMINISTRATORS",
+    "SCHEMA ADMINS",
+    "BUILTIN\\ADMINISTRATORS",
+)
+
+
+@dataclass
+class BHGraph:
+    g: nx.MultiDiGraph = field(default_factory=nx.MultiDiGraph)
+    # ObjectIdentifier (upper) -> node id, for fast dedupe
+    domain_sid: str | None = None
+
+    def add_node(
+        self,
+        object_id: str,
+        node_type: str,
+        name: str,
+        *,
+        enabled: bool | None = None,
+        highvalue: bool = False,
+        admincount: bool = False,
+        props: dict | None = None,
+    ) -> None:
+        if not object_id:
+            return
+        oid = object_id.upper()
+        if self.g.has_node(oid):
+            # merge - a full object record (this call) always wins over an
+            # earlier placeholder created by ensure_node() (whose name is
+            # just the raw object id, since it had nothing else to go on).
+            existing = self.g.nodes[oid]
+            is_placeholder = existing.get("name") in (None, "", oid, object_id)
+            if name and (is_placeholder or not existing.get("name")):
+                existing["name"] = name
+            if node_type and (is_placeholder or existing.get("type") in (None, "Base")):
+                existing["type"] = node_type
+            if enabled is not None:
+                existing["enabled"] = enabled
+            existing["highvalue"] = existing.get("highvalue") or highvalue
+            existing["admincount"] = existing.get("admincount") or admincount
+            if props:
+                existing.setdefault("props", {}).update(props)
+            return
+        self.g.add_node(
+            oid,
+            type=node_type,
+            name=name or oid,
+            owned=False,
+            enabled=enabled,
+            highvalue=highvalue,
+            admincount=admincount,
+            props=props or {},
+        )
+
+    def ensure_node(self, object_id: str, node_type: str = "Base", name: str | None = None) -> str:
+        """Add a placeholder node if it doesn't exist yet (e.g. referenced
+        by an ACE/membership before its own object was ingested), return
+        the normalised id."""
+        if not object_id:
+            return object_id
+        oid = object_id.upper()
+        if not self.g.has_node(oid):
+            self.add_node(oid, node_type, name or oid)
+        return oid
+
+    def add_edge(self, src: str, dst: str, edge_type: str, *, source_props: dict | None = None) -> None:
+        if not src or not dst:
+            return
+        src = self.ensure_node(src)
+        dst = self.ensure_node(dst)
+        if src == dst:
+            return
+        if self.g.has_edge(src, dst, key=edge_type):
+            return
+        self.g.add_edge(src, dst, key=edge_type, type=edge_type, source_props=source_props or {})
+
+    def mark_owned(self, object_id_or_name: str) -> bool:
+        """Mark a node owned by exact ObjectIdentifier, or by case-insensitive
+        name match. Returns True if a node was found and marked."""
+        needle = object_id_or_name.strip()
+        oid = needle.upper()
+        if self.g.has_node(oid):
+            self.g.nodes[oid]["owned"] = True
+            return True
+        needle_low = needle.lower()
+        found = False
+        for nid, data in self.g.nodes(data=True):
+            name = (data.get("name") or "").lower()
+            if name == needle_low or name.split("@")[0] == needle_low:
+                data["owned"] = True
+                found = True
+        return found
+
+    def owned_nodes(self) -> list[str]:
+        return [n for n, d in self.g.nodes(data=True) if d.get("owned")]
+
+    def find_da_like_nodes(self) -> list[str]:
+        """Find Domain Admins / Enterprise Admins / BUILTIN\\Administrators
+        equivalent groups - the conventional 'high value' pathfinding
+        target set, same ones BloodHound's default queries use."""
+        targets = []
+        for nid, data in self.g.nodes(data=True):
+            if data.get("type") != "Group":
+                continue
+            name = (data.get("name") or "").upper()
+            if data.get("highvalue") or any(h in name for h in HIGH_VALUE_GROUP_NAME_HINTS):
+                targets.append(nid)
+        return targets
+
+    def display(self, nid: str) -> str:
+        if not self.g.has_node(nid):
+            return nid
+        data = self.g.nodes[nid]
+        return f"{data.get('type', '?')} {data.get('name', nid)}"
+
+    def node_count(self) -> int:
+        return self.g.number_of_nodes()
+
+    def edge_count(self) -> int:
+        return self.g.number_of_edges()
+
+    def stats(self) -> dict:
+        types: dict[str, int] = {}
+        for _, data in self.g.nodes(data=True):
+            t = data.get("type", "?")
+            types[t] = types.get(t, 0) + 1
+        return {
+            "nodes": self.node_count(),
+            "edges": self.edge_count(),
+            "by_type": types,
+            "owned": len(self.owned_nodes()),
+        }
