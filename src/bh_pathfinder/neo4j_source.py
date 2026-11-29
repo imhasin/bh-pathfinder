@@ -95,3 +95,30 @@ def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "
         driver.close()
 
     return graph
+
+
+def persist_owned_in_neo4j(
+    uri: str, user: str, password: str, database: str, object_ids: list[str],
+) -> int:
+    """Write n.owned = true onto the given nodes in the live neo4j database,
+    the same property BloodHound's own GUI sets when you click "Mark as
+    Owned" on a node - so a foothold you tell bh-pathfinder about also
+    shows up as owned back in the BloodHound UI, instead of only mattering
+    for this one run. Returns how many nodes were actually matched/updated."""
+    if not object_ids:
+        return 0
+    neo4j = _require_driver()
+    driver = neo4j.GraphDatabase.driver(uri, auth=(user, password))
+    try:
+        with driver.session(database=database) as session:
+            result = session.run(
+                "UNWIND $oids AS oid "
+                "MATCH (n {objectid: oid}) "
+                "SET n.owned = true "
+                "RETURN count(n) AS updated",
+                oids=[oid.upper() for oid in object_ids],
+            )
+            record = result.single()
+            return int(record["updated"]) if record else 0
+    finally:
+        driver.close()

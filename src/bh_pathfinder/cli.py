@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from .colors import Painter, resolve_color_enabled
 from .graphmodel import BHGraph
 from .ingest import load
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
@@ -22,6 +23,22 @@ def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | 
             print(f"[!] warning: couldn't find a node matching owned principal '{n}'", file=sys.stderr)
 
 
+def _maybe_persist_owned(graph: BHGraph, args) -> None:
+    if not getattr(args, "persist_owned", False):
+        return
+    if not args.neo4j_uri:
+        print("[!] warning: --persist-owned only applies with --neo4j-uri, ignoring", file=sys.stderr)
+        return
+    owned = graph.owned_nodes()
+    if not owned:
+        return
+    from .neo4j_source import persist_owned_in_neo4j
+    updated = persist_owned_in_neo4j(
+        args.neo4j_uri, args.neo4j_user, args.neo4j_password, args.neo4j_database, owned,
+    )
+    print(f"[+] persisted owned=true on {updated} node(s) in neo4j", file=sys.stderr)
+
+
 def _build_graph(args) -> BHGraph:
     if args.neo4j_uri:
         from .neo4j_source import fetch_graph_from_neo4j
@@ -32,9 +49,14 @@ def _build_graph(args) -> BHGraph:
     return load(args.data)
 
 
+def _painter(args) -> Painter:
+    return Painter(enabled=resolve_color_enabled(args.color))
+
+
 def cmd_stats(args) -> None:
     graph = _build_graph(args)
     _load_owned(graph, args.owned, args.owned_file)
+    _maybe_persist_owned(graph, args)
     stats = graph.stats()
     print(f"Nodes: {stats['nodes']}  Edges: {stats['edges']}  Owned: {stats['owned']}")
     for t, c in sorted(stats["by_type"].items()):
@@ -48,6 +70,8 @@ def cmd_stats(args) -> None:
 def cmd_paths(args) -> None:
     graph = _build_graph(args)
     _load_owned(graph, args.owned, args.owned_file)
+    _maybe_persist_owned(graph, args)
+    p = _painter(args)
 
     targets = graph.find_da_like_nodes()
     if not targets:
@@ -62,26 +86,26 @@ def cmd_paths(args) -> None:
     if not args.owned_only:
         res = shortest_path_hops(graph, all_nodes, targets)
         if res:
-            outputs.append(render_path(graph, res, "Shortest path to Domain Admins (from any starting point)"))
+            outputs.append(render_path(graph, res, "Shortest path to Domain Admins (from any starting point)", p))
             shortcut = find_shortcut(graph, res, targets)
             if shortcut:
-                outputs.append(render_shortcut(graph, shortcut, res))
+                outputs.append(render_shortcut(graph, shortcut, res, p))
         else:
             outputs.append("No path to Domain Admins found from any node in this dataset.")
 
     if owned:
         res = shortest_path_hops(graph, owned, targets)
         if res:
-            outputs.append(render_path(graph, res, "Shortest path to Domain Admins FROM OWNED OBJECTS"))
+            outputs.append(render_path(graph, res, "Shortest path to Domain Admins FROM OWNED OBJECTS", p))
             shortcut = find_shortcut(graph, res, targets)
             if shortcut:
-                outputs.append(render_shortcut(graph, shortcut, res))
+                outputs.append(render_shortcut(graph, shortcut, res, p))
             if args.stealth:
                 stealth_res = stealthiest_path(graph, owned, targets)
                 if stealth_res and stealth_res.nodes != res.nodes:
                     outputs.append(render_path(
                         graph, stealth_res,
-                        "Quietest (risk-weighted) path to Domain Admins from owned objects",
+                        "Quietest (risk-weighted) path to Domain Admins from owned objects", p,
                     ))
         else:
             outputs.append("No path to Domain Admins found from any currently-owned object.")
@@ -95,8 +119,9 @@ def cmd_paths(args) -> None:
 def cmd_quickwins(args) -> None:
     graph = _build_graph(args)
     _load_owned(graph, args.owned, args.owned_file)
+    _maybe_persist_owned(graph, args)
     wins = find_quick_wins(graph)
-    print(render_quick_wins(wins))
+    print(render_quick_wins(wins, _painter(args)))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -117,6 +142,14 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Mark a principal as owned/compromised (name or SID). Repeatable.")
     common.add_argument("--owned-file", metavar="FILE",
                          help="File with one owned principal name/SID per line.")
+    common.add_argument("--persist-owned", action="store_true",
+                         help="With --neo4j-uri: also write owned=true onto the matched nodes in "
+                              "the live database (the same property BloodHound's GUI sets via "
+                              "'Mark as Owned'), not just use them for this run.")
+    common.add_argument("--color", choices=["auto", "always", "never"], default="auto",
+                         help="Colour output by severity/edge-cost (green=free/passive, cyan=quiet, "
+                              "yellow=active ACL/DCSync abuse, red=loud/high-impact). "
+                              "'auto' (default) colours only when stdout is a terminal; respects NO_COLOR.")
 
     sub = parser.add_subparsers(dest="command", required=True)
 

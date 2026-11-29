@@ -60,11 +60,30 @@ bh-pathfinder paths --data domain1.zip --data domain2.zip --owned-file owned.txt
 # of re-parsing files
 bh-pathfinder paths --neo4j-uri bolt://127.0.0.1:7687 --neo4j-user neo4j \
     --neo4j-password bloodhoundcommunityedition --owned jdoe
+
+# Same, but also write owned=true back onto those nodes in the live neo4j
+# DB (the same property BloodHound's GUI sets via "Mark as Owned"), so it
+# shows as owned in the BloodHound UI too, not just for this one run
+bh-pathfinder paths --neo4j-uri bolt://127.0.0.1:7687 \
+    --neo4j-password bloodhoundcommunityedition --owned jdoe --persist-owned
+
+# Force colour even when piped, or force it off
+bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color always
+bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color never
 ```
 
 `--owned <name>` (repeatable) or `--owned-file <path>` (one name/SID per
 line, `#` comments allowed) mark principals as already compromised, so the
 "from owned objects" search has a starting point.
+
+Output is colour-coded by terminal by default (auto-detected, respects
+`NO_COLOR`; override with `--color always`/`--color never`): edges are
+coloured by operational cost tier - green for free/passive edges (group
+membership, sessions), cyan for quiet credential-material reads (LAPS,
+gMSA, shadow creds), yellow for active ACL/DCSync abuse, red for
+loud/high-impact edges (password resets, GPO pushes, trust abuse) - and
+quick-win severities get the same red/yellow/cyan treatment. Owned nodes
+are bold green, Tier-0 targets are bold red.
 
 ## Example output
 
@@ -75,6 +94,7 @@ Shortest path to Domain Admins FROM OWNED OBJECTS
 Start:  User JDOE@CORP.LOCAL
 End:    Group DOMAIN ADMINS@CORP.LOCAL
 Length: 5 hop(s)  (2 noisy)
+Flow:   JDOE@CORP.LOCAL -[MemberOf]-> HELPDESK@CORP.LOCAL -[GenericAll]-> IT SUPPORT@CORP.LOCAL -[AdminTo]-> WS02.CORP.LOCAL -[HasSession]-> ADMIN_ALICE@CORP.LOCAL -[MemberOf]-> DOMAIN ADMINS@CORP.LOCAL
 
 Hop 1: [MemberOf] User JDOE@CORP.LOCAL -> Group HELPDESK@CORP.LOCAL
   User JDOE@CORP.LOCAL is a member of Group HELPDESK@CORP.LOCAL.
@@ -103,6 +123,12 @@ has a direct [DCSync] edge straight to Domain CORP.LOCAL - a second
 high-value target reachable for free once you're that far along this path.
   ...
 ```
+
+The `Flow:` line is a single-line, left-to-right node-and-arrow chain -
+the same shape BloodHound's own graph view reads - so you get the whole
+path at a glance before the per-hop breakdown. In a real terminal
+everything above is also colour-coded (edges by cost tier, owned nodes in
+bold green, the Domain Admins target in bold red).
 
 ## How the pathfinding works, and what it improves on
 

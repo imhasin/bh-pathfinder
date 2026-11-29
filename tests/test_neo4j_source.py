@@ -57,12 +57,14 @@ EDGE_ROWS = [
 
 
 class FakeResult(list):
-    pass
+    def single(self):
+        return self[0] if self else None
 
 
 class FakeSession:
     def __init__(self):
         self.queries = []
+        self.set_owned_calls = []
 
     def __enter__(self):
         return self
@@ -72,6 +74,11 @@ class FakeSession:
 
     def run(self, query, *args, **kwargs):
         self.queries.append(query)
+        if "SET n.owned" in query:
+            oids = kwargs.get("oids", [])
+            self.set_owned_calls.append(oids)
+            matched = {row["oid"] for row in NODE_ROWS} & set(oids)
+            return FakeResult([{"updated": len(matched)}])
         if "labels(n)" in query:
             return FakeResult(NODE_ROWS)
         return FakeResult(EDGE_ROWS)
@@ -117,6 +124,17 @@ def main() -> None:
     dcsync_wins = [w for w in wins if "DCSync" in w.title]
     assert len(dcsync_wins) == 1, f"expected the non-obvious DCSync quick win, got {wins}"
 
+    # --persist-owned: writing owned=true back onto the live graph.
+    with mock.patch.dict(sys.modules, {"neo4j": fake_neo4j_module}):
+        from bh_pathfinder.neo4j_source import persist_owned_in_neo4j
+        updated = persist_owned_in_neo4j(
+            "bolt://fake:7687", "neo4j", "pass", "neo4j", graph.owned_nodes(),
+        )
+    assert updated == 1, f"expected 1 node persisted as owned, got {updated}"
+    assert fake_driver._session.set_owned_calls, "expected a SET n.owned query to have run"
+    assert fake_driver._session.set_owned_calls[-1] == [sid("1600")], fake_driver._session.set_owned_calls
+
+    print(f"  persisted owned=true on {updated} node(s) in neo4j: {fake_driver._session.set_owned_calls[-1]}")
     print("All neo4j_source mock assertions passed:")
     print(f"  nodes={graph.node_count()} edges={graph.edge_count()}")
     print(f"  jdoe -> DA path: {' -> '.join(edge_sequence)} ({result.length} hops)")

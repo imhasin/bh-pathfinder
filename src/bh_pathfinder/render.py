@@ -1,31 +1,70 @@
 """
-Turn a PathResult / QuickWin list into human-readable sentences.
+Turn a PathResult / QuickWin list into human-readable sentences, with
+optional ANSI colour keyed to compromise severity (see colors.py) and a
+BloodHound-GUI-style arrow chain summarising the whole path at a glance
+before the per-hop breakdown.
 """
 
 from __future__ import annotations
 
+from .colors import Painter
 from .explain import get_edge_info
 from .graphmodel import BHGraph
 from .pathfinding import PathResult
 from .quickwins import QuickWin
 
+_NOOP_PAINTER = Painter(enabled=False)
 
-def render_path(graph: BHGraph, result: PathResult, title: str) -> str:
+
+def _short_name(graph: BHGraph, nid: str) -> str:
+    return graph.g.nodes.get(nid, {}).get("name", nid)
+
+
+def render_flow_line(graph: BHGraph, result: PathResult, painter: Painter | None = None) -> str:
+    """A single-line node-and-arrow chain, the same shape BloodHound's own
+    graph view reads left-to-right: Node -[edge]-> Node -[edge]-> Node."""
+    p = painter or _NOOP_PAINTER
+    high_value = set(graph.find_da_like_nodes())
+    owned = set(graph.owned_nodes())
+
+    def colored_node(nid: str) -> str:
+        data = graph.g.nodes.get(nid, {})
+        return p.node(_short_name(graph, nid), data.get("type", "Base"),
+                      owned=nid in owned, target=nid in high_value)
+
+    pieces = [colored_node(result.nodes[0])]
+    for hop in result.hops:
+        cost = get_edge_info(hop.edge_type).cost
+        pieces.append(f" {p.edge(f'-[{hop.edge_type}]->', cost)} ")
+        pieces.append(colored_node(hop.dst))
+    return "".join(pieces)
+
+
+def render_path(graph: BHGraph, result: PathResult, title: str, painter: Painter | None = None) -> str:
+    p = painter or _NOOP_PAINTER
+    high_value = set(graph.find_da_like_nodes())
+    owned = set(graph.owned_nodes())
+    start, end = result.nodes[0], result.nodes[-1]
+
     lines = [title, "=" * len(title), ""]
-    lines.append(f"Start:  {graph.display(result.nodes[0])}")
-    lines.append(f"End:    {graph.display(result.nodes[-1])}")
+    lines.append(f"Start:  {p.node(graph.display(start), graph.g.nodes.get(start, {}).get('type', 'Base'), owned=start in owned, target=start in high_value)}")
+    lines.append(f"End:    {p.node(graph.display(end), graph.g.nodes.get(end, {}).get('type', 'Base'), owned=end in owned, target=end in high_value)}")
     lines.append(f"Length: {result.length} hop(s)"
                  + (f"  ({result.noisy_hop_count()} noisy)" if result.hops else ""))
+    if result.hops:
+        lines.append(f"Flow:   {render_flow_line(graph, result, p)}")
     lines.append("")
     for i, hop in enumerate(result.hops, start=1):
         src_label = graph.display(hop.src)
         dst_label = graph.display(hop.dst)
         info = get_edge_info(hop.edge_type)
-        lines.append(f"Hop {i}: [{hop.edge_type}] {src_label} -> {dst_label}")
+        hop_header = f"Hop {i}: [{hop.edge_type}] {src_label} -> {dst_label}"
+        lines.append(p.edge(hop_header, info.cost))
         lines.append(f"  {info.sentence.format(source=src_label, target=dst_label, edge=hop.edge_type)}")
         lines.append(f"  How: {info.abuse.format(source=src_label, target=dst_label, edge=hop.edge_type)}")
         if info.noisy:
-            lines.append("  Note: this hop is likely to be noticed (lockout/reset/alert-worthy).")
+            lines.append(p.wrap("  Note: this hop is likely to be noticed (lockout/reset/alert-worthy).",
+                                 "bright_red", bold=True))
         lines.append("")
     if not result.hops:
         lines.append("(Owned object is already a direct member of the target - no hops needed.)")
@@ -33,27 +72,33 @@ def render_path(graph: BHGraph, result: PathResult, title: str) -> str:
     return "\n".join(lines)
 
 
-def render_shortcut(graph: BHGraph, shortcut, main_result: PathResult) -> str:
+def render_shortcut(graph: BHGraph, shortcut, main_result: PathResult, painter: Painter | None = None) -> str:
     if shortcut is None:
         return ""
+    p = painter or _NOOP_PAINTER
     info = get_edge_info(shortcut.edge_type)
     src_label = graph.display(shortcut.src)
     dst_label = graph.display(shortcut.dst)
-    return (
+    header = (
         f"Bonus target: {src_label} (hop {main_result.nodes.index(shortcut.src)} on the path above) "
         f"ALSO has a direct [{shortcut.edge_type}] edge straight to {dst_label} - a second "
-        f"high-value target reachable for free once you're that far along this path.\n"
+        f"high-value target reachable for free once you're that far along this path."
+    )
+    return (
+        f"{p.wrap(header, 'bright_red', bold=True)}\n"
         f"  {info.sentence.format(source=src_label, target=dst_label, edge=shortcut.edge_type)}\n"
         f"  How: {info.abuse.format(source=src_label, target=dst_label, edge=shortcut.edge_type)}\n"
     )
 
 
-def render_quick_wins(wins: list[QuickWin]) -> str:
+def render_quick_wins(wins: list[QuickWin], painter: Painter | None = None) -> str:
+    p = painter or _NOOP_PAINTER
     if not wins:
         return "No quick wins found in this dataset."
     lines = ["Quick wins", "==========", ""]
     for w in wins:
-        lines.append(f"[{w.severity.upper()}] {w.title} - {w.target}")
+        header = f"[{w.severity.upper()}] {w.title} - {w.target}"
+        lines.append(p.severity(header, w.severity))
         lines.append(f"  {w.detail}")
         lines.append(f"  Try: {w.command}")
         lines.append("")
