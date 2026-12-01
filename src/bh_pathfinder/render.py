@@ -103,3 +103,79 @@ def render_quick_wins(wins: list[QuickWin], painter: Painter | None = None) -> s
         lines.append(f"  Try: {w.command}")
         lines.append("")
     return "\n".join(lines)
+
+
+# --- misconfiguration audit ------------------------------------------------
+
+MAX_OBJECTS_COMPACT = 5
+
+
+def render_audit(result, painter: Painter | None = None, *, verbose: bool = False,
+                 summary_only: bool = False, min_severity: str = "info") -> str:
+    from .misconfigs import OUT_OF_SCOPE, SEVERITIES, SEVERITY_RANK
+
+    p = painter or _NOOP_PAINTER
+    cutoff = SEVERITY_RANK.get(min_severity, len(SEVERITIES) - 1)
+    findings = [f for f in result.findings if SEVERITY_RANK.get(f.severity, 9) <= cutoff]
+    by_sev = {s: [f for f in findings if f.severity == s] for s in SEVERITIES}
+
+    title = f"AD misconfiguration audit - {result.domain}"
+    lines = [title, "=" * len(title), ""]
+    counts = ", ".join(f"{n} {t.lower()}{'s' if n != 1 else ''}" for t, n in sorted(result.counts.items()))
+    if counts:
+        lines += [p.wrap(f"Data: {counts}", "grey"), ""]
+
+    lines.append("Summary by severity")
+    for s in SEVERITIES:
+        if SEVERITY_RANK[s] > cutoff:
+            continue
+        fs = by_sev[s]
+        n_obj = sum(len(f.objects) for f in fs)
+        label = p.severity(f"{s.upper():<8}", s)
+        lines.append(f"  {label} {len(fs):>3} finding(s)  {n_obj:>4} object(s)  {'#' * min(len(fs), 40)}")
+    lines.append("")
+
+    if not findings:
+        lines.append("No misconfigurations found by the checks this data can support.")
+    for s in SEVERITIES:
+        fs = by_sev.get(s) or []
+        if not fs:
+            continue
+        lines.append(p.severity(f"== {s.upper()} ({len(fs)}) ==", s))
+        for f in fs:
+            lines.append(p.severity(f"[{s.upper()}] {f.title} - {len(f.objects)} affected", s)
+                         + p.wrap(f"  {f.rule_id}", "grey"))
+            if summary_only:
+                continue
+            lines.append(f"  {f.detail}")
+            shown = f.objects if verbose else f.objects[:MAX_OBJECTS_COMPACT]
+            lines.extend(f"    - {o}" for o in shown)
+            if len(shown) < len(f.objects):
+                lines.append(f"    ... +{len(f.objects) - len(shown)} more (use -v to list all)")
+            lines.append(f"  Fix: {f.fix}")
+            if verbose and f.refs:
+                lines.append(f"  Refs: {'; '.join(f.refs)}")
+            lines.append("")
+        if summary_only:
+            lines.append("")
+
+    if verbose:
+        if result.skipped:
+            lines.append("Skipped (data not present in this collection)")
+            lines.extend(f"  - {what}: {why}" for what, why in result.skipped)
+            lines.append("")
+        lines.append("Not assessable from BloodHound data")
+        lines.extend(f"  - {what}: {why}" for what, why in OUT_OF_SCOPE)
+        lines.append("")
+    return "\n".join(lines)
+
+
+def audit_to_json(result) -> dict:
+    from dataclasses import asdict
+    from .misconfigs import SEVERITIES
+    return {
+        "domain": result.domain,
+        "summary": {s: sum(1 for f in result.findings if f.severity == s) for s in SEVERITIES},
+        "findings": [asdict(f) for f in result.findings],
+        "skipped": [{"check": a, "reason": b} for a, b in result.skipped],
+    }

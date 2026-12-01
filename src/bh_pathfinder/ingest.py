@@ -193,6 +193,7 @@ class Ingestor:
         primary_group = _ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None)
         if primary_group:
             self.graph.add_edge(oid, primary_group, "MemberOf")
+            self.graph.g.nodes[oid.upper()]["primarygroup"] = primary_group.upper()
 
         for spn_target in _ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=[]) or []:
             target_id = spn_target.get("ObjectIdentifier") if isinstance(spn_target, dict) else None
@@ -222,6 +223,12 @@ class Ingestor:
         primary_group = _ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None)
         if primary_group:
             self.graph.add_edge(oid, primary_group, "MemberOf")
+            self.graph.g.nodes[oid.upper()]["primarygroup"] = primary_group.upper()
+
+        for spn_target in _ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=[]) or []:
+            target_id = spn_target.get("ObjectIdentifier") if isinstance(spn_target, dict) else None
+            if target_id:
+                self.graph.add_edge(oid, target_id, "AllowedToDelegate")
 
         for entry in _results_list(obj, "LocalAdmins"):
             principal = entry.get("ObjectIdentifier") if isinstance(entry, dict) else entry
@@ -300,6 +307,15 @@ class Ingestor:
             if target:
                 self.graph.ensure_node(target, "Domain")
                 self.graph.add_edge(oid, target, "TrustedBy")
+        # keep the raw trust attributes (direction/type/SID filtering) for the audit
+        self.graph.g.nodes[oid.upper()]["trusts"] = [
+            t for t in (_ci_get(obj, "Trusts", "trusts", default=[]) or []) if isinstance(t, dict)
+        ]
+        for link in _ci_get(obj, "Links", "links", default=[]) or []:
+            gpo_id = link.get("GUID") if isinstance(link, dict) else None
+            if gpo_id:
+                self.graph.ensure_node(gpo_id, "GPO")
+                self.graph.add_edge(gpo_id, oid, "GPLink")
 
     def _ingest_gpo(self, obj: dict) -> None:
         oid, props = self._common_fields(obj)

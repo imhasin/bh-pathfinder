@@ -53,6 +53,7 @@ SEVERITY_COLOR = {
     "high": "red",
     "medium": "yellow",
     "low": "grey",
+    "info": "grey",
 }
 
 
