@@ -85,6 +85,7 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color ne
 | `stats` | Summarise the ingested graph — node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups it found. |
 | `paths` | Shortest path to Domain Admins from anywhere, plus the shortest path from your owned objects. The main command. |
 | `quickwins` | Scan node properties and ACL structure for misconfigs that are a complete win on their own (Kerberoast, AS-REP roast, DCSync, unconstrained delegation, broad-group ACLs) — no multi-hop path needed. |
+| `audit` | Broad misconfiguration scan (~30 checks across Privileged Accounts, Stale Objects, Trust & Delegation, Anomalies), cross-checked against PingCastle/Tenable/NSA-CISA/NVISO, with a severity summary and findings grouped critical to low. |
 
 ## Options
 
@@ -120,6 +121,9 @@ Common to every command — one input source is required:
 - **Looking for an instant win before committing to a path** → `quickwins`. Roastable
   privileged accounts, non-obvious DCSync holders, and broad-group ACLs are each a win by
   themselves.
+- **Want the whole hygiene picture, graded by severity** → `audit`. Stale admin accounts,
+  missing Protected Users membership, dangerous ACEs held by broad groups, delegation
+  exposure and similar, each with a source and a fix.
 - **Files vs. `--neo4j-uri`** → use `--data` for a collector dump you have on disk (the
   usual case). Use `--neo4j-uri` when BloodHound CE already loaded the data into a live
   neo4j and you want to read its ground truth; add `--persist-owned` to push your owned
