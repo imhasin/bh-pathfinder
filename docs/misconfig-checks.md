@@ -76,6 +76,17 @@ Obsolete-OS findings (`OS-OBSOLETE-*`, per OS family, DC variants one level high
 
 Checks need the matching property in the collection; ones that are missing (older collectors don't export `machineaccountquota`, `minpwdlength`, `lockoutthreshold`, etc.) are listed under "Skipped" in `audit -v` instead of being reported as clean.
 
+## Export columns
+
+Each finding exports one row per affected object (`--html` buttons, `--export-dir`, `--json`).
+Computers: name, operating system, enabled, domain controller, LAPS, last logon, password last set,
+unconstrained delegation, SID. Users: enabled, privileged, adminCount, password last set, last logon,
+password never expires, SPNs, SID (plus finding-specific columns such as `password_age_days`,
+`days_inactive`, `sid_history`, `member_of`, `logged_on_computer`). ACL / delegation findings:
+principal, principal type, right, target, target type, target tier. Domain / trust findings: setting and
+value, or trust type / direction / SID filtering. Free-text attributes (e.g. description) are
+deliberately excluded.
+
 ## Not assessable from BloodHound data
 
 - **SMB signing / SMBv1 / NTLMv1 / LDAP signing & channel binding** - host/DC configuration, not in BloodHound data (PingCastle S-SMB-v1, S-OldNtlm; NSA/CISA)
