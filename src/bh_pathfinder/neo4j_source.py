@@ -60,19 +60,23 @@ def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "
                 "n.hasspn AS hasspn, n.dontreqpreauth AS dontreqpreauth, "
                 "n.unconstraineddelegation AS unconstraineddelegation, "
                 "n.pwdneverexpires AS pwdneverexpires, n.haslaps AS haslaps, "
-                "n.isdc AS isdc"
+                "n.isdc AS isdc, properties(n) AS raw"
             )
             for rec in node_result:
                 labels = [l for l in (rec["labels"] or []) if l not in ("Base",)]
                 node_type = labels[0] if labels else "Base"
-                props = {
+                # full raw property map (pwdlastset, sidhistory, description, ...) so the
+                # audit command has the same data it gets from file ingestion
+                raw = rec.get("raw") if hasattr(rec, "get") else None
+                props = dict(raw) if isinstance(raw, dict) else {}
+                props.update({
                     "hasspn": rec["hasspn"],
                     "dontreqpreauth": rec["dontreqpreauth"],
                     "unconstraineddelegation": rec["unconstraineddelegation"],
                     "pwdneverexpires": rec["pwdneverexpires"],
                     "haslaps": rec["haslaps"],
                     "isdc": rec["isdc"],
-                }
+                })
                 graph.add_node(
                     rec["oid"], node_type, rec["name"] or rec["oid"],
                     enabled=rec["enabled"],

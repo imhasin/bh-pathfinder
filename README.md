@@ -53,6 +53,12 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --owned-fi
 # broad-group-ACL quick wins
 bh-pathfinder quickwins --data 20260101000000_bloodhound.zip
 
+# Misconfiguration audit (PingCastle-style checks), grouped by severity
+bh-pathfinder audit --data 20260101000000_bloodhound.zip
+bh-pathfinder audit --data 20260101000000_bloodhound.zip --summary           # counts + one line per finding
+bh-pathfinder audit --data 20260101000000_bloodhound.zip -v --min-severity high
+bh-pathfinder audit --data 20260101000000_bloodhound.zip --json > audit.json
+
 # Merge several collection runs (e.g. multiple domains) in one go
 bh-pathfinder paths --data domain1.zip --data domain2.zip --owned-file owned.txt
 
@@ -79,6 +85,7 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color ne
 | `stats` | Summarise the ingested graph — node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups it found. |
 | `paths` | Shortest path to Domain Admins from anywhere, plus the shortest path from your owned objects. The main command. |
 | `quickwins` | Scan node properties and ACL structure for misconfigs that are a complete win on their own (Kerberoast, AS-REP roast, DCSync, unconstrained delegation, broad-group ACLs) — no multi-hop path needed. |
+| `audit` | Defender-style misconfiguration report: ~55 PingCastle/Tenable/CISA-derived checks that BloodHound data can support, summarised and grouped Critical / High / Medium / Low / Info, each with a fix. |
 
 ## Options
 
@@ -101,6 +108,15 @@ Common to every command — one input source is required:
 | `--owned-only` | Skip the any-source path; only compute the path from owned objects. |
 | `--stealth` | Also compute the risk-weighted *quietest* route from owned objects (weighted Dijkstra over per-edge noise cost), even when it's a hop or two longer than the raw-shortest one. |
 
+`audit` only:
+
+| Option | Effect |
+|---|---|
+| `--summary` | Severity counts plus one line per finding, no detail. |
+| `-v`, `--verbose` | List every affected object (default shows 5), the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
+| `--min-severity {critical,high,medium,low,info}` | Hide findings below this level. |
+| `--json` | Machine-readable output (summary counts + findings). |
+
 ## Which command / flag, when
 
 - **New dataset, want a feel for it first** → `stats`. Confirms the collection parsed and
@@ -114,6 +130,9 @@ Common to every command — one input source is required:
 - **Looking for an instant win before committing to a path** → `quickwins`. Roastable
   privileged accounts, non-obvious DCSync holders, and broad-group ACLs are each a win by
   themselves.
+- **Want the full misconfiguration picture / something to hand to the domain owners** →
+  `audit`. Same data, but framed as findings with fixes and grouped by severity;
+  `--summary` for the one-screen version.
 - **Files vs. `--neo4j-uri`** → use `--data` for a collector dump you have on disk (the
   usual case). Use `--neo4j-uri` when BloodHound CE already loaded the data into a live
   neo4j and you want to read its ground truth; add `--persist-owned` to push your owned
@@ -234,6 +253,43 @@ configured for unconstrained delegation, and broad groups
 principal that *isn't* an obvious Tier-0 member, which is easy to miss by
 eye in a large BloodHound graph.
 
+### Misconfiguration audit
+
+`bh-pathfinder audit` reports what is misconfigured and how to fix it
+(`quickwins` is the same ground from the attacker's side). Checks are the
+overlap of PingCastle's healthcheck rules, Tenable's Indicators of Exposure
+and the NSA/CISA AD-compromise guidance, restricted to what BloodHound
+collects:
+
+- **Accounts** - Kerberoastable / AS-REP roastable (privileged = critical),
+  `PASSWD_NOTREQD`, never-expiring and very old privileged passwords, old
+  `krbtgt`, SIDHistory (same-domain/privileged = critical), primary-group
+  tricks, stale `adminCount`, privileged accounts not "sensitive" / not in
+  Protected Users, dormant and disabled-but-privileged accounts, passwords in
+  descriptions.
+- **Delegation** - unconstrained (non-DC), constrained/RBCD towards DCs,
+  protocol transition.
+- **Privileged groups** - Schema Admins, operator groups, DnsAdmins,
+  computers in admin groups, Pre-Windows 2000 Compatible Access, admin sprawl.
+- **ACLs / control paths** - non-Tier-0 DCSync, control over the domain,
+  Tier-0 groups, DCs, AdminSDHolder, admin accounts and the OUs holding them,
+  Everyone-like groups with rights / local admin / LAPS read, and GPOs applied
+  to the domain root, DC OU or admin OUs that non-Tier-0 principals can edit.
+- **Credential exposure** - Tier-0 sessions on non-DC machines.
+- **Computers / domain / trusts** - obsolete OS, missing LAPS, stale
+  computers, functional level, MachineAccountQuota, password policy, trusts
+  without SID filtering.
+
+Checks that need a property the collector didn't export (e.g.
+`machineaccountquota`, `minpwdlength` - recent SharpHound CE only) are listed
+under "Skipped" in `-v` rather than reported as clean. Severities colour
+through the same `--color` setting as everything else. Full check table,
+sources, and the list of PingCastle-style checks BloodHound can't see (SMB/LDAP
+signing, GPP passwords, DNS, patch level, ...) are in
+[`docs/misconfig-checks.md`](docs/misconfig-checks.md). In `--neo4j-uri`
+mode, primary-group and trust-attribute checks are unavailable (those aren't
+stored as node properties).
+
 ## Supported edges
 
 `MemberOf`, `AdminTo`, `CanRDP`, `CanPSRemote`, `ExecuteDCOM`, `SQLAdmin`,
@@ -265,9 +321,9 @@ bh-pathfinder quickwins --data tests/corp_local_sample.zip
 
 ## Limitations
 
-- ADCS edges (`ESC1`-`ESC14`-style certificate-template abuse) aren't
-  modelled - BloodHound CE's cert-template/CA nodes aren't ingested.
-  Run Certipy/`certipy-find` separately for AD CS attack surface.
+- AD CS (certificate template / CA) misconfigurations aren't audited or
+  modelled - BloodHound CE's cert-template/CA objects aren't ingested yet.
+  Run Certipy (`certipy find`) or PingCastle separately for AD CS.
 - Cross-forest/cross-domain trust abuse is represented structurally
   (`TrustedBy`/`SameForestTrust` edges exist and are explained) but not
   specially weighted or shortcut-detected beyond a normal edge.

@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 from .colors import Painter, resolve_color_enabled
 from .graphmodel import BHGraph
 from .ingest import load
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
+from .misconfigs import SEVERITIES, run_audit
 from .quickwins import find_quick_wins
-from .render import render_path, render_quick_wins, render_shortcut
+from .render import audit_to_json, render_audit, render_path, render_quick_wins, render_shortcut
 
 
 def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | None) -> None:
@@ -124,6 +126,16 @@ def cmd_quickwins(args) -> None:
     print(render_quick_wins(wins, _painter(args)))
 
 
+def cmd_audit(args) -> None:
+    graph = _build_graph(args)
+    result = run_audit(graph)
+    if args.json:
+        print(json.dumps(audit_to_json(result), indent=2))
+        return
+    print(render_audit(result, _painter(args), verbose=args.verbose, summary_only=args.summary,
+                       min_severity=args.min_severity))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bh-pathfinder",
@@ -167,6 +179,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_qw = sub.add_parser("quickwins", parents=[common],
                            help="Hunt for quick-win misconfigurations (Kerberoast/ASREPRoast/DCSync/etc).")
     p_qw.set_defaults(func=cmd_quickwins)
+
+    p_audit = sub.add_parser("audit", parents=[common],
+                             help="Audit for AD misconfigurations (PingCastle-style checks) from the "
+                                  "collected data, grouped by severity with a summary.")
+    p_audit.add_argument("-v", "--verbose", action="store_true",
+                         help="List every affected object, references, skipped checks and what "
+                              "BloodHound can't assess.")
+    p_audit.add_argument("--summary", action="store_true",
+                         help="Only the severity counts and one line per finding.")
+    p_audit.add_argument("--min-severity", choices=SEVERITIES, default="info",
+                         help="Hide findings below this severity (default: info).")
+    p_audit.add_argument("--json", action="store_true", help="Machine-readable output.")
+    p_audit.set_defaults(func=cmd_audit)
 
     return parser
 
