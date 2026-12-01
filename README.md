@@ -34,7 +34,36 @@ cd bh-pathfinder
 pipx install .
 ```
 
+Use a full clone (no `--depth 1`): the version is read from git history.
+
 This installs a `bh-pathfinder` command on your `PATH`.
+
+## Upgrade
+
+```bash
+pipx upgrade bh-pathfinder --include-injected
+```
+
+Pulls latest `main` and prints `upgraded package bh-pathfinder from <old> to <new>`.
+The version is derived from git (last `vX.Y.Z` tag + commits since, e.g.
+`X.Y.(Z+1).devN+g<hash>`), so every push is a new version and the upgrade can't
+silently no-op.
+
+`--include-injected` also upgrades anything added with `pipx inject`.
+
+Gotchas:
+
+- An install from before git-derived versions (stuck on a static version) needs
+  one `pipx upgrade` to move onto the new scheme; after that plain upgrades work.
+- If pipx ever says the package is *unchanged ... installed from the local
+  source* and suggests `pipx install --force bh-pathfinder`, don't run that: the tool
+  isn't on PyPI, so that resolves the bare name against PyPI, not this repo.
+  A clean rebuild from GitHub is:
+
+  ```bash
+  pipx install --force git+https://github.com/imhasin/bh-pathfinder.git
+  ```
+- Cutting a release: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Usage
 
