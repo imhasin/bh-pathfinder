@@ -72,6 +72,55 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color al
 bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color never
 ```
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `stats` | Summarise the ingested graph — node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups it found. |
+| `paths` | Shortest path to Domain Admins from anywhere, plus the shortest path from your owned objects. The main command. |
+| `quickwins` | Scan node properties and ACL structure for misconfigs that are a complete win on their own (Kerberoast, AS-REP roast, DCSync, unconstrained delegation, broad-group ACLs) — no multi-hop path needed. |
+
+## Options
+
+Common to every command — one input source is required:
+
+| Option | Effect |
+|---|---|
+| `--data PATH` | BloodHound `.zip`, a single `.json`, or a directory of `.json`. **Repeatable** to merge multiple collection runs. |
+| `--neo4j-uri URI` | Read live from neo4j instead of files, e.g. `bolt://127.0.0.1:7687`. |
+| `--neo4j-user` / `--neo4j-password` / `--neo4j-database` | neo4j connection details (default `neo4j` / empty / `neo4j`). |
+| `--owned NAME` | Mark a principal as owned/compromised (name or SID). **Repeatable.** |
+| `--owned-file FILE` | File with one owned principal per line (`#` comments allowed). |
+| `--persist-owned` | With `--neo4j-uri`: also write `owned=true` onto the matched nodes in the live DB (what BloodHound's "Mark as Owned" sets), so they show as owned in the UI too. |
+| `--color {auto,always,never}` | `auto` (default) colours only on a terminal and respects `NO_COLOR`. |
+
+`paths` only:
+
+| Option | Effect |
+|---|---|
+| `--owned-only` | Skip the any-source path; only compute the path from owned objects. |
+| `--stealth` | Also compute the risk-weighted *quietest* route from owned objects (weighted Dijkstra over per-edge noise cost), even when it's a hop or two longer than the raw-shortest one. |
+
+## Which command / flag, when
+
+- **New dataset, want a feel for it first** → `stats`. Confirms the collection parsed and
+  shows which Tier-0 groups exist before you hunt paths.
+- **Just landed a foothold, want the fastest route up** → `paths --owned <you>`. You get
+  both the domain-wide shortest path and the one from your creds.
+- **You care about not getting caught** → add `--stealth`. The quietest route trades a hop
+  or two for avoiding loud edges (password resets, GPO pushes, DCSync).
+- **You only care about the path from your own access** → `--owned-only` drops the
+  any-source path and the noise with it.
+- **Looking for an instant win before committing to a path** → `quickwins`. Roastable
+  privileged accounts, non-obvious DCSync holders, and broad-group ACLs are each a win by
+  themselves.
+- **Files vs. `--neo4j-uri`** → use `--data` for a collector dump you have on disk (the
+  usual case). Use `--neo4j-uri` when BloodHound CE already loaded the data into a live
+  neo4j and you want to read its ground truth; add `--persist-owned` to push your owned
+  marks back into that DB.
+- **Multiple collection runs / several domains** → repeat `--data` to merge them in one
+  pass.
+
 `--owned <name>` (repeatable) or `--owned-file <path>` (one name/SID per
 line, `#` comments allowed) mark principals as already compromised, so the
 "from owned objects" search has a starting point.
