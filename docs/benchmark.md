@@ -56,7 +56,7 @@ pathing or quick-win ranking.
 # 1. neo4j with the data (APOC needed only for GoodHound's path-combine)
 docker run -d --name neo4j -p127.0.0.1:7687:7687 -e NEO4J_AUTH=neo4j/bloodhoundpass neo4j:4.4
 pip install neo4j
-python3 bench/load_neo4j.py bolt://127.0.0.1:7687 neo4j bloodhoundpass   # 379 nodes, planted ground truth
+NEO4J_PASSWORD=bloodhoundpass python3 bench/load_neo4j.py bolt://127.0.0.1:7687 neo4j --wipe   # throwaway DB only: erases it first
 
 # 2. bh-pathfinder (also runs with no neo4j: --data <zip>)
 bh-pathfinder paths     --neo4j-uri bolt://127.0.0.1:7687 --neo4j-user neo4j --neo4j-password bloodhoundpass --owned 'JDOE@CORP.LOCAL'
