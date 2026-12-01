@@ -1,12 +1,10 @@
 # bh-pathfinder
 
-A standalone BloodHound quick-win hunter, Domain Admins path finder, and
-AD misconfiguration auditor. Point it at the zip/JSON a collector already
-produced (or a live neo4j instance BloodHound loaded that data into) and
-it finds the shortest path to Domain Admins, the shortest path from
-whatever you've already compromised, a list of quick-win
-misconfigurations, and a broader severity-graded misconfiguration audit
-cross-checked against PingCastle/Tenable/NSA-CISA/NVISO - all explained in
+A standalone BloodHound quick-win hunter and Domain Admins path finder.
+Point it at the zip/JSON a collector already produced (or a live neo4j
+instance BloodHound loaded that data into) and it finds the shortest path
+to Domain Admins, the shortest path from whatever you've already
+compromised, and a list of quick-win misconfigurations - all explained in
 plain English per hop, not just a chain of node names.
 
 Works with output from any of the three common collectors, since they all
@@ -55,10 +53,6 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --owned-fi
 # broad-group-ACL quick wins
 bh-pathfinder quickwins --data 20260101000000_bloodhound.zip
 
-# Broad misconfiguration audit (~30 checks across Privileged Accounts/Stale
-# Objects/Trust & Delegation/Anomalies), grouped by severity with a summary
-bh-pathfinder audit --data 20260101000000_bloodhound.zip
-
 # Merge several collection runs (e.g. multiple domains) in one go
 bh-pathfinder paths --data domain1.zip --data domain2.zip --owned-file owned.txt
 
@@ -85,7 +79,6 @@ bh-pathfinder paths --data 20260101000000_bloodhound.zip --owned jdoe --color ne
 | `stats` | Summarise the ingested graph — node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups it found. |
 | `paths` | Shortest path to Domain Admins from anywhere, plus the shortest path from your owned objects. The main command. |
 | `quickwins` | Scan node properties and ACL structure for misconfigs that are a complete win on their own (Kerberoast, AS-REP roast, DCSync, unconstrained delegation, broad-group ACLs) — no multi-hop path needed. |
-| `audit` | Broad misconfiguration scan (~30 checks across Privileged Accounts, Stale Objects, Trust & Delegation, Anomalies), cross-checked against PingCastle/Tenable/NSA-CISA/NVISO, with a severity summary and findings grouped critical to low. |
 
 ## Options
 
@@ -121,9 +114,6 @@ Common to every command — one input source is required:
 - **Looking for an instant win before committing to a path** → `quickwins`. Roastable
   privileged accounts, non-obvious DCSync holders, and broad-group ACLs are each a win by
   themselves.
-- **Want the whole hygiene picture, graded by severity** → `audit`. Stale admin accounts,
-  missing Protected Users membership, dangerous ACEs held by broad groups, delegation
-  exposure and similar, each with a source and a fix.
 - **Files vs. `--neo4j-uri`** → use `--data` for a collector dump you have on disk (the
   usual case). Use `--neo4j-uri` when BloodHound CE already loaded the data into a live
   neo4j and you want to read its ground truth; add `--persist-owned` to push your owned
@@ -244,47 +234,6 @@ configured for unconstrained delegation, and broad groups
 principal that *isn't* an obvious Tier-0 member, which is easy to miss by
 eye in a large BloodHound graph.
 
-### Misconfiguration audit
-
-`bh-pathfinder audit` is a broader scan than `quickwins` - not "is there a
-path", but "what's wrong, graded by how bad it is", in the shape a
-PingCastle/Tenable/Purple Knight report reads: a severity summary up top
-(critical/high/medium/low counts, plus a simple risk score - our own
-transparent weighting, not a reproduction of any vendor's proprietary
-scoring formula), then every finding grouped under its severity.
-
-Every rule is cross-checked against at least one of:
-
-- [PingCastle's Healthcheck rule list](https://pingcastle.com/PingCastleFiles/ad_hc_rules_list.html)
-  (Stale Objects / Privileged Accounts / Trust / Anomalies categories)
-- [Tenable's AD "Indicators of Exposure"](https://www.tenable.com/ad-indicators/ioe)
-- NSA/CISA's "Top Ten Cybersecurity Misconfigurations", AD-relevant items,
-  via [Semperis's breakdown](https://www.semperis.com/blog/nsa-top-ten-cybersecurity-misconfigurations/)
-- [NVISO's "Most common Active Directory misconfigurations"](https://blog.nviso.eu/2023/10/26/most-common-active-directory-misconfigurations-and-default-settings-that-put-your-organization-at-risk/)
-
-(There's no tool called "InsightRecon" in any of these sources or
-elsewhere findable - if you meant a different product, let me know and
-I'll fold its checks in too.)
-
-~30 checks across four categories, each citing its source and a concrete
-fix - a sample, not the full list (see
-[`src/bh_pathfinder/misconfig.py`](src/bh_pathfinder/misconfig.py) for
-all of them):
-
-| Category | Example checks |
-|---|---|
-| Privileged Accounts | Not protected from delegation (`sensitive` flag unset), not in Protected Users, SID History present, password in description field, inactive-but-enabled admin |
-| Stale Objects | Inactive accounts, stale computer/krbtgt passwords, `PASSWD_NOTREQD`, non-expiring passwords |
-| Trust & Delegation | Broad groups (`Domain Users`/`Everyone`) with dangerous ACL rights, weak GPO delegation, Pre-Windows 2000 Compatible Access misuse, constrained delegation with protocol transition |
-| Anomalies | Unconstrained delegation (computer or user), RBCD configured, domain functional level below 2016 |
-
-Deliberately **not** included, because a BloodHound-family collector
-doesn't gather the data needed to check it: GPO *content* (only GPO
-objects/links/ACEs are ingested, not their settings), DNS configuration,
-WSUS, Exchange, SYSVOL replication transport, `msDS-SupportedEncryptionTypes`
-(AES/RC4 enforcement), machine account quota, password-policy GPOs, and
-ADCS template content (see Limitations below).
-
 ## Supported edges
 
 `MemberOf`, `AdminTo`, `CanRDP`, `CanPSRemote`, `ExecuteDCOM`, `SQLAdmin`,
@@ -312,17 +261,7 @@ ACL finding - everything the tool looks for, with no lab to stand up:
 python3 tests/generate_sample_data.py
 bh-pathfinder paths --data tests/corp_local_sample.zip --owned jdoe
 bh-pathfinder quickwins --data tests/corp_local_sample.zip
-bh-pathfinder audit --data tests/corp_local_sample.zip
 ```
-
-`tests/test_misconfig.py` additionally unit-tests every audit rule family
-against small constructed graphs, including two real false-positive
-regressions caught while validating against actual SharpHound CE output:
-BloodHound representing "never logged on" as the Windows FILETIME epoch
-(1601-01-01) rather than `0`/`-1` (which, unhandled, reads as a
-~155,000-day-old logon), and Domain/Enterprise Admins legitimately holding
-GPO rights by default (which isn't a misconfiguration - only a *non*-Tier-0
-principal holding GPO rights is).
 
 ## Limitations
 

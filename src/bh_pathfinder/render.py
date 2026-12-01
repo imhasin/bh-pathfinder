@@ -10,7 +10,6 @@ from __future__ import annotations
 from .colors import Painter
 from .explain import get_edge_info
 from .graphmodel import BHGraph
-from .misconfig import MisconfigFinding, SEVERITY_ORDER, risk_score, severity_counts
 from .pathfinding import PathResult
 from .quickwins import QuickWin
 
@@ -103,53 +102,4 @@ def render_quick_wins(wins: list[QuickWin], painter: Painter | None = None) -> s
         lines.append(f"  {w.detail}")
         lines.append(f"  Try: {w.command}")
         lines.append("")
-    return "\n".join(lines)
-
-
-_SEVERITY_DISPLAY_ORDER = ["critical", "high", "medium", "low", "info"]
-
-
-def render_misconfig_report(findings: list[MisconfigFinding], painter: Painter | None = None) -> str:
-    """Grouped-by-severity misconfiguration report, the way PingCastle/
-    Tenable/Purple Knight style reports read: a severity summary up top,
-    then every finding bucketed under its severity (not its category -
-    category is still shown per finding for context)."""
-    p = painter or _NOOP_PAINTER
-    title = "Active Directory misconfiguration audit"
-    lines = [title, "=" * len(title), ""]
-
-    if not findings:
-        lines.append("No misconfigurations found by this audit.")
-        return "\n".join(lines)
-
-    counts = severity_counts(findings)
-    score = risk_score(findings)
-    lines.append("Summary by severity:")
-    for sev in _SEVERITY_DISPLAY_ORDER:
-        n = counts.get(sev, 0)
-        if n == 0 and sev == "info":
-            continue
-        line = f"  {sev.upper():<8} {n}"
-        lines.append(p.severity(line, sev) if n else line)
-    lines.append(f"  Risk score: {score}  (own simple weighting - critical=10, high=5, "
-                  "medium=2, low=1, info=0 per finding; not PingCastle's proprietary 0-100 formula)")
-    lines.append("")
-
-    for sev in _SEVERITY_DISPLAY_ORDER:
-        sev_findings = [f for f in findings if f.severity == sev]
-        if not sev_findings:
-            continue
-        header = f"----- {sev.upper()} ({len(sev_findings)}) -----"
-        lines.append(p.severity(header, sev))
-        lines.append("")
-        for f in sev_findings:
-            finding_header = f"[{f.rule_id}] {f.title} - {f.target}"
-            lines.append(p.severity(finding_header, f.severity))
-            lines.append(f"  Category: {f.category}")
-            lines.append(f"  {f.detail}")
-            lines.append(f"  Source: {f.source}")
-            if f.remediation:
-                lines.append(f"  Fix: {f.remediation}")
-            lines.append("")
-
     return "\n".join(lines)

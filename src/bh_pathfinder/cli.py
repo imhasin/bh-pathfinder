@@ -6,10 +6,9 @@ import sys
 from .colors import Painter, resolve_color_enabled
 from .graphmodel import BHGraph
 from .ingest import load
-from .misconfig import find_misconfigs
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
 from .quickwins import find_quick_wins
-from .render import render_misconfig_report, render_path, render_quick_wins, render_shortcut
+from .render import render_path, render_quick_wins, render_shortcut
 
 
 def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | None) -> None:
@@ -125,14 +124,6 @@ def cmd_quickwins(args) -> None:
     print(render_quick_wins(wins, _painter(args)))
 
 
-def cmd_audit(args) -> None:
-    graph = _build_graph(args)
-    _load_owned(graph, args.owned, args.owned_file)
-    _maybe_persist_owned(graph, args)
-    findings = find_misconfigs(graph)
-    print(render_misconfig_report(findings, _painter(args)))
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bh-pathfinder",
@@ -176,12 +167,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_qw = sub.add_parser("quickwins", parents=[common],
                            help="Hunt for quick-win misconfigurations (Kerberoast/ASREPRoast/DCSync/etc).")
     p_qw.set_defaults(func=cmd_quickwins)
-
-    p_audit = sub.add_parser("audit", parents=[common],
-                              help="Broad AD misconfiguration audit (~25+ checks across Privileged "
-                                   "Accounts/Stale Objects/Trust & Delegation/Anomalies, cross-checked "
-                                   "against PingCastle/Tenable/NSA-CISA/NVISO), grouped by severity.")
-    p_audit.set_defaults(func=cmd_audit)
 
     return parser
 
