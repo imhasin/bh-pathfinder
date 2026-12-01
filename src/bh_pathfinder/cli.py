@@ -3,12 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
+from pathlib import Path
 
 from .colors import Painter, resolve_color_enabled
 from .graphmodel import BHGraph
 from .ingest import load
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
-from .misconfigs import SEVERITIES, run_audit
+from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
 from .render import audit_to_json, render_audit, render_path, render_quick_wins, render_shortcut
 
@@ -129,6 +131,19 @@ def cmd_quickwins(args) -> None:
 def cmd_audit(args) -> None:
     graph = _build_graph(args)
     result = run_audit(graph)
+    if args.html or args.export_dir:
+        cutoff = SEVERITY_RANK[args.min_severity]
+        shown = replace(result, findings=[f for f in result.findings if SEVERITY_RANK.get(f.severity, 9) <= cutoff])
+        if args.html:
+            from .html_report import render_html
+            html_path = Path(args.html)
+            html_path.parent.mkdir(parents=True, exist_ok=True)
+            html_path.write_text(render_html(shown), encoding="utf-8")
+            print(f"[+] wrote HTML report: {args.html}", file=sys.stderr)
+        if args.export_dir:
+            from .export import write_exports
+            files = write_exports(shown, args.export_dir, args.export_format)
+            print(f"[+] wrote {len(files)} {args.export_format} file(s) to {args.export_dir}", file=sys.stderr)
     if args.json:
         print(json.dumps(audit_to_json(result), indent=2))
         return
@@ -190,7 +205,15 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Only the severity counts and one line per finding.")
     p_audit.add_argument("--min-severity", choices=SEVERITIES, default="info",
                          help="Hide findings below this severity (default: info).")
-    p_audit.add_argument("--json", action="store_true", help="Machine-readable output.")
+    p_audit.add_argument("--json", action="store_true", help="Machine-readable output (stdout).")
+    p_audit.add_argument("--html", metavar="FILE",
+                         help="Also write a self-contained HTML report (severity tiles, filterable findings, "
+                              "per-finding CSV/JSON export buttons).")
+    p_audit.add_argument("--export-dir", metavar="DIR",
+                         help="Also write one file per finding (affected objects + relevant columns) "
+                              "plus all-findings, into DIR.")
+    p_audit.add_argument("--export-format", choices=("csv", "json"), default="csv",
+                         help="Format for --export-dir (default: csv).")
     p_audit.set_defaults(func=cmd_audit)
 
     return parser

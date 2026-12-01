@@ -59,6 +59,12 @@ bh-pathfinder audit --data 20260101000000_bloodhound.zip --summary           # c
 bh-pathfinder audit --data 20260101000000_bloodhound.zip -v --min-severity high
 bh-pathfinder audit --data 20260101000000_bloodhound.zip --json > audit.json
 
+# Full report as one self-contained HTML file (filterable, per-finding export buttons)
+bh-pathfinder audit --data 20260101000000_bloodhound.zip --html audit-report.html --summary
+
+# One CSV per finding (all affected objects + relevant columns) plus all-findings.csv
+bh-pathfinder audit --data 20260101000000_bloodhound.zip --export-dir audit-export
+
 # Merge several collection runs (e.g. multiple domains) in one go
 bh-pathfinder paths --data domain1.zip --data domain2.zip --owned-file owned.txt
 
@@ -115,7 +121,10 @@ Common to every command — one input source is required:
 | `--summary` | Severity counts plus one line per finding, no detail. |
 | `-v`, `--verbose` | List every affected object (default shows 5), the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
 | `--min-severity {critical,high,medium,low,info}` | Hide findings below this level. |
-| `--json` | Machine-readable output (summary counts + findings). |
+| `--json` | Machine-readable output (summary counts + findings, including the per-object rows). |
+| `--html FILE` | Also write a self-contained HTML report: severity tiles (click to filter), search box, collapsible findings with the affected-object table, **Export CSV / Export JSON per finding**, export-all, print view. No external requests. |
+| `--export-dir DIR` | Also write one file per finding (every affected object with its relevant columns, e.g. OS / last logon / LAPS for computers) plus `all-findings`. |
+| `--export-format {csv,json}` | Format for `--export-dir` (default `csv`). |
 
 ## Which command / flag, when
 
@@ -279,6 +288,18 @@ collects:
 - **Computers / domain / trusts** - obsolete OS, missing LAPS, stale
   computers, functional level, MachineAccountQuota, password policy, trusts
   without SID filtering.
+
+**Exporting.** Every finding carries one row per affected object with the
+columns that matter for that kind of object - e.g. 20 obsolete computers
+export as 20 rows with name, operating system, enabled, DC, LAPS, last logon,
+password last set and SID; ACL findings export principal / right / target;
+accounts export enabled, privileged, password age, last logon, SPNs. Use
+`--html` for the shareable report (per-finding *Export CSV* / *Export JSON*
+buttons, exports follow the active severity/search filter) or `--export-dir`
+for files. Free-text attributes such as `description` are never exported, and
+CSV cells starting with `= + - @` are prefixed with `'` so AD-controlled
+names can't become spreadsheet formulas. `--min-severity` applies to the
+exports too.
 
 Checks that need a property the collector didn't export (e.g.
 `machineaccountquota`, `minpwdlength` - recent SharpHound CE only) are listed

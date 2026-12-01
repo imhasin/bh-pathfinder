@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 import networkx as nx
 
@@ -95,6 +96,9 @@ class Finding:
     detail: str
     fix: str
     refs: list[str] = field(default_factory=list)
+    # One dict per affected object with the columns worth exporting (always has
+    # an "object" key that matches `objects`). Drives the CSV/JSON/HTML exports.
+    rows: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -135,6 +139,15 @@ def _num(props: dict, key: str) -> float | None:
     except (TypeError, ValueError):
         return None
     return v if v > 0 else None
+
+
+def _iso_date(ts: float | None) -> str:
+    if not ts:
+        return ""
+    try:
+        return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+    except (OverflowError, OSError, ValueError):
+        return ""
 
 
 def _age_days(ts: float | None, now: float) -> float | None:
@@ -225,6 +238,52 @@ class _Ctx:
     def descendants(self, container: str) -> set[str]:
         return nx.ancestors(self.contains_h, container)  # edges are child -> parent
 
+    # -- export rows -------------------------------------------------------
+    # Columns deliberately exclude free-text attributes (e.g. description):
+    # they can hold secrets and the export files get passed around.
+
+    def node_row(self, nid: str, obj: str | None = None, **extra) -> dict:
+        d = self.g.nodes.get(nid, {})
+        props = d.get("props", {}) if isinstance(d.get("props"), dict) else {}
+        t = d.get("type", "Base")
+        name = d.get("name", nid)
+        row: dict = {"object": obj or name, "name": name, "type": t, "object_id": nid}
+        if t == "User":
+            spns = _ci(props, "serviceprincipalnames") or []
+            if isinstance(spns, (list, tuple)):
+                spns = "; ".join(str(x) for x in spns)
+            row.update({
+                "enabled": d.get("enabled"),
+                "privileged": self.is_privileged(nid),
+                "admincount": bool(d.get("admincount")),
+                "password_last_set": _iso_date(_num(props, "pwdlastset")),
+                "last_logon": _iso_date(_num(props, "lastlogontimestamp")),
+                "password_never_expires": _truthy(_ci(props, "pwdneverexpires")),
+                "spns": str(spns)[:300],
+            })
+        elif t == "Computer":
+            row.update({
+                "operating_system": _ci(props, "operatingsystem") or "",
+                "enabled": d.get("enabled"),
+                "domain_controller": nid in self.dcs,
+                "laps": _truthy(_ci(props, "haslaps")) if _has(props, "haslaps") else "",
+                "last_logon": _iso_date(_num(props, "lastlogontimestamp")),
+                "password_last_set": _iso_date(_num(props, "pwdlastset")),
+                "unconstrained_delegation": bool(d.get("unconstrained_delegation")
+                                                 or _truthy(_ci(props, "unconstraineddelegation"))),
+            })
+        row.update(extra)
+        return row
+
+    def edge_row(self, u: str, v: str, right: str, tier: str = "", obj: str | None = None) -> dict:
+        return {
+            "object": obj or f"{self.name(u)} -[{right}]-> {self.name(v)}",
+            "principal": self.name(u), "principal_type": self.ntype(u),
+            "right": right,
+            "target": self.name(v), "target_type": self.ntype(v),
+            "target_tier": tier,
+        }
+
     def prop_collected(self, kind: str, key: str) -> bool:
         return any(_has(d.get("props", {}), key) for _, d in self.g.nodes(data=True) if d.get("type") == kind)
 
@@ -239,9 +298,14 @@ def run_audit(graph: BHGraph, now: float | None = None) -> AuditResult:
     skipped: list[tuple[str, str]] = []
 
     def add(rule_id, title, severity, category, objs, detail, fix, refs=()):
-        objs = sorted(set(objs))
-        if objs:
-            findings.append(Finding(rule_id, title, severity, category, objs, detail, fix, list(refs)))
+        by_obj: dict[str, dict] = {}
+        for o in objs:
+            row = o if isinstance(o, dict) else {"object": o}
+            by_obj.setdefault(row["object"], row)
+        if by_obj:
+            keys = sorted(by_obj)
+            findings.append(Finding(rule_id, title, severity, category, keys, detail, fix, list(refs),
+                                    [by_obj[k] for k in keys]))
 
     for fn in (_check_accounts, _check_delegation, _check_privileged_groups, _check_acls,
                _check_gpo_ou_control, _check_sessions, _check_computers, _check_domain_config, _check_trusts):
@@ -283,39 +347,41 @@ def _check_accounts(ctx: _Ctx, add, skipped):
 
         if not enabled:
             if in_tier0:
-                disabled_priv.append(name)
+                disabled_priv.append(ctx.node_row(nid))
             continue
 
         if _truthy(_ci(props, "hasspn")) or _ci(props, "serviceprincipalnames"):
             if name.upper().startswith("KRBTGT@"):
                 pass  # krbtgt always carries an SPN
             else:
-                (kerb_priv if priv else kerb_other).append(name)
+                (kerb_priv if priv else kerb_other).append(ctx.node_row(nid))
         if _truthy(_ci(props, "dontreqpreauth")):
-            (asrep_priv if priv else asrep_other).append(name)
+            (asrep_priv if priv else asrep_other).append(ctx.node_row(nid))
         if _truthy(_ci(props, "passwordnotreqd")) and not nid.upper().endswith("-501"):
-            pwd_nr.append(name)  # the built-in Guest account carries this flag by default
+            pwd_nr.append(ctx.node_row(nid))  # the built-in Guest account carries this flag by default
         if _truthy(_ci(props, "pwdneverexpires")):
-            (pwd_never_priv if priv else pwd_never_other).append(name)
+            (pwd_never_priv if priv else pwd_never_other).append(ctx.node_row(nid))
 
         pls = _age_days(_num(props, "pwdlastset"), now)
         if name.upper().startswith("KRBTGT@"):
             if pls is not None and pls > KRBTGT_MAX_AGE_DAYS:
-                krbtgt_old.append(f"{name} (password {int(pls)} days old)")
+                krbtgt_old.append(ctx.node_row(nid, f"{name} (password {int(pls)} days old)", password_age_days=int(pls)))
         elif priv and pls is not None and pls > PRIV_PWD_MAX_AGE_DAYS:
-            pwd_old_priv.append(f"{name} ({int(pls)} days)")
+            pwd_old_priv.append(ctx.node_row(nid, f"{name} ({int(pls)} days)", password_age_days=int(pls)))
 
         ll = _age_days(_num(props, "lastlogontimestamp"), now)
         if ll is not None and ll > DORMANT_DAYS:
-            (dormant_priv if priv else dormant_other).append(f"{name} ({int(ll)}d)")
+            (dormant_priv if priv else dormant_other).append(
+                ctx.node_row(nid, f"{name} ({int(ll)}d)", days_inactive=int(ll)))
 
         if d.get("admincount") and nid not in ctx.tier0_members:
-            stale_admincount.append(name)
+            stale_admincount.append(ctx.node_row(nid))
 
         pg = d.get("primarygroup")
         if pg and not str(pg).upper().endswith(("-513", "-514")):  # 513 Domain Users, 514 Domain Guests (Guest)
             (primary_group_priv if pg.upper() in ctx.tier0_groups else primary_group_other).append(
-                f"{name} (primary group {ctx.name(pg.upper())})")
+                ctx.node_row(nid, f"{name} (primary group {ctx.name(pg.upper())})",
+                             primary_group=ctx.name(pg.upper())))
 
         sidh = _ci(props, "sidhistory") or []
         if isinstance(sidh, str):
@@ -325,23 +391,23 @@ def _check_accounts(ctx: _Ctx, add, skipped):
             same_domain = ctx.domain_sid and s.startswith(ctx.domain_sid.upper() + "-")
             rid = s.rsplit("-", 1)[-1]
             if same_domain or rid in ("500", "512", "518", "519", "544") or s.endswith("-S-1-5-32-544"):
-                sidhist_dangerous.append(f"{name} (SIDHistory {s})")
+                sidhist_dangerous.append(ctx.node_row(nid, f"{name} (SIDHistory {s})", sid_history=s))
             else:
-                sidhist_other.append(f"{name} (SIDHistory {s})")
+                sidhist_other.append(ctx.node_row(nid, f"{name} (SIDHistory {s})", sid_history=s))
 
         desc = _ci(props, "description") or ""
         if isinstance(desc, str) and _CRED_IN_TEXT.search(desc):
-            desc_creds.append(name)
+            desc_creds.append(ctx.node_row(nid))
 
         if priv:
             if _has(props, "sensitive") and not _truthy(_ci(props, "sensitive")):
-                not_sensitive_priv.append(name)
+                not_sensitive_priv.append(ctx.node_row(nid))
             if protected_users and nid not in protected_members and in_tier0 \
                     and not name.upper().startswith("KRBTGT@"):
-                not_protected_priv.append(name)
+                not_protected_priv.append(ctx.node_row(nid))
 
         if nid.upper().endswith("-501"):
-            guest_enabled.append(name)
+            guest_enabled.append(ctx.node_row(nid))
 
     add("ACC-KERBEROAST-PRIV", "Privileged accounts with an SPN (Kerberoastable)", "critical", "Accounts",
         kerb_priv,
@@ -453,20 +519,20 @@ def _check_delegation(ctx: _Ctx, add, skipped):
 
     for nid, d, props in ctx.computers():
         if d.get("unconstrained_delegation") or _truthy(_ci(props, "unconstraineddelegation")):
-            (unc_dc if nid in ctx.dcs else unc_comp).append(ctx.name(nid))
+            (unc_dc if nid in ctx.dcs else unc_comp).append(ctx.node_row(nid))
         if _truthy(_ci(props, "trustedtoauth")):
-            s4u.append(ctx.name(nid))
+            s4u.append(ctx.node_row(nid))
     for nid, d, props in ctx.users():
         if d.get("unconstrained_delegation") or _truthy(_ci(props, "unconstraineddelegation")):
-            unc_user.append(ctx.name(nid))
+            unc_user.append(ctx.node_row(nid))
         if _truthy(_ci(props, "trustedtoauth")):
-            s4u.append(ctx.name(nid))
+            s4u.append(ctx.node_row(nid))
 
     for u, v, k in g.edges(keys=True):
         if k == "AllowedToDelegate" and v in ctx.dcs and u not in ctx.dcs:
-            deleg_to_dc.append(f"{ctx.name(u)} -> {ctx.name(v)}")
+            deleg_to_dc.append(ctx.edge_row(u, v, "AllowedToDelegate", "critical", f"{ctx.name(u)} -> {ctx.name(v)}"))
         elif k == "AllowedToAct" and v in ctx.dcs and u not in ctx.tier0_members:
-            rbcd_dc.append(f"{ctx.name(u)} -> {ctx.name(v)}")
+            rbcd_dc.append(ctx.edge_row(u, v, "AllowedToAct", "critical", f"{ctx.name(u)} -> {ctx.name(v)}"))
 
     add("DEL-UNCONSTRAINED-COMPUTER", "Non-DC computers trusted for unconstrained delegation", "critical",
         "Delegation", unc_comp,
@@ -513,10 +579,11 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
         return nx.ancestors(ctx.member_h, gid)
 
     # Schema Admins
-    schema = [m for gid in _group_by_prefix(ctx, "SCHEMA ADMINS@") for m in members(gid)
+    schema = [ctx.node_row(m, member_of=ctx.name(gid)) for gid in _group_by_prefix(ctx, "SCHEMA ADMINS@")
+              for m in members(gid)
               if ctx.ntype(m) in ("User", "Computer") and not ctx.name(m).upper().startswith("ADMINISTRATOR@")]
     add("PRIV-SCHEMA-ADMINS", "Schema Admins is not empty", "medium", "Privileged groups",
-        [ctx.name(m) for m in schema],
+        schema,
         "Schema Admins should be empty except when a schema change is being made.",
         "Remove members; add temporarily when needed.", ["PingCastle P-SchemaAdmin"])
 
@@ -525,15 +592,16 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
     for gid in _group_by_prefix(ctx, "ACCOUNT OPERATORS@", "SERVER OPERATORS@", "BACKUP OPERATORS@", "PRINT OPERATORS@"):
         for m in members(gid):
             if ctx.ntype(m) in ("User", "Computer"):
-                ops.append(f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})")
+                ops.append(ctx.node_row(m, f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})",
+                                        member_of=ctx.name(gid)))
     add("PRIV-OPERATOR-GROUPS", "Legacy operator groups have members", "medium", "Privileged groups", ops,
         "Account/Server/Backup/Print Operators can log on to DCs and have paths to Domain Admin; they should be empty.",
         "Empty the groups and use delegated, task-scoped rights instead.",
         ["PingCastle P-OperatorsEmpty", "Tenable IOE: Native Administrative Group Members"])
 
     # DnsAdmins
-    dnsa = [f"{ctx.name(m)}" for gid in _group_by_prefix(ctx, "DNSADMINS@") for m in members(gid)
-            if ctx.ntype(m) in ("User", "Computer", "Group")]
+    dnsa = [ctx.node_row(m, member_of=ctx.name(gid)) for gid in _group_by_prefix(ctx, "DNSADMINS@")
+            for m in members(gid) if ctx.ntype(m) in ("User", "Computer", "Group")]
     add("PRIV-DNSADMINS", "DnsAdmins has members", "high", "Privileged groups", dnsa,
         "DnsAdmins members can load a DLL into the DNS service running on Domain Controllers.",
         "Empty the group or restrict to a tightly-controlled admin set; treat as Tier 0.",
@@ -544,7 +612,8 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
     for gid in ctx.tier0_groups - ctx.dc_group_ids:
         for m in members(gid):
             if ctx.ntype(m) == "Computer" and m not in ctx.dcs:
-                comp_priv.append(f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})")
+                comp_priv.append(ctx.node_row(m, f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})",
+                                              member_of=ctx.name(gid)))
     add("PRIV-COMPUTER-IN-ADMIN-GROUP", "Non-DC computer accounts in privileged groups", "high",
         "Privileged groups", comp_priv,
         "Anyone who controls the machine (or its account) inherits the group's rights.",
@@ -558,9 +627,9 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
                 continue
             uname = ctx.name(u).upper()
             if uname.startswith(("EVERYONE", "ANONYMOUS")) or _sid_matches(u, ("S-1-1-0", "S-1-5-7")):
-                pw2k.append(ctx.name(u))
+                pw2k.append(ctx.node_row(u, member_of=ctx.name(gid)))
             elif uname.startswith("AUTHENTICATED USERS") or _sid_matches(u, ("S-1-5-11",)) or ctx.is_broad(u):
-                pw2k_auth.append(ctx.name(u))
+                pw2k_auth.append(ctx.node_row(u, member_of=ctx.name(gid)))
     add("PRIV-PRE2000-ANONYMOUS", "Everyone / Anonymous in Pre-Windows 2000 Compatible Access", "high",
         "Privileged groups", pw2k,
         "This lets unauthenticated (null-session) clients enumerate users and groups.",
@@ -579,7 +648,7 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
         admins |= {m for m in members(gid) if ctx.ntype(m) == "User" and g.nodes[m].get("enabled", True) is not False}
     if len(admins) > MAX_ADMINS:
         add("PRIV-ADMIN-SPRAWL", f"{len(admins)} enabled users hold Domain/Enterprise/built-in Administrator rights",
-            "medium", "Privileged groups", [ctx.name(a) for a in admins],
+            "medium", "Privileged groups", [ctx.node_row(a) for a in admins],
             f"More than {MAX_ADMINS} standing admins widens the Tier-0 attack surface.",
             "Trim to the minimum, use just-in-time elevation / PAM.", ["PingCastle P-AdminNum", "Microsoft Enterprise Access Model"])
 
@@ -629,25 +698,25 @@ def _check_acls(ctx: _Ctx, add, skipped):
             if u == v:
                 continue
             tclass = _tier0_target_class(ctx, v, tier0_ous)
-            line = f"{ctx.name(u)} -[{k}]-> {ctx.name(v)}"
+            line = ctx.edge_row(u, v, k, tclass or "")
             if src_broad:
                 (broad_crit if tclass == "critical" else broad_high).append(line)
                 continue
             if ctx.is_expected_controller(u):
                 continue
             if k == "DCSync":
-                dcsync.append(f"{ctx.name(u)} ({ctx.ntype(u)})")
+                dcsync.append(ctx.edge_row(u, v, k, tclass or "", f"{ctx.name(u)} ({ctx.ntype(u)})"))
             elif tclass == "critical":
                 crit.append(line)
             elif tclass == "high":
                 high.append(line)
         elif k in LAPS_GMSA_RIGHTS and src_broad:
-            laps_broad.append(f"{ctx.name(u)} -[{k}]-> {ctx.name(v)}")
+            laps_broad.append(ctx.edge_row(u, v, k))
         elif k == "AdminTo":
             if src_broad:
-                broad_admin.append(f"{ctx.name(u)} -[AdminTo]-> {ctx.name(v)}")
+                broad_admin.append(ctx.edge_row(u, v, "AdminTo"))
             elif v in ctx.dcs and not ctx.is_expected_controller(u):
-                crit.append(f"{ctx.name(u)} -[AdminTo]-> {ctx.name(v)}")
+                crit.append(ctx.edge_row(u, v, "AdminTo", "critical"))
 
     add("ACL-DCSYNC-NON-TIER0", "Non-Tier-0 principals can DCSync the domain", "critical", "ACLs / control paths",
         dcsync,
@@ -702,7 +771,7 @@ def _check_gpo_ou_control(ctx: _Ctx, add, skipped):
     crit, high = [], []
     for u, v, k in g.edges(keys=True):
         if k in CONTROL_RIGHTS and v in gpo_class and not ctx.is_expected_controller(u) and u != v:
-            line = f"{ctx.name(u)} -[{k}]-> {ctx.name(v)}"
+            line = ctx.edge_row(u, v, k, gpo_class[v])
             (crit if gpo_class[v] == "critical" else high).append(line)
     add("GPO-CONTROL-TIER0", "Non-Tier-0 principals can edit GPOs applied to the domain root or Domain Controllers",
         "critical", "GPOs", crit,
@@ -719,7 +788,7 @@ def _check_gpo_ou_control(ctx: _Ctx, add, skipped):
 # --------------------------------------------------------------------------
 
 def _check_sessions(ctx: _Ctx, add, skipped):
-    by_user: dict[str, list[str]] = {}
+    pairs: list[dict] = []
     for u, v, k in ctx.g.edges(keys=True):
         if k != "HasSession":
             continue
@@ -729,10 +798,10 @@ def _check_sessions(ctx: _Ctx, add, skipped):
             continue
         if ctx.g.nodes[v].get("enabled", True) is False:
             continue
-        by_user.setdefault(ctx.name(v), []).append(ctx.name(u))
-    objs = [f"{usr} on {', '.join(sorted(set(c))[:5])}{' +more' if len(set(c)) > 5 else ''}" for usr, c in by_user.items()]
+        pairs.append(ctx.node_row(v, f"{ctx.name(v)} on {ctx.name(u)}", logged_on_computer=ctx.name(u),
+                                  computer_os=_ci(ctx.g.nodes[u].get("props", {}), "operatingsystem") or ""))
     add("SESS-TIER0-ON-MEMBER", "Tier-0 accounts have sessions on non-DC computers", "high", "Credential exposure",
-        objs, "Admin credentials cached on workstations/servers can be harvested by anyone with admin on that host "
+        pairs, "Admin credentials cached on workstations/servers can be harvested by anyone with admin on that host "
               "(tier-model violation).",
         "Enforce logon restrictions (deny logon / GPO user-rights) and use PAWs for Tier-0 administration.",
         ["PingCastle P-LogonDenied", "Tenable IOE: Logon Restrictions for Privileged Users", "Microsoft Enterprise Access Model"])
@@ -770,15 +839,15 @@ def _check_computers(ctx: _Ctx, add, skipped):
             if isinstance(os_name, str) and rx.search(os_name):
                 if is_dc:
                     sev = "critical" if sev == "high" else "high"
-                obsolete.setdefault((label, sev, is_dc), []).append(name)
+                obsolete.setdefault((label, sev, is_dc), []).append(ctx.node_row(nid))
                 break
         if not is_dc:
             total += 1
             if laps_known and not _truthy(_ci(props, "haslaps")):
-                no_laps.append(name)
+                no_laps.append(ctx.node_row(nid))
         ll = _age_days(_num(props, "lastlogontimestamp"), now)
         if ll is not None and ll > DORMANT_DAYS and not is_dc:
-            stale.append(f"{name} ({int(ll)}d)")
+            stale.append(ctx.node_row(nid, f"{name} ({int(ll)}d)", days_inactive=int(ll)))
 
     for (label, sev, is_dc), names in obsolete.items():
         add(f"OS-OBSOLETE-{'DC-' if is_dc else ''}{re.sub('[^A-Z0-9]+', '', label.upper())}",
@@ -816,13 +885,13 @@ def _check_domain_config(ctx: _Ctx, add, skipped):
             r2 = "r2" in fl.lower()
             if year <= 2008:
                 add("CFG-FUNCTIONAL-LEVEL", "Domain functional level is Windows Server 2008 R2 or older", "medium",
-                    "Domain configuration", [f"{name} ({fl})"],
+                    "Domain configuration", [{"object": f"{name} ({fl})", "domain": name, "setting": "functional level", "value": fl}],
                     "Newer security features (Protected Users, authentication silos, AES defaults, gMSA) are unavailable.",
                     "Retire old DCs and raise the functional level.",
                     ["PingCastle S-FunctionalLevel1", "Tenable IOE: Domains with an Outdated Functional Level"])
             elif year == 2012:
                 add("CFG-FUNCTIONAL-LEVEL", "Domain functional level is Windows Server 2012 / 2012 R2", "low",
-                    "Domain configuration", [f"{name} ({fl})"],
+                    "Domain configuration", [{"object": f"{name} ({fl})", "domain": name, "setting": "functional level", "value": fl}],
                     "Authentication silos and other newer protections need 2016+.", "Raise the functional level.",
                     ["PingCastle S-FunctionalLevel3"])
         else:
@@ -836,7 +905,8 @@ def _check_domain_config(ctx: _Ctx, add, skipped):
                 maq_val = 0
             if maq_val > 0:
                 add("CFG-MAQ", "ms-DS-MachineAccountQuota is above 0", "medium", "Domain configuration",
-                    [f"{name} (quota {maq_val})"],
+                    [{"object": f"{name} (quota {maq_val})", "domain": name,
+                      "setting": "ms-DS-MachineAccountQuota", "value": maq_val}],
                     "Any authenticated user can join machines to the domain, which feeds RBCD / relay chains.",
                     "Set the quota to 0 and delegate joining to a dedicated group.",
                     ["PingCastle S-ADRegistration", "Tenable IOE: Users Allowed to Join Computers to the Domain",
@@ -851,7 +921,7 @@ def _check_domain_config(ctx: _Ctx, add, skipped):
                 ml = None
             if ml is not None and ml < 12:
                 add("CFG-PWD-LENGTH", f"Minimum password length is {ml}", "high" if ml < 8 else "medium",
-                    "Domain configuration", [name],
+                    "Domain configuration", [{"object": name, "domain": name, "setting": "minimum password length", "value": ml}],
                     "Short minimum length makes spraying and cracking far cheaper.",
                     "Raise to 14+ characters (and use banned-password lists).",
                     ["Tenable IOE: Application of Weak Password Policies", "Microsoft AD security best practices"])
@@ -862,7 +932,8 @@ def _check_domain_config(ctx: _Ctx, add, skipped):
                 pp = None
             if pp is not None and not pp & 1:
                 add("CFG-PWD-COMPLEXITY", "Password complexity is not enforced", "medium", "Domain configuration",
-                    [name], "Complexity requirements are off in the default domain policy.",
+                    [{"object": name, "domain": name, "setting": "password complexity", "value": "off"}],
+                    "Complexity requirements are off in the default domain policy.",
                     "Enable complexity or switch to long passphrases + banned-password protection.",
                     ["Tenable IOE: Application of Weak Password Policies"])
         if _has(props, "lockoutthreshold"):
@@ -871,7 +942,8 @@ def _check_domain_config(ctx: _Ctx, add, skipped):
             except (TypeError, ValueError):
                 lt = None
             if lt == 0:
-                add("CFG-NO-LOCKOUT", "Account lockout is disabled", "medium", "Domain configuration", [name],
+                add("CFG-NO-LOCKOUT", "Account lockout is disabled", "medium", "Domain configuration",
+                    [{"object": name, "domain": name, "setting": "lockout threshold", "value": 0}],
                     "Unlimited password guesses against any account.",
                     "Set a lockout threshold (e.g. 5-10) with a sensible observation window.",
                     ["CISA/NSA AD compromises: Password spraying"])
@@ -897,10 +969,13 @@ def _check_trusts(ctx: _Ctx, add, skipped):
             direction = str(t.get("TrustDirection", "?"))
             sidf = t.get("SidFilteringEnabled")
             label = f"{src} <-> {target} (type {ttype}, direction {direction}, transitive {t.get('IsTransitive', '?')})"
-            listing.append(label)
+            row = {"object": label, "domain": src, "trusted_domain": target, "trust_type": ttype,
+                   "direction": direction, "transitive": t.get("IsTransitive", ""),
+                   "sid_filtering": sidf if sidf is not None else ""}
+            listing.append(row)
             intra_forest = ttype.lower() in ("parentchild", "0", "crosslink", "1", "treeroot", "2")
             if sidf is False and not intra_forest:
-                no_filter.append(label)
+                no_filter.append(row)
     add("TRUST-NO-SID-FILTERING", "External/forest trusts without SID filtering", "high", "Trusts", no_filter,
         "Without SID filtering a compromised trusted domain can forge SIDHistory for privileged SIDs in this domain.",
         "Enable SID filtering / quarantine (netdom trust ... /quarantine:yes) unless a migration needs it.",
