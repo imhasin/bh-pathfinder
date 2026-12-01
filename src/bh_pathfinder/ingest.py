@@ -17,10 +17,19 @@ over time.
 from __future__ import annotations
 
 import json
+import os
+import sys
 import zipfile
 from pathlib import Path
 
 from .graphmodel import BHGraph
+
+# Upper bound on a single JSON file / zip member (uncompressed). Real
+# collections of very large forests run to a few hundred MB per file;
+# BH_PATHFINDER_MAX_JSON_MB raises it if one ever legitimately needs more.
+_MAX_ENV = "BH_PATHFINDER_MAX_JSON_MB"
+MAX_JSON_BYTES = int(os.environ.get(_MAX_ENV, "2048")) * 1024 * 1024
+MAX_ZIP_TOTAL_BYTES = 4 * MAX_JSON_BYTES
 
 # ACE RightNames that represent a usable control primitive worth an edge.
 # (Local/ValidateReadControl-only and generic noise ACEs are skipped.)
@@ -105,11 +114,24 @@ class Ingestor:
     # -- file plumbing ----------------------------------------------------
 
     def _ingest_zip(self, zpath: Path) -> None:
+        # Nothing is extracted to disk (no zip-slip); members are parsed in
+        # memory, so the uncompressed size is capped to stop a zip bomb from
+        # exhausting RAM. zipfile never reads past a member's declared size.
+        total = 0
         with zipfile.ZipFile(zpath) as zf:
-            for name in zf.namelist():
-                if not name.lower().endswith(".json"):
+            for info in zf.infolist():
+                name = info.filename
+                if info.is_dir() or not name.lower().endswith(".json"):
                     continue
-                with zf.open(name) as fh:
+                if info.file_size > MAX_JSON_BYTES:
+                    print(f"[!] skipping {name} in {zpath.name}: {info.file_size} bytes uncompressed "
+                          f"exceeds limit ({MAX_JSON_BYTES}; raise with {_MAX_ENV})", file=sys.stderr)
+                    continue
+                total += info.file_size
+                if total > MAX_ZIP_TOTAL_BYTES:
+                    raise ValueError(f"{zpath}: total uncompressed JSON exceeds {MAX_ZIP_TOTAL_BYTES} bytes "
+                                     f"(possible zip bomb; raise with {_MAX_ENV})")
+                with zf.open(info) as fh:
                     try:
                         payload = json.load(fh)
                     except json.JSONDecodeError:
@@ -117,6 +139,10 @@ class Ingestor:
                     self._ingest_payload(payload, name)
 
     def _ingest_json_file(self, jpath: Path) -> None:
+        if jpath.stat().st_size > MAX_JSON_BYTES:
+            print(f"[!] skipping {jpath}: larger than {MAX_JSON_BYTES} bytes (raise with {_MAX_ENV})",
+                  file=sys.stderr)
+            return
         try:
             payload = json.loads(jpath.read_text(encoding="utf-8", errors="replace"))
         except json.JSONDecodeError:

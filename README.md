@@ -130,7 +130,7 @@ Common to every command — one input source is required:
 |---|---|
 | `--data PATH` | BloodHound `.zip`, a single `.json`, or a directory of `.json`. **Repeatable** to merge multiple collection runs. |
 | `--neo4j-uri URI` | Read live from neo4j instead of files, e.g. `bolt://127.0.0.1:7687`. |
-| `--neo4j-user` / `--neo4j-password` / `--neo4j-database` | neo4j connection details (default `neo4j` / empty / `neo4j`). |
+| `--neo4j-user` / `--neo4j-password` / `--neo4j-database` | neo4j connection details (default `neo4j` / prompted / `neo4j`). If `--neo4j-password` is omitted it is read from `NEO4J_PASSWORD`, or prompted for on a TTY. A password on the command line is visible to other local users (`ps`) and lands in shell history. |
 | `--owned NAME` | Mark a principal as owned/compromised (name or SID). **Repeatable.** |
 | `--owned-file FILE` | File with one owned principal per line (`#` comments allowed). |
 | `--persist-owned` | With `--neo4j-uri`: also write `owned=true` onto the matched nodes in the live DB (what BloodHound's "Mark as Owned" sets), so they show as owned in the UI too. |
