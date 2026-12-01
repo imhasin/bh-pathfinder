@@ -2,7 +2,12 @@
 """Load a realistic synthetic AD graph into neo4j in the BloodHound schema that
 bh-pathfinder (--neo4j), GoodHound and PlumHound all read, with planted ground truth.
 
-  python3 bench/load_neo4j.py bolt://127.0.0.1:7687 neo4j <password>
+  NEO4J_PASSWORD=... python3 bench/load_neo4j.py bolt://127.0.0.1:7687 neo4j --wipe
+
+WARNING: this ERASES every node in the target database before loading. Point it at a
+throwaway neo4j, never at a BloodHound DB holding real collection data. --wipe is required.
+The password comes from NEO4J_PASSWORD or an interactive prompt (not argv: argv is visible
+to other local users via ps and lands in shell history).
 
 Ground truth planted (bench/ground_truth.json):
   - 1 owned foothold with a 5-hop path to Domain Admins (MemberOf/GenericAll/AdminTo/HasSession)
@@ -10,10 +15,21 @@ Ground truth planted (bench/ground_truth.json):
   - 1 non-DC with unconstrained delegation          - IT group with DCSync (GetChanges+GetChangesAll on domain)
 Everything else is benign filler so detectors must separate signal from noise.
 """
-import json, sys, random
+import argparse, getpass, json, os, sys, random
 from neo4j import GraphDatabase
 random.seed(1337)
-URI, USER, PW = sys.argv[1], sys.argv[2], sys.argv[3]
+ap = argparse.ArgumentParser(description="Load the synthetic benchmark graph into a THROWAWAY neo4j.")
+ap.add_argument("uri", help="bolt://127.0.0.1:7687")
+ap.add_argument("user", nargs="?", default="neo4j")
+ap.add_argument("--database", default="neo4j")
+ap.add_argument("--wipe", action="store_true",
+                help="required: confirm that every existing node in the database may be deleted")
+args = ap.parse_args()
+if not args.wipe:
+    sys.exit("refusing to run without --wipe: this deletes ALL nodes in the target database first "
+             "(use a throwaway neo4j, not one holding real BloodHound data)")
+URI, USER = args.uri, args.user
+PW = os.environ.get("NEO4J_PASSWORD") or getpass.getpass(f"neo4j password for {USER}: ")
 DOM = "CORP.LOCAL"; DSID = "S-1-5-21-1111111111-2222222222-3333333333"
 def sid(x): return f"{DSID}-{x}"
 N_USERS, N_COMPUTERS, N_GROUPS = 300, 40, 25
@@ -72,7 +88,7 @@ for i in range(N_USERS):
     if random.random() < 0.1: edge(sid(f"U{i}"), sid(f"C{random.randrange(N_COMPUTERS)}"), "AdminTo")
     if random.random() < 0.15: edge(sid(f"C{random.randrange(N_COMPUTERS)}"), sid(f"U{i}"), "HasSession")
 
-with drv.session() as s:
+with drv, drv.session(database=args.database) as s:
     s.run("MATCH (n) DETACH DELETE n")
     for item in cy:
         if item[0] == "node":
@@ -90,5 +106,6 @@ print(f"loaded {n} nodes, {e} edges")
 gt = {"domain": DOM, "owned": "JDOE@"+DOM, "da_group": f"DOMAIN ADMINS@{DOM}",
       "path_hops": 5, "kerberoastable": roast, "asrep_roastable": asrep,
       "unconstrained_deleg_non_dc": [f"WS07.{DOM}"], "dcsync_principals": [f"IT SUPPORT@{DOM}"]}
-json.dump(gt, open(sys.argv[0].rsplit('/',1)[0] + "/ground_truth.json" if '/' in sys.argv[0] else "ground_truth.json", "w"), indent=2)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ground_truth.json"), "w") as f:
+    json.dump(gt, f, indent=2)
 print("wrote ground_truth.json")
