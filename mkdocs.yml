@@ -1,0 +1,72 @@
+site_name: bh-pathfinder
+site_description: Standalone BloodHound quick-win hunter and Domain Admins path finder — reads the collector output directly, no neo4j or BloodHound GUI required.
+repo_url: https://github.com/imhasin/bh-pathfinder
+repo_name: imhasin/bh-pathfinder
+theme:
+  name: material
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/sitemap
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: red
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: red
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.tracking
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - toc.follow
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.keys
+  - pymdownx.mark
+plugins:
+  - search
+nav:
+  - Home: index.md
+  - Manual:
+    - Overview: manual/index.md
+    - stats: manual/stats.md
+    - paths: manual/paths.md
+    - quickwins: manual/quickwins.md
+    - audit: manual/audit.md
+  - Recipes: recipes.md
+  - Methodology: methodology.md
+  - Benchmark: benchmark.md
+  - Misconfiguration checks: misconfig-checks.md

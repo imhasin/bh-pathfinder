@@ -1,0 +1,82 @@
+# Methodology
+
+How bh-pathfinder runs end-to-end in an engagement. The data comes from whatever collector
+already ran — bh-pathfinder is the read side.
+
+## The flow
+
+```
+collector dump (.zip)  ->  stats  ->  quickwins  ->  paths --owned <foothold>  ->  audit --html
+   bloodhound-python         |           |                   |                        |
+   SharpHound CE          parsed?     instant win?      route up from creds      client report
+   nxc -M bloodhound
+```
+
+### 1. Confirm the collection — `stats`
+
+```bash
+bh-pathfinder stats --data loot.zip
+```
+
+Check the node count is sane and that a Domain/Enterprise-Admins group was found. If `stats`
+shows a near-empty graph, the collection was partial — re-collect before trusting any path.
+
+### 2. Look for an instant win — `quickwins`
+
+```bash
+bh-pathfinder quickwins --data loot.zip
+```
+
+A privileged Kerberoastable account, an AS-REP roastable account, or a non-obvious DCSync
+holder is a win on its own and may remove the need for a multi-hop path entirely. Each finding
+prints the exact tool invocation. Do this before committing effort to a path.
+
+### 3. Route up from your foothold — `paths`
+
+```bash
+bh-pathfinder paths --data loot.zip --owned <foothold>
+```
+
+You get the domain-wide shortest path *and* the path from your creds, each hop annotated with
+the concrete abuse technique — so the path doubles as a runbook. Decisions at this step:
+
+- **Detection matters?** Add `--stealth` for the risk-weighted quietest route (it avoids loud
+  edges like password resets, GPO pushes and DCSync, trading a hop or two).
+- **Only care about your own access?** `--owned-only` drops the any-source path and its noise.
+- **Watch the `Flow:` line and the `(N noisy)` count** to see the whole chain and how loud it
+  is before reading the per-hop detail.
+- **Watch for "Bonus target" notes** — a node already on your path that also reaches a
+  *different* Tier-0 target for free.
+
+### 4. Write it up — `audit`
+
+```bash
+bh-pathfinder audit --data loot.zip --html report.html
+```
+
+Same data, reframed as findings with fixes and grouped by severity. `--summary` for the
+one-screen view, `--export-dir` for one CSV/JSON per finding (report appendix),
+`--min-severity high` to focus the client conversation.
+
+## Files vs. live neo4j
+
+- **Files (`--data`)** — the usual case. Nothing to install beyond the tool; bh-pathfinder
+  derives BloodHound's higher-level edges itself (including `DCSync`).
+- **Live (`--neo4j-uri`)** — when BloodHound CE has already ingested the data and you want its
+  own computed ground truth. Add `--persist-owned` to push your owned marks back into the DB
+  so they also show in the BloodHound UI. Both input paths feed the identical analysis code.
+
+## Multiple domains / runs
+
+Repeat `--data` to merge several collection runs or domains in a single pass:
+
+```bash
+bh-pathfinder paths --data domainA.zip --data domainB.zip --owned-file owned.txt
+```
+
+## What to run separately
+
+bh-pathfinder is scoped to what BloodHound collects. For AD CS
+(certificate-template/CA abuse) run **Certipy** (`certipy find`); for the host-level
+checks BloodHound can't see (SMB/LDAP signing, GPP passwords, DNS, patch level) run
+**PingCastle** alongside it.

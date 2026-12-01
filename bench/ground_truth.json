@@ -1,0 +1,21 @@
+{
+  "domain": "CORP.LOCAL",
+  "owned": "JDOE@CORP.LOCAL",
+  "da_group": "DOMAIN ADMINS@CORP.LOCAL",
+  "path_hops": 5,
+  "kerberoastable": [
+    "SVC_SQL@CORP.LOCAL",
+    "SVC_WEB@CORP.LOCAL",
+    "SVC_BACKUP@CORP.LOCAL"
+  ],
+  "asrep_roastable": [
+    "LEGACY1@CORP.LOCAL",
+    "LEGACY2@CORP.LOCAL"
+  ],
+  "unconstrained_deleg_non_dc": [
+    "WS07.CORP.LOCAL"
+  ],
+  "dcsync_principals": [
+    "IT SUPPORT@CORP.LOCAL"
+  ]
+}

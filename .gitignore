@@ -5,3 +5,5 @@ build/
 dist/
 .venv/
 *.swp
+site/
+tests/sample_data/
