@@ -30,7 +30,10 @@ PW = os.environ.get("BH_NEO4J_PASS", "bloodhoundpass")
 USER = os.environ.get("BH_NEO4J_USER", "neo4j")
 SAMPLE = str(Path(__file__).parent / "corp_local_sample.zip")
 
-pytestmark = pytest.mark.skipif(not URI, reason="set BH_NEO4J_URI to run against a live neo4j")
+pytestmark = pytest.mark.skipif(
+    not URI or os.environ.get("BH_NEO4J_ALLOW_WIPE") != "1",
+    reason="set BH_NEO4J_URI and BH_NEO4J_ALLOW_WIPE=1 to run against a throwaway neo4j (these tests WIPE the database)",
+)
 
 
 @pytest.fixture(scope="module")

@@ -4,16 +4,42 @@ so neo4j_source.fetch_graph_from_neo4j can be tested against a real server
 boolean property flags the fetch query reads; edges get their kind as the
 relationship type. This mirrors what BloodHound CE's own ingestion writes,
 including derived edges (DCSync, etc.) that the file ingester already
-materialised into the BHGraph."""
+materialised into the BHGraph.
+
+DESTRUCTIVE: this wipes the target database (``MATCH (n) DETACH DELETE n``)
+before loading. The test defaults (neo4j / bloodhoundpass on bolt://127.0.0.1:7687)
+are exactly a default BloodHound CE install, so this must NEVER be pointed at a
+database holding real engagement data. The wipe is therefore gated on an explicit
+``BH_NEO4J_ALLOW_WIPE=1`` environment variable; the live tests skip themselves
+unless it is set, and calling this function without it raises."""
 
 from __future__ import annotations
+
+import os
 
 _FLAG_PROPS = ("hasspn", "dontreqpreauth", "unconstraineddelegation",
                "pwdneverexpires", "haslaps", "isdc")
 
 
+def wipe_allowed() -> bool:
+    return os.environ.get("BH_NEO4J_ALLOW_WIPE") == "1"
+
+
+def _esc_label(s: str) -> str:
+    # label / relationship type is interpolated inside backticks; a backtick in an
+    # ingested type would otherwise break out of the quoting. Double it (neo4j's escape).
+    return str(s).replace("`", "``")
+
+
 def load_bhgraph_into_neo4j(graph, uri, user, password, database="neo4j"):
     import neo4j
+
+    if not wipe_allowed():
+        raise RuntimeError(
+            "load_bhgraph_into_neo4j wipes the target database and refuses to run "
+            "unless BH_NEO4J_ALLOW_WIPE=1 is set. Point it only at a throwaway neo4j, "
+            "never at a database with real BloodHound engagement data."
+        )
 
     driver = neo4j.GraphDatabase.driver(uri, auth=(user, password))
     try:
@@ -26,7 +52,7 @@ def load_bhgraph_into_neo4j(graph, uri, user, password, database="neo4j"):
                     flags["unconstraineddelegation"] = True
                 ntype = data.get("type") or "Base"
                 s.run(
-                    f"CREATE (n:`{ntype}`:Base) SET n = $p",
+                    f"CREATE (n:`{_esc_label(ntype)}`:Base) SET n = $p",
                     p={
                         "objectid": oid,
                         "name": data.get("name") or oid,
@@ -40,7 +66,7 @@ def load_bhgraph_into_neo4j(graph, uri, user, password, database="neo4j"):
             for src, dst, key, edata in graph.g.edges(keys=True, data=True):
                 kind = edata.get("type") or key
                 s.run(
-                    f"MATCH (a {{objectid:$s}}), (b {{objectid:$d}}) CREATE (a)-[:`{kind}`]->(b)",
+                    f"MATCH (a {{objectid:$s}}), (b {{objectid:$d}}) CREATE (a)-[:`{_esc_label(kind)}`]->(b)",
                     s=src, d=dst,
                 )
     finally:
