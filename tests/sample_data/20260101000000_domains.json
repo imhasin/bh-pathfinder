@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333",
+      "Properties": {
+        "name": "CORP.LOCAL",
+        "domain": "CORP.LOCAL",
+        "highvalue": true
+      },
+      "Aces": [
+        {
+          "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-1500",
+          "PrincipalType": "Group",
+          "RightName": "GetChanges",
+          "IsInherited": false
+        },
+        {
+          "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-1500",
+          "PrincipalType": "Group",
+          "RightName": "GetChangesAll",
+          "IsInherited": false
+        }
+      ],
+      "Trusts": []
+    }
+  ],
+  "meta": {
+    "type": "domains",
+    "count": 1,
+    "version": 6
+  }
+}
