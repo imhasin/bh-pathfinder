@@ -10,11 +10,11 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = [
-    "networkx>=3.0",
+    "networkx>=3.0,<4",
 ]
 
 [project.optional-dependencies]
-neo4j = ["neo4j>=5.0"]
+neo4j = ["neo4j>=5.0,<7"]
 
 [project.scripts]
 bh-pathfinder = "bh_pathfinder.cli:main"

@@ -17,6 +17,8 @@ import json
 import re
 from pathlib import Path
 
+from .safeio import write_private
+
 LEAD_COLUMNS = ("rule_id", "severity", "category", "title")
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
@@ -85,19 +87,18 @@ def write_exports(result, out_dir: str, fmt: str = "csv", min_rank: int | None =
     from .misconfigs import SEVERITY_RANK
 
     d = Path(out_dir)
-    d.mkdir(parents=True, exist_ok=True)
+    d.mkdir(parents=True, exist_ok=True, mode=0o700)
     findings = [f for f in result.findings
                 if min_rank is None or SEVERITY_RANK.get(f.severity, 9) <= min_rank]
     written: list[Path] = []
     for f in findings:
         path = d / f"{SEVERITY_RANK.get(f.severity, 9)}-{f.severity}_{_slug(f.rule_id)}.{fmt}"
-        path.write_text(findings_to_csv([f]) if fmt == "csv" else finding_to_json(f), encoding="utf-8")
+        write_private(path, findings_to_csv([f]) if fmt == "csv" else finding_to_json(f))
         written.append(path)
     combined = d / f"all-findings.{fmt}"
     if fmt == "csv":
-        combined.write_text(findings_to_csv(findings), encoding="utf-8")
+        write_private(combined, findings_to_csv(findings))
     else:
-        combined.write_text(json.dumps([json.loads(finding_to_json(f)) for f in findings], indent=2),
-                            encoding="utf-8")
+        write_private(combined, json.dumps([json.loads(finding_to_json(f)) for f in findings], indent=2))
     written.append(combined)
     return written

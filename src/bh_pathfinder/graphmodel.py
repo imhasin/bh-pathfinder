@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 
 import networkx as nx
 
+from .safeio import strip_control
+
 
 HIGH_VALUE_GROUP_NAME_HINTS = (
     "DOMAIN ADMINS",
@@ -49,6 +51,10 @@ class BHGraph:
         if not object_id:
             return
         oid = object_id.upper()
+        # names/properties come from the target directory: drop terminal control chars
+        name = strip_control(name)
+        if props:
+            props = {k: strip_control(v) for k, v in props.items()}
         if self.g.has_node(oid):
             # merge - a full object record (this call) always wins over an
             # earlier placeholder created by ensure_node() (whose name is
@@ -69,7 +75,7 @@ class BHGraph:
         self.g.add_node(
             oid,
             type=node_type,
-            name=name or oid,
+            name=name or strip_control(oid),
             owned=False,
             enabled=enabled,
             highvalue=highvalue,

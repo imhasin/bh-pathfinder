@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -12,6 +14,7 @@ from .ingest import load
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
 from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
+from .safeio import write_private
 from .render import audit_to_json, render_audit, render_path, render_quick_wins, render_shortcut
 
 
@@ -138,7 +141,7 @@ def cmd_audit(args) -> None:
             from .html_report import render_html
             html_path = Path(args.html)
             html_path.parent.mkdir(parents=True, exist_ok=True)
-            html_path.write_text(render_html(shown), encoding="utf-8")
+            write_private(html_path, render_html(shown))
             print(f"[+] wrote HTML report: {args.html}", file=sys.stderr)
         if args.export_dir:
             from .export import write_exports
@@ -163,7 +166,10 @@ def build_parser() -> argparse.ArgumentParser:
                               "files. Repeatable to merge multiple collection runs.")
     common.add_argument("--neo4j-uri", help="Read live from neo4j instead of files, e.g. bolt://127.0.0.1:7687")
     common.add_argument("--neo4j-user", default="neo4j")
-    common.add_argument("--neo4j-password", default="")
+    common.add_argument("--neo4j-password", default=None,
+                        help="neo4j password. Prefer the NEO4J_PASSWORD env var or the interactive "
+                             "prompt: a password on the command line is visible to other local users "
+                             "via ps/proc and lands in shell history.")
     common.add_argument("--neo4j-database", default="neo4j")
     common.add_argument("--owned", action="append", metavar="NAME",
                          help="Mark a principal as owned/compromised (name or SID). Repeatable.")
@@ -219,9 +225,22 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _resolve_neo4j_password(args) -> None:
+    if not getattr(args, "neo4j_uri", None) or args.neo4j_password is not None:
+        return
+    env_pw = os.environ.get("NEO4J_PASSWORD")
+    if env_pw is not None:
+        args.neo4j_password = env_pw
+    elif sys.stdin.isatty():
+        args.neo4j_password = getpass.getpass(f"neo4j password for {args.neo4j_user}: ")
+    else:
+        args.neo4j_password = ""
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+    _resolve_neo4j_password(args)
     args.func(args)
 
 
