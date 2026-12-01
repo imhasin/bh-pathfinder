@@ -1,0 +1,38 @@
+{
+  "dataset": "Synthetic BloodHound graph loaded into neo4j 4.4 (bench/load_neo4j.py): 379 nodes, 473 edges, 300 benign filler users + planted ground truth. Same DB read by every tool.",
+  "ground_truth": "bench/ground_truth.json: 5-hop path from owned JDOE to Domain Admins; 3 privileged Kerberoastable (SVC_SQL/WEB/BACKUP); 2 AS-REP roastable (LEGACY1/2); 1 non-DC unconstrained delegation (WS07); IT SUPPORT holds GetChanges+GetChangesAll on the domain (DCSync).",
+  "method": "All three tools pointed at the identical neo4j DB. For GoodHound and PlumHound the graph also carries the legacy SharpHound properties they require (highvalue on every node, edge cost, a DC with a GC SPN + lastlogontimestamp) so they run on a level field. Timings are wall-clock of one invocation.",
+  "setup_burden": {
+    "bh-pathfinder": "Zero: reads the collector zip/JSON directly (file mode), OR an existing neo4j. No BloodHound GUI, no ingestion, no APOC.",
+    "GoodHound": "Requires data already ingested into neo4j via the BloodHound app, APOC installed, and SharpHound legacy properties (highvalue, edge cost). Crashes (ZeroDivisionError / scandate TypeError) if those properties are absent.",
+    "PlumHound": "Requires data already in neo4j; is a query-report engine - it runs canned/BYO Cypher and tabulates, with no built-in owned-start pathing or quick-win ranking."
+  },
+  "timings_seconds": {
+    "bh-pathfinder paths (neo4j)": 0.8, "bh-pathfinder quickwins": 0.7, "bh-pathfinder audit": 0.7,
+    "bh-pathfinder paths (file-mode, no neo4j)": 0.3,
+    "GoodHound (full run)": 0.7, "PlumHound (single query)": 0.7
+  },
+  "recall_vs_ground_truth": {
+    "legend": "Y=found and labelled, P=path shown but not attributed, N=not found/not a feature",
+    "columns": ["bh-pathfinder", "GoodHound", "PlumHound(canned query)"],
+    "rows": {
+      "Shortest path owned->Domain Admins (5 hops), explained per hop": ["Y", "P", "P"],
+      "3 privileged Kerberoastable accounts": ["Y (3/3)", "N", "N"],
+      "2 AS-REP roastable accounts": ["Y (2/2)", "N", "N"],
+      "Non-DC unconstrained delegation (WS07)": ["Y", "N", "N"],
+      "DCSync rights on a non-Tier-0 principal": ["Y in file-mode (derives it from GetChanges+GetChangesAll); excluded from the neo4j score because the raw loader has no BloodHound-derived DCSync edge, so no tool saw it there", "N", "N"],
+      "Plain-English remediation / exploit command per finding": ["Y", "P (busiest-path risk score, no remediation)", "N"],
+      "Runs with no neo4j / no BloodHound ingestion": ["Y", "N", "N"]
+    }
+  },
+  "findings": {
+    "bh-pathfinder": "Found the full 5-hop owned->DA path with a per-hop how-to, plus all 5 credential quick-wins (3 Kerberoast + 2 AS-REP) and the unconstrained-delegation host. Same results whether reading the raw zip or live neo4j; file mode additionally derives DCSync from GetChanges+GetChangesAll with no BloodHound post-processing.",
+    "GoodHound": "Successfully ranked the busiest attack path (the GenericAll->AdminTo->HasSession chain) with a risk score, but only does path-to-high-value: it does not enumerate Kerberoastable/AS-REP/unconstrained-delegation/DCSync quick-wins, and refused to start until the legacy highvalue/cost/scandate properties were present.",
+    "PlumHound": "Ran the Cypher it was given and tabulated it; it is a reporting layer, not a quick-win or owned-start path finder - any 'finding' is whatever query the operator supplies."
+  },
+  "fairness_notes": [
+    "The graph is synthetic and small (379 nodes); absolute timings are not meaningful, the capability/recall differences are.",
+    "GoodHound and PlumHound are coupled to the legacy SharpHound neo4j schema; bh-pathfinder targets BloodHound CE JSON and the shared neo4j property set.",
+    "DCSync is excluded from the neo4j recall score because our raw loader does not compute BloodHound's derived DCSync edge; bh-pathfinder's file mode derives it itself, shown separately."
+  ]
+}

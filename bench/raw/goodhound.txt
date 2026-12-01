@@ -1,0 +1,30 @@
+   ______                ____  __                      __
+  / ____/___  ____  ____/ / / / /___  __  ______  ____/ /
+ / / __/ __ \/ __ \/ __  / /_/ / __ \/ / / / __ \/ __  / 
+/ /_/ / /_/ / /_/ / /_/ / __  / /_/ / /_/ / / / / /_/ /  
+\____/\____/\____/\__,_/_/ /_/\____/\__,_/_/ /_/\__,_/   
+Warming up database
+Sniffing out attack paths from groups, this may take a while.
+Fetching users of groups.
+
+
+GRAND TOTALS
+============
+ Total Non-Admins with a Path  Percentage of Total Enabled Non-Admins  Total Paths  % of Paths Seen Before  New Paths
+                            1                                     0.3            2                     0.0          0
+
+BUSIEST PATHS
+-------------
+
+      Starting Node  Number of Enabled Non-Admins with Path  Percent of Total Enabled Non-Admins with Path  Number of Hops  Exploit Cost  Risk Score                                                      Path                                                                                  Bloodhound Query
+HELPDESK@CORP.LOCAL                                       1                                            0.3               1             1         0.3 HELPDESK@CORP.LOCAL - GenericAll -> IT SUPPORT@CORP.LOCAL match p=(({name:'HELPDESK@CORP.LOCAL'})-[:GenericAll]->({name:'IT SUPPORT@CORP.LOCAL'})) return p
+-------------
+
+
+THE WEAKEST LINKS
+                                          Weakest Link  Number of Paths it appears in  % of Total Paths                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 Bloodhound Query
+HELPDESK@CORP.LOCAL->GenericAll->IT SUPPORT@CORP.LOCAL                              1              50.0 match p1=shortestpath((g:Group {highvalue:FALSE})-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n1 {name:'HELPDESK@CORP.LOCAL'})) where g<>n1 match p2=(n1)-[:GenericAll]->(n2 {name:'IT SUPPORT@CORP.LOCAL'}) match p3=shortestpath((n2)-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n3 {highvalue:true})) where n3<>n2 with p1, [p2,p3] as paths return reduce(acc = p1, x in paths | apoc.path.combine(acc, x))
+       IT SUPPORT@CORP.LOCAL->AdminTo->WS01.CORP.LOCAL                              1              50.0        match p1=shortestpath((g:Group {highvalue:FALSE})-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n1 {name:'IT SUPPORT@CORP.LOCAL'})) where g<>n1 match p2=(n1)-[:AdminTo]->(n2 {name:'WS01.CORP.LOCAL'}) match p3=shortestpath((n2)-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n3 {highvalue:true})) where n3<>n2 with p1, [p2,p3] as paths return reduce(acc = p1, x in paths | apoc.path.combine(acc, x))
+         WS01.CORP.LOCAL->HasSession->ALICE@CORP.LOCAL                              1              50.0          match p1=shortestpath((g:Group {highvalue:FALSE})-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n1 {name:'WS01.CORP.LOCAL'})) where g<>n1 match p2=(n1)-[:HasSession]->(n2 {name:'ALICE@CORP.LOCAL'}) match p3=shortestpath((n2)-[:MemberOf|HasSession|AdminTo|AllExtendedRights|AddMember|ForceChangePassword|GenericAll|GenericWrite|Owns|WriteDacl|WriteOwner|CanRDP|ExecuteDCOM|AllowedToDelegate|ReadLAPSPassword|Contains|GpLink|AddAllowedToAct|AllowedToAct|SQLAdmin|ReadGMSAPassword|HasSIDHistory|CanPSRemote|WriteSPN|AddKeyCredentialLink|AddSelf*1..]->(n3 {highvalue:true})) where n3<>n2 with p1, [p2,p3] as paths return reduce(acc = p1, x in paths | apoc.path.combine(acc, x))
+Reports written to selected file path.
+Attack Paths sniffed out. Woof woof!

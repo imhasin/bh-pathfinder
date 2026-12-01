@@ -1,0 +1,20 @@
+	
+	PlumHound 1.6
+	For more information: https://github.com/plumhound
+	--------------------------------------
+	Server: bolt://127.0.0.1:7687
+	User: neo4j
+	Password: *****
+	Encryption: False
+	Timeout: 300
+	--------------------------------------
+	Task: Single Query
+	Query Title: Adhoc Query
+	Query Format: stdout
+	Query Path: reports//
+	Query Cypher: MATCH p=shortestPath((u:User {highvalue:FALSE})-[*1..]->(n {highvalue:TRUE})) RETURN DISTINCT u.name,length(p) ORDER BY length(p)
+	 Executing Tasks |██████████████████████████████████████████████████| Tasks 1 / 1  in 0.1s (7.82/s) 
+	
+	Completed 1 of 1 tasks.
+	
+	

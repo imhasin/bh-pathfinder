@@ -1,0 +1,82 @@
+# `audit`
+
+The defender-side report: ~55 PingCastle/Tenable/CISA-derived misconfiguration checks that
+BloodHound data can support, summarised and grouped Critical → Info, each with a fix. This is
+the same ground `quickwins` covers from the attacker's side — use `audit` for the written
+deliverable.
+
+## Usage
+
+```bash
+bh-pathfinder audit --data loot.zip                          # full report
+bh-pathfinder audit --data loot.zip --summary                # counts + one line per finding
+bh-pathfinder audit --data loot.zip -v --min-severity high   # full detail, high+ only
+bh-pathfinder audit --data loot.zip --json > audit.json      # machine-readable
+bh-pathfinder audit --data loot.zip --html audit-report.html --summary
+bh-pathfinder audit --data loot.zip --export-dir audit-export
+```
+
+## Options
+
+In addition to the [common options](index.md#common-options-every-command):
+
+| Option | Effect |
+|---|---|
+| `--summary` | Severity counts plus one line per finding, no detail. |
+| `-v`, `--verbose` | List every affected object (default shows 5), the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
+| `--min-severity {critical,high,medium,low,info}` | Hide findings below this level (default `info`). Applies to exports too. |
+| `--json` | Machine-readable output to stdout (summary counts + findings, including per-object rows). |
+| `--html FILE` | Also write a self-contained HTML report: severity tiles (click to filter), search box, collapsible findings with the affected-object table, **Export CSV / Export JSON per finding**, export-all, print view. No external requests. |
+| `--export-dir DIR` | Also write one file per finding (every affected object with its relevant columns) plus `all-findings`. |
+| `--export-format {csv,json}` | Format for `--export-dir` (default `csv`). |
+
+## Example output
+
+```bash
+bh-pathfinder audit --data tests/corp_local_sample.zip --summary
+```
+
+```
+AD misconfiguration audit - CORP.LOCAL
+======================================
+
+Data: 3 computers, 1 domain, 4 groups, 1 ou, 4 users
+
+Summary by severity
+  CRITICAL   3 finding(s)     3 object(s)  ###
+  HIGH       3 finding(s)     3 object(s)  ###
+  MEDIUM     2 finding(s)     2 object(s)  ##
+  LOW        0 finding(s)     0 object(s)
+  INFO       0 finding(s)     0 object(s)
+
+== CRITICAL (3) ==
+[CRITICAL] Non-Tier-0 principals can DCSync the domain - 1 affected  ACL-DCSYNC-NON-TIER0
+[CRITICAL] Privileged accounts with an SPN (Kerberoastable) - 1 affected  ACC-KERBEROAST-PRIV
+[CRITICAL] Non-DC computers trusted for unconstrained delegation - 1 affected  DEL-UNCONSTRAINED-COMPUTER
+
+== HIGH (3) ==
+[HIGH] Everyone-like groups hold control rights over other objects - 1 affected  ACL-EVERYONE-CONTROL
+[HIGH] Accounts without Kerberos pre-authentication - 1 affected  ACC-ASREP
+[HIGH] Tier-0 accounts have sessions on non-DC computers - 1 affected  SESS-TIER0-ON-MEMBER
+```
+
+Drop `--summary` for the full detail: each finding gains its description, fix, and (up to 5,
+all with `-v`) affected objects.
+
+## What's checked
+
+The checks are the overlap of PingCastle's healthcheck rules, Tenable's Indicators of Exposure
+and the NSA/CISA AD-compromise guidance, restricted to what BloodHound collects — accounts,
+delegation, privileged groups, ACL/control paths, credential exposure, and
+computers/domain/trusts. The full table, the identifier for every check, the sources, and the
+PingCastle-style checks BloodHound **can't** see (SMB/LDAP signing, GPP passwords, DNS, patch
+level, …) are on the [Misconfiguration checks](../misconfig-checks.md) page.
+
+## Exporting safely
+
+Every finding carries one row per affected object with the columns that matter for that object
+kind (e.g. computers export name/OS/enabled/DC/LAPS/last-logon/password-last-set/SID; ACL
+findings export principal/right/target). Free-text attributes such as `description` are never
+exported, and CSV cells starting with `= + - @` are prefixed with `'` so AD-controlled names
+can't become spreadsheet formulas. In `--neo4j-uri` mode, primary-group and trust-attribute
+checks are unavailable (those aren't stored as node properties).

@@ -1,0 +1,9 @@
+usage: PlumHound.py [-h] [-s SERVER] [-u USERNAME] [-p PASSWORD] [--UseEnc]
+                    [--timeout TIMEOUT] (--easy | -x TASKFILE |
+                    -q QUERYSINGLE | -bp BUSIESTPATH [BUSIESTPATH ...] |
+                    -ap ANALYZEPATH [ANALYZEPATH ...] |
+                    -az AZPATH [AZPATH ...]) [-t TITLE] [--of OUTFILE]
+                    [--op PATH] [--ox {stdout,HTML,CSV,HTMLCSV}]
+                    [--HTMLHeader HTMLHEADER] [--HTMLFooter HTMLFOOTER]
+                    [--HTMLCSS HTMLCSS] [-v VERBOSE]
+PlumHound.py: error: unrecognized arguments: -of /home/user/bh-pathfinder/bench/raw/plumhound.html

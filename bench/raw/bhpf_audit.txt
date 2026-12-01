@@ -1,0 +1,46 @@
+AD misconfiguration audit - CORP.LOCAL
+======================================
+
+Data: 41 computers, 1 domain, 30 groups, 307 users
+
+Summary by severity
+  CRITICAL   2 finding(s)     5 object(s)  ##
+  HIGH       2 finding(s)     3 object(s)  ##
+  MEDIUM     1 finding(s)     3 object(s)  #
+  LOW        0 finding(s)     0 object(s)  
+  INFO       0 finding(s)     0 object(s)  
+
+== CRITICAL (2) ==
+[CRITICAL] Privileged accounts with an SPN (Kerberoastable) - 3 affected  ACC-KERBEROAST-PRIV
+  Any domain user can request a service ticket for these accounts and crack it offline; a cracked password here is a Tier-0 compromise.
+    - SVC_BACKUP@CORP.LOCAL
+    - SVC_SQL@CORP.LOCAL
+    - SVC_WEB@CORP.LOCAL
+  Fix: Remove the SPN or move the service to a gMSA; take the account out of privileged groups; if it must stay, 30+ random characters and AES-only Kerberos.
+
+[CRITICAL] Non-DC computers trusted for unconstrained delegation - 2 affected  DEL-UNCONSTRAINED-COMPUTER
+  These hosts cache the TGT of every account that authenticates to them; coercing a DC or admin to connect yields that TGT.
+    - DC01.CORP.LOCAL
+    - WS07.CORP.LOCAL
+  Fix: Switch to constrained / resource-based delegation, and mark privileged accounts 'cannot be delegated'.
+
+== HIGH (2) ==
+[HIGH] Accounts without Kerberos pre-authentication - 2 affected  ACC-ASREP
+  An AS-REP can be requested with no credentials and cracked offline.
+    - LEGACY1@CORP.LOCAL
+    - LEGACY2@CORP.LOCAL
+  Fix: Clear 'Do not require Kerberos preauthentication'; where unavoidable use 30+ character passwords.
+
+[HIGH] Tier-0 accounts have sessions on non-DC computers - 1 affected  SESS-TIER0-ON-MEMBER
+  Admin credentials cached on workstations/servers can be harvested by anyone with admin on that host (tier-model violation).
+    - ALICE@CORP.LOCAL on WS01.CORP.LOCAL
+  Fix: Enforce logon restrictions (deny logon / GPO user-rights) and use PAWs for Tier-0 administration.
+
+== MEDIUM (1) ==
+[MEDIUM] adminCount=1 on accounts outside protected groups - 3 affected  ACC-ADMINCOUNT-STALE
+  Orphaned adminCount means AdminSDHolder protection (ACL inheritance disabled) lingers after the account left its privileged group, and it hides accounts that were once privileged.
+    - SVC_BACKUP@CORP.LOCAL
+    - SVC_SQL@CORP.LOCAL
+    - SVC_WEB@CORP.LOCAL
+  Fix: Clear adminCount and re-enable ACL inheritance on these objects.
+

@@ -165,12 +165,14 @@ def build_parser() -> argparse.ArgumentParser:
                          help="BloodHound collector .zip, a single .json, or a directory of .json "
                               "files. Repeatable to merge multiple collection runs.")
     common.add_argument("--neo4j-uri", help="Read live from neo4j instead of files, e.g. bolt://127.0.0.1:7687")
-    common.add_argument("--neo4j-user", default="neo4j")
+    common.add_argument("--neo4j-user", default="neo4j",
+                        help="neo4j username (default: neo4j).")
     common.add_argument("--neo4j-password", default=None,
                         help="neo4j password. Prefer the NEO4J_PASSWORD env var or the interactive "
                              "prompt: a password on the command line is visible to other local users "
                              "via ps/proc and lands in shell history.")
-    common.add_argument("--neo4j-database", default="neo4j")
+    common.add_argument("--neo4j-database", default="neo4j",
+                        help="neo4j database name (default: neo4j).")
     common.add_argument("--owned", action="append", metavar="NAME",
                          help="Mark a principal as owned/compromised (name or SID). Repeatable.")
     common.add_argument("--owned-file", metavar="FILE",
