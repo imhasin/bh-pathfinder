@@ -19,10 +19,13 @@ from __future__ import annotations
 import json
 import os
 import sys
+import stat
 import zipfile
+import zlib
 from pathlib import Path
 
 from .graphmodel import BHGraph
+from .safeio import strip_control
 
 # Upper bound on a single JSON file / zip member (uncompressed). Real
 # collections of very large forests run to a few hundred MB per file;
@@ -75,15 +78,49 @@ def _results_list(d, key):
     if val is None:
         return []
     if isinstance(val, dict):
-        return val.get("Results") or val.get("results") or []
-    if isinstance(val, list):
-        return val
-    return []
+        return _as_list(val.get("Results") or val.get("results"))
+    return _as_list(val)
+
+
+_BAD_JSON = object()
+
+
+def _parse_json(raw: bytes):
+    """Decode one collector file. Returns _BAD_JSON instead of raising for
+    anything malformed: invalid UTF-8/UTF-16, truncated or non-JSON data, and
+    pathologically deep nesting (json raises RecursionError on that)."""
+    if len(raw) > MAX_JSON_BYTES:
+        return _BAD_JSON
+    try:
+        try:
+            return json.loads(raw)  # bytes: json detects UTF-8/16/32 itself
+        except UnicodeDecodeError:
+            # mostly-UTF-8 with a few bad bytes (seen in descriptions): keep the rest
+            return json.loads(raw.decode("utf-8-sig", errors="replace"))
+    except (ValueError, RecursionError):  # JSONDecodeError is a ValueError
+        return _BAD_JSON
+
+
+def _safe(text: str) -> str:
+    """File and member names are attacker-chosen: no terminal escapes on stderr."""
+    return strip_control(text)
+
+
+def _as_list(val) -> list:
+    """Collector output is attacker-influenced: a field that should be a list
+    but holds a number/string/dict is treated as empty instead of crashing
+    (iterating a string would also turn each character into an object id)."""
+    return val if isinstance(val, list) else []
+
+
+def _sid(val):
+    """An object id is a non-empty string; anything else is ignored."""
+    return val if isinstance(val, str) and val.strip() else None
 
 
 def _display_name(props: dict, fallback: str) -> str:
     name = _ci_get(props, "name", default=None)
-    return name or fallback
+    return name if isinstance(name, str) and name else fallback
 
 
 class Ingestor:
@@ -118,7 +155,11 @@ class Ingestor:
         # memory, so the uncompressed size is capped to stop a zip bomb from
         # exhausting RAM. zipfile never reads past a member's declared size.
         total = 0
-        with zipfile.ZipFile(zpath) as zf:
+        try:
+            zf = zipfile.ZipFile(zpath)
+        except (zipfile.BadZipFile, OSError) as exc:
+            raise ValueError(f"{zpath}: not a readable zip ({exc})") from exc
+        with zf:
             for info in zf.infolist():
                 name = info.filename
                 if info.is_dir() or not name.lower().endswith(".json"):
@@ -131,21 +172,46 @@ class Ingestor:
                 if total > MAX_ZIP_TOTAL_BYTES:
                     raise ValueError(f"{zpath}: total uncompressed JSON exceeds {MAX_ZIP_TOTAL_BYTES} bytes "
                                      f"(possible zip bomb; raise with {_MAX_ENV})")
-                with zf.open(info) as fh:
-                    try:
-                        payload = json.load(fh)
-                    except json.JSONDecodeError:
-                        continue
-                    self._ingest_payload(payload, name)
+                try:
+                    with zf.open(info) as fh:
+                        payload = _parse_json(fh.read(MAX_JSON_BYTES + 1))
+                except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, OSError, RuntimeError) as exc:
+                    # corrupt/encrypted member, bad CRC, unsupported compression
+                    print(f"[!] skipping {_safe(name)} in {zpath.name}: {exc}", file=sys.stderr)
+                    continue
+                if payload is _BAD_JSON:
+                    print(f"[!] skipping {_safe(name)} in {zpath.name}: not valid JSON", file=sys.stderr)
+                    continue
+                self._ingest_payload(payload, name)
 
     def _ingest_json_file(self, jpath: Path) -> None:
-        if jpath.stat().st_size > MAX_JSON_BYTES:
-            print(f"[!] skipping {jpath}: larger than {MAX_JSON_BYTES} bytes (raise with {_MAX_ENV})",
+        try:
+            st = jpath.stat()
+        except OSError as exc:  # dangling symlink, symlink loop, permissions
+            print(f"[!] skipping {_safe(str(jpath))}: {exc.strerror or exc}", file=sys.stderr)
+            return
+        if not stat.S_ISREG(st.st_mode):
+            # a FIFO blocks forever and /dev/zero never ends (st_size is 0 for both)
+            print(f"[!] skipping {_safe(str(jpath))}: not a regular file", file=sys.stderr)
+            return
+        if st.st_size > MAX_JSON_BYTES:
+            print(f"[!] skipping {_safe(str(jpath))}: larger than {MAX_JSON_BYTES} bytes (raise with {_MAX_ENV})",
                   file=sys.stderr)
             return
         try:
-            payload = json.loads(jpath.read_text(encoding="utf-8", errors="replace"))
-        except json.JSONDecodeError:
+            # O_NONBLOCK + fstat closes the stat/open race: if the path was swapped
+            # for a FIFO in between, opening it doesn't block and it's refused here
+            fd = os.open(jpath, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+            with os.fdopen(fd, "rb") as fh:
+                if not stat.S_ISREG(os.fstat(fh.fileno()).st_mode):
+                    print(f"[!] skipping {_safe(str(jpath))}: not a regular file", file=sys.stderr)
+                    return
+                payload = _parse_json(fh.read(MAX_JSON_BYTES + 1))
+        except OSError as exc:
+            print(f"[!] skipping {_safe(str(jpath))}: {exc.strerror or exc}", file=sys.stderr)
+            return
+        if payload is _BAD_JSON:
+            print(f"[!] skipping {_safe(str(jpath))}: not valid JSON", file=sys.stderr)
             return
         self._ingest_payload(payload, jpath.name)
 
@@ -154,8 +220,9 @@ class Ingestor:
             return
         data = _ci_get(payload, "data", default=None)
         meta = _ci_get(payload, "meta", default={}) or {}
-        obj_type = (_ci_get(meta, "type", default="") or "").lower()
-        if data is None:
+        obj_type = _ci_get(meta, "type", default="")
+        obj_type = obj_type.lower() if isinstance(obj_type, str) else ""
+        if not isinstance(data, list):
             return
         if not obj_type:
             obj_type = self._guess_type_from_filename(filename)
@@ -187,18 +254,21 @@ class Ingestor:
     # -- per-object-type handlers ----------------------------------------
 
     def _common_fields(self, obj: dict):
-        oid = _ci_get(obj, "ObjectIdentifier", "objectid", default=None)
-        props = _ci_get(obj, "Properties", "properties", default={}) or {}
-        return oid, props
+        oid = _sid(_ci_get(obj, "ObjectIdentifier", "objectid", default=None))
+        props = _ci_get(obj, "Properties", "properties", default={})
+        return oid, (props if isinstance(props, dict) else {})
 
     def _ingest_aces(self, obj: dict, target_oid: str) -> None:
-        aces = _ci_get(obj, "Aces", "aces", default=[]) or []
+        aces = _as_list(_ci_get(obj, "Aces", "aces", default=None))
         for ace in aces:
-            right = _ci_get(ace, "RightName", "right", default=None)
-            if not right or right not in ACE_RIGHTS_OF_INTEREST:
+            if not isinstance(ace, dict):
                 continue
-            principal = _ci_get(ace, "PrincipalSID", "principalsid", default=None)
+            right = _ci_get(ace, "RightName", "right", default=None)
+            if not isinstance(right, str) or right not in ACE_RIGHTS_OF_INTEREST:
+                continue
+            principal = _sid(_ci_get(ace, "PrincipalSID", "principalsid", default=None))
             ptype = _ci_get(ace, "PrincipalType", "principaltype", default="Base")
+            ptype = ptype if isinstance(ptype, str) and ptype else "Base"
             if not principal:
                 continue
             self.graph.ensure_node(principal, ptype)
@@ -216,12 +286,12 @@ class Ingestor:
                              admincount=admincount, props=props)
         self._ingest_aces(obj, oid)
 
-        primary_group = _ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None)
+        primary_group = _sid(_ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None))
         if primary_group:
             self.graph.add_edge(oid, primary_group, "MemberOf")
             self.graph.g.nodes[oid.upper()]["primarygroup"] = primary_group.upper()
 
-        for spn_target in _ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=[]) or []:
+        for spn_target in _as_list(_ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=None)):
             target_id = spn_target.get("ObjectIdentifier") if isinstance(spn_target, dict) else None
             if target_id:
                 self.graph.add_edge(oid, target_id, "AllowedToDelegate")
@@ -246,12 +316,12 @@ class Ingestor:
             self.graph.g.nodes[oid.upper()]["unconstrained_delegation"] = True
         self._ingest_aces(obj, oid)
 
-        primary_group = _ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None)
+        primary_group = _sid(_ci_get(obj, "PrimaryGroupSID", "primarygroupsid", default=None))
         if primary_group:
             self.graph.add_edge(oid, primary_group, "MemberOf")
             self.graph.g.nodes[oid.upper()]["primarygroup"] = primary_group.upper()
 
-        for spn_target in _ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=[]) or []:
+        for spn_target in _as_list(_ci_get(obj, "AllowedToDelegate", "allowedtodelegate", default=None)):
             target_id = spn_target.get("ObjectIdentifier") if isinstance(spn_target, dict) else None
             if target_id:
                 self.graph.add_edge(oid, target_id, "AllowedToDelegate")
@@ -312,7 +382,7 @@ class Ingestor:
         self.graph.add_node(oid, "Group", name, highvalue=highvalue, admincount=admincount, props=props)
         self._ingest_aces(obj, oid)
 
-        for member in _ci_get(obj, "Members", "members", default=[]) or []:
+        for member in _as_list(_ci_get(obj, "Members", "members", default=None)):
             member_id = member.get("ObjectIdentifier") if isinstance(member, dict) else member
             member_type = member.get("ObjectType", "Base") if isinstance(member, dict) else "Base"
             if member_id:
@@ -328,16 +398,16 @@ class Ingestor:
         self.graph.domain_sid = oid
         self._ingest_aces(obj, oid)
 
-        for trust in _ci_get(obj, "Trusts", "trusts", default=[]) or []:
+        for trust in _as_list(_ci_get(obj, "Trusts", "trusts", default=None)):
             target = trust.get("TargetDomainSid") if isinstance(trust, dict) else None
             if target:
                 self.graph.ensure_node(target, "Domain")
                 self.graph.add_edge(oid, target, "TrustedBy")
         # keep the raw trust attributes (direction/type/SID filtering) for the audit
         self.graph.g.nodes[oid.upper()]["trusts"] = [
-            t for t in (_ci_get(obj, "Trusts", "trusts", default=[]) or []) if isinstance(t, dict)
+            t for t in (_as_list(_ci_get(obj, "Trusts", "trusts", default=None))) if isinstance(t, dict)
         ]
-        for link in _ci_get(obj, "Links", "links", default=[]) or []:
+        for link in _as_list(_ci_get(obj, "Links", "links", default=None)):
             gpo_id = link.get("GUID") if isinstance(link, dict) else None
             if gpo_id:
                 self.graph.ensure_node(gpo_id, "GPO")
@@ -358,12 +428,12 @@ class Ingestor:
         name = _display_name(props, oid)
         self.graph.add_node(oid, "OU", name, props=props)
         self._ingest_aces(obj, oid)
-        for child in _ci_get(obj, "ChildObjects", "childobjects", default=[]) or []:
+        for child in _as_list(_ci_get(obj, "ChildObjects", "childobjects", default=None)):
             child_id = child.get("ObjectIdentifier") if isinstance(child, dict) else child
             if child_id:
                 self.graph.ensure_node(child_id, child.get("ObjectType", "Base") if isinstance(child, dict) else "Base")
                 self.graph.add_edge(child_id, oid, "Contains")
-        for link in _ci_get(obj, "Links", "links", default=[]) or []:
+        for link in _as_list(_ci_get(obj, "Links", "links", default=None)):
             gpo_id = link.get("GUID") if isinstance(link, dict) else None
             if gpo_id:
                 self.graph.ensure_node(gpo_id, "GPO")
@@ -376,7 +446,7 @@ class Ingestor:
         name = _display_name(props, oid)
         self.graph.add_node(oid, "Container", name, props=props)
         self._ingest_aces(obj, oid)
-        for child in _ci_get(obj, "ChildObjects", "childobjects", default=[]) or []:
+        for child in _as_list(_ci_get(obj, "ChildObjects", "childobjects", default=None)):
             child_id = child.get("ObjectIdentifier") if isinstance(child, dict) else child
             if child_id:
                 self.graph.ensure_node(child_id, child.get("ObjectType", "Base") if isinstance(child, dict) else "Base")
@@ -388,15 +458,7 @@ class Ingestor:
         """BloodHound derives a DCSync edge when a principal holds both
         GetChanges and GetChangesAll on the same domain object. The two
         ACE rights alone aren't independently exploitable."""
-        g = self.graph.g
-        by_target: dict[str, dict[str, set[str]]] = {}
-        for u, v, k, data in list(g.edges(keys=True, data=True)):
-            if k in ("GetChanges", "GetChangesAll"):
-                by_target.setdefault(v, {}).setdefault(u, set()).add(k)
-        for target, principals in by_target.items():
-            for principal, rights in principals.items():
-                if {"GetChanges", "GetChangesAll"} <= rights:
-                    self.graph.add_edge(principal, target, "DCSync")
+        self.graph.derive_dcsync()
 
 
 def load(paths: list[str]) -> BHGraph:

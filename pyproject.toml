@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 neo4j = ["neo4j>=5.0,<7"]
-dev = ["pytest>=7", "neo4j>=5.0,<7"]
+dev = ["pytest>=7", "pytest-cov>=4", "neo4j>=5.0,<7"]
 
 [project.scripts]
 bh-pathfinder = "bh_pathfinder.cli:main"
@@ -33,3 +33,14 @@ raw-options = { fallback_version = "0.0.0+unknown" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "adversarial: hostile/malformed input must never crash, hang or exhaust memory",
+]
+
+[tool.coverage.run]
+source = ["bh_pathfinder"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

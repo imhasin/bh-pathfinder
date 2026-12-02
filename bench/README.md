@@ -33,3 +33,18 @@ python3 PlumHound.py --server bolt://127.0.0.1:7687 -u neo4j -p bloodhoundpass -
 | Needs legacy SharpHound props to start | no | yes (crashes without) | n/a |
 
 See `results.json` for the full matrix, timings and fairness notes.
+
+## Scale and accuracy (`bench/scale/`)
+
+`generate.py` writes a seeded BloodHound CE dump of any size with `truth.json`. Planted
+objects are the ones each scored rule must flag. Decoys are near misses it must not flag.
+`run_scale.py` runs each size in a fresh process and scores the findings per rule. Results go
+to `bench/scale/results/latest.{json,md}`.
+
+```bash
+python bench/scale/run_scale.py --sizes 1000,5000,20000,50000 --seeds 7,11,23   # = make benchmark
+python bench/scale/generate.py --users 5000 --seed 7 --out /tmp/bh-5k           # just the data
+```
+
+Timestamps are aged from a fixed epoch (`--now`, default 2026-01-01) so the results can be
+reproduced exactly.

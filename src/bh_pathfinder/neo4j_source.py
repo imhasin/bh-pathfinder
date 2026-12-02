@@ -84,7 +84,7 @@ def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "
                     admincount=bool(rec["admincount"]),
                     props={k: v for k, v in props.items() if v is not None},
                 )
-                if rec["unconstraineddelegation"]:
+                if rec["unconstraineddelegation"] and isinstance(rec["oid"], str) and graph.g.has_node(rec["oid"].upper()):
                     graph.g.nodes[rec["oid"].upper()]["unconstrained_delegation"] = True
 
             kinds_literal = "[" + ", ".join(f"'{k}'" for k in TRAVERSABLE_EDGE_KINDS) + "]"
@@ -97,6 +97,8 @@ def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "
                 graph.add_edge(rec["src"], rec["dst"], rec["kind"])
     finally:
         driver.close()
+
+    graph.derive_dcsync()  # no-op when BloodHound already derived it
 
     return graph
 

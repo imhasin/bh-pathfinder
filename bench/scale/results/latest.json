@@ -1,0 +1,2108 @@
+{
+ "accuracy": {
+  "overall": {
+   "decoys": 2208,
+   "decoys_flagged": 0,
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 2964
+  },
+  "per_rule": {
+   "ACC-ASREP": {
+    "decoys": 234,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-ASREP-PRIV": {
+    "decoys": 0,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-DESC-CREDS": {
+    "decoys": 318,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-DORMANT": {
+    "decoys": 234,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-KERBEROAST": {
+    "decoys": 234,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-KERBEROAST-PRIV": {
+    "decoys": 0,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-PWD-NOT-REQUIRED": {
+    "decoys": 234,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACC-SIDHISTORY-DANGEROUS": {
+    "decoys": 0,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "ACL-CONTROL-TIER0": {
+    "decoys": 72,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 72
+   },
+   "ACL-DCSYNC-NON-TIER0": {
+    "decoys": 72,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 72
+   },
+   "COMP-NO-LAPS": {
+    "decoys": 288,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "COMP-STALE": {
+    "decoys": 468,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "DEL-UNCONSTRAINED-COMPUTER": {
+    "decoys": 54,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 234
+   },
+   "SESS-TIER0-ON-MEMBER": {
+    "decoys": 0,
+    "decoys_flagged": 0,
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 246
+   }
+  }
+ },
+ "corpus": "scale-v1",
+ "host": {
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "now": 1767225600.0,
+ "runs": [
+  {
+   "edges": 3674,
+   "findings": 17,
+   "generate_seconds": 0.05,
+   "json_mb": 1.1,
+   "nodes": 1337,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 40.2421875,
+   "quickwins": 16,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DORMANT": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "COMP-STALE": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4
+    }
+   },
+   "seed": 7,
+   "size": 1000,
+   "timings": {
+    "audit": 0.024387426000430423,
+    "ingest": 0.04046021399972233,
+    "path": 0.00825034500030597,
+    "quickwins": 0.006358992000059516
+   }
+  },
+  {
+   "edges": 3719,
+   "findings": 17,
+   "generate_seconds": 0.04,
+   "json_mb": 1.1,
+   "nodes": 1337,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 40.17578125,
+   "quickwins": 16,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DORMANT": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "COMP-STALE": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4
+    }
+   },
+   "seed": 11,
+   "size": 1000,
+   "timings": {
+    "audit": 0.03073594800025603,
+    "ingest": 0.050149026999861235,
+    "path": 0.009867264000604337,
+    "quickwins": 0.0067969609999636305
+   }
+  },
+  {
+   "edges": 3678,
+   "findings": 17,
+   "generate_seconds": 0.05,
+   "json_mb": 1.1,
+   "nodes": 1337,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 40.171875,
+   "quickwins": 16,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-DORMANT": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 3,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "COMP-STALE": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 3
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 4
+    }
+   },
+   "seed": 23,
+   "size": 1000,
+   "timings": {
+    "audit": 0.027880878999894776,
+    "ingest": 0.04174066399991716,
+    "path": 0.013390006000008725,
+    "quickwins": 0.008868779000295035
+   }
+  },
+  {
+   "edges": 17858,
+   "findings": 17,
+   "generate_seconds": 0.11,
+   "json_mb": 5.3,
+   "nodes": 6377,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 66.21484375,
+   "quickwins": 26,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 12,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DORMANT": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 7,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "COMP-STALE": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    }
+   },
+   "seed": 7,
+   "size": 5000,
+   "timings": {
+    "audit": 0.14976082599969232,
+    "ingest": 0.22779409600025247,
+    "path": 0.11308516100052657,
+    "quickwins": 0.04523854200033384
+   }
+  },
+  {
+   "edges": 18015,
+   "findings": 17,
+   "generate_seconds": 0.1,
+   "json_mb": 5.3,
+   "nodes": 6377,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 66.3125,
+   "quickwins": 26,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 12,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DORMANT": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 7,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "COMP-STALE": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    }
+   },
+   "seed": 11,
+   "size": 5000,
+   "timings": {
+    "audit": 0.16617584899995563,
+    "ingest": 0.26614763399993535,
+    "path": 0.12213488199995481,
+    "quickwins": 0.04441517300074338
+   }
+  },
+  {
+   "edges": 17957,
+   "findings": 17,
+   "generate_seconds": 0.12,
+   "json_mb": 5.3,
+   "nodes": 6377,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 66.21875,
+   "quickwins": 26,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 12,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-DORMANT": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 5,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 1,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 7,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "COMP-STALE": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 2,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 5
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    }
+   },
+   "seed": 23,
+   "size": 5000,
+   "timings": {
+    "audit": 0.1782633419998092,
+    "ingest": 0.2293197829994824,
+    "path": 0.11194022600011522,
+    "quickwins": 0.047989196000344236
+   }
+  },
+  {
+   "edges": 71709,
+   "findings": 17,
+   "generate_seconds": 0.35,
+   "json_mb": 21.4,
+   "nodes": 25449,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 166.09375,
+   "quickwins": 101,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 27,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DORMANT": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 24,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "COMP-STALE": {
+     "decoys": 40,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 4,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 21
+    }
+   },
+   "seed": 7,
+   "size": 20000,
+   "timings": {
+    "audit": 1.179389610000726,
+    "ingest": 1.3121724169996014,
+    "path": 0.5215384589992027,
+    "quickwins": 0.1857759360000273
+   }
+  },
+  {
+   "edges": 71786,
+   "findings": 17,
+   "generate_seconds": 0.38,
+   "json_mb": 21.4,
+   "nodes": 25449,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 166.2421875,
+   "quickwins": 101,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 27,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DORMANT": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 24,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "COMP-STALE": {
+     "decoys": 40,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 4,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 21
+    }
+   },
+   "seed": 11,
+   "size": 20000,
+   "timings": {
+    "audit": 1.0720598839998274,
+    "ingest": 1.636283660999652,
+    "path": 0.5105937260004794,
+    "quickwins": 0.26227269300034095
+   }
+  },
+  {
+   "edges": 71532,
+   "findings": 17,
+   "generate_seconds": 0.39,
+   "json_mb": 21.4,
+   "nodes": 25449,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 166.46875,
+   "quickwins": 101,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 27,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-DORMANT": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 20,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 6,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 6
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 24,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "COMP-STALE": {
+     "decoys": 40,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 4,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 20
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 21
+    }
+   },
+   "seed": 23,
+   "size": 20000,
+   "timings": {
+    "audit": 1.1723546720004379,
+    "ingest": 1.0675396000006003,
+    "path": 0.48780708800040884,
+    "quickwins": 0.16731463199994323
+   }
+  },
+  {
+   "edges": 178706,
+   "findings": 17,
+   "generate_seconds": 0.84,
+   "json_mb": 53.5,
+   "nodes": 63595,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 361.2265625,
+   "quickwins": 251,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 57,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DORMANT": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 60,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "COMP-STALE": {
+     "decoys": 100,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 51
+    }
+   },
+   "seed": 7,
+   "size": 50000,
+   "timings": {
+    "audit": 2.107099396999729,
+    "ingest": 3.484365486999195,
+    "path": 1.8388143669999408,
+    "quickwins": 0.5183718680000311
+   }
+  },
+  {
+   "edges": 179029,
+   "findings": 17,
+   "generate_seconds": 0.88,
+   "json_mb": 53.5,
+   "nodes": 63595,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 362.32421875,
+   "quickwins": 251,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 57,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DORMANT": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 60,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "COMP-STALE": {
+     "decoys": 100,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 51
+    }
+   },
+   "seed": 11,
+   "size": 50000,
+   "timings": {
+    "audit": 2.4321391759995095,
+    "ingest": 3.652955500000644,
+    "path": 1.6422565489992849,
+    "quickwins": 0.6584023980003622
+   }
+  },
+  {
+   "edges": 179324,
+   "findings": 17,
+   "generate_seconds": 0.91,
+   "json_mb": 53.5,
+   "nodes": 63595,
+   "path_hops": 5,
+   "path_hops_bfs": 5,
+   "peak_rss_mb": 361.66796875,
+   "quickwins": 251,
+   "rules": {
+    "ACC-ASREP": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-ASREP-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DESC-CREDS": {
+     "decoys": 57,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-DORMANT": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-KERBEROAST-PRIV": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-PWD-NOT-REQUIRED": {
+     "decoys": 50,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACC-SIDHISTORY-DANGEROUS": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "ACL-CONTROL-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "ACL-DCSYNC-NON-TIER0": {
+     "decoys": 16,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 16
+    },
+    "COMP-NO-LAPS": {
+     "decoys": 60,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "COMP-STALE": {
+     "decoys": 100,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "DEL-UNCONSTRAINED-COMPUTER": {
+     "decoys": 10,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 50
+    },
+    "SESS-TIER0-ON-MEMBER": {
+     "decoys": 0,
+     "decoys_flagged": 0,
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 51
+    }
+   },
+   "seed": 23,
+   "size": 50000,
+   "timings": {
+    "audit": 1.856550667999727,
+    "ingest": 3.670571315000416,
+    "path": 1.8060399340001823,
+    "quickwins": 0.4625376449994292
+   }
+  }
+ ],
+ "seeds": [
+  7,
+  11,
+  23
+ ],
+ "sizes": [
+  1000,
+  5000,
+  20000,
+  50000
+ ]
+}

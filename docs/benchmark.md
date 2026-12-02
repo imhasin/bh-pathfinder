@@ -45,10 +45,28 @@ pathing or quick-win ranking.
 - GoodHound and PlumHound were **given the schema they require** so they could run at all; that
   setup burden is itself part of the comparison.
 - **`DCSync` is excluded from the neo4j score** because the raw loader doesn't compute
-  BloodHound's derived `DCSync` edge, so *no* tool saw it there. bh-pathfinder's **file** mode
-  derives it itself from raw `GetChanges`+`GetChangesAll` — verified separately on
-  `tests/corp_local_sample.zip`, where it reports "Non-obviously-privileged principal holds
-  DCSync rights".
+  BloodHound's derived `DCSync` edge, so *no* tool saw it there at the time. bh-pathfinder's
+  **file** mode derives it itself from raw `GetChanges`+`GetChangesAll`. Since the scale-benchmark
+  release the neo4j mode does too.
+
+## Scale and accuracy
+
+Seeded synthetic dumps at 1k–50k users with planted misconfigurations for 14 audit rules,
+plus near-miss decoys, are scored at object level. The method and full results are in
+`bench/scale/` and `bench/scale/results/latest.md`, and `make benchmark` reproduces them.
+
+| Users | Nodes / edges | Ingest | Audit | Path | Peak RSS |
+|---|---|---|---|---|---|
+| 1,000 | 1.3k / 3.7k | 0.04 s | 0.02 s | 0.01 s | 40 MB |
+| 5,000 | 6.4k / 18k | 0.23 s | 0.15 s | 0.11 s | 66 MB |
+| 20,000 | 25k / 72k | 1.3 s | 1.2 s | 0.52 s | 166 MB |
+| 50,000 | 64k / 179k | 3.5 s | 2.1 s | 1.8 s | 361 MB |
+
+Every scored rule reached precision and recall 1.0 over 3 seeds × 4 sizes. None of the 2,208
+decoys were flagged. Before this release, the `ACC-DESC-CREDS` regex flagged benign wording such
+as "Password is managed by LAPS" (precision 0.30 on the 1k corpus). The corpus was written to
+the documented rule semantics, so this measures the implementation, not how well the rules fit
+real environments.
 
 ## Reproduce
 

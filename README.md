@@ -6,7 +6,7 @@ A standalone BloodHound quick-win hunter and Domain Admins path finder. Point it
 
 ## Benchmarked against GoodHound and PlumHound
 
-`bench/` loads a 379-node / 473-edge synthetic AD graph into neo4j ([`bench/load_neo4j.py`](bench/load_neo4j.py)) with planted ground truth ([`bench/ground_truth.json`](bench/ground_truth.json)): a 5-hop path from an owned foothold to Domain Admins, three privileged Kerberoastable accounts, two AS-REP roastable accounts, one non-DC unconstrained-delegation host, and a non-Tier-0 principal holding `GetChanges`+`GetChangesAll` on the domain. All three tools read the **same** database. bh-pathfinder recovered the full 5-hop owned→DA path *with per-hop exploitation notes* plus all six credential quick-wins, in ~0.7 s (neo4j) / ~0.3 s (reading the zip directly). GoodHound risk-scored the same attack path but does paths only — it surfaces none of the Kerberoast / AS-REP / unconstrained-delegation quick-wins, and it would not run at all until the graph was given the legacy SharpHound properties it depends on (`highvalue` on every node, edge `cost`, a DC with a global-catalog SPN and `lastlogontimestamp`), which bh-pathfinder needs none of. PlumHound is a query-report engine: it tabulates whatever Cypher you hand it, with no built-in owned-start pathing or quick-win ranking. The honest caveats — the graph is synthetic and small (so the *capability/recall* gap is the result, not the sub-second timings), the comparators were given the schema they require so they could run at all, and `DCSync` is excluded from the neo4j score because the raw loader doesn't compute BloodHound's derived edge (bh-pathfinder's **file** mode derives it itself, verified separately on [`tests/corp_local_sample.zip`](tests/corp_local_sample.zip)) — and the full matrix are in [`bench/results.json`](bench/results.json) and [`bench/README.md`](bench/README.md), fully reproducible with `bench/load_neo4j.py`.
+`bench/` loads a 379-node / 473-edge synthetic AD graph into neo4j ([`bench/load_neo4j.py`](bench/load_neo4j.py)) with planted ground truth ([`bench/ground_truth.json`](bench/ground_truth.json)): a 5-hop path from an owned foothold to Domain Admins, three privileged Kerberoastable accounts, two AS-REP roastable accounts, one non-DC unconstrained-delegation host, and a non-Tier-0 principal holding `GetChanges`+`GetChangesAll` on the domain. All three tools read the **same** database. bh-pathfinder recovered the full 5-hop owned→DA path *with per-hop exploitation notes* plus all six credential quick-wins, in ~0.7 s (neo4j) / ~0.3 s (reading the zip directly). GoodHound risk-scored the same attack path but does paths only — it surfaces none of the Kerberoast / AS-REP / unconstrained-delegation quick-wins, and it would not run at all until the graph was given the legacy SharpHound properties it depends on (`highvalue` on every node, edge `cost`, a DC with a global-catalog SPN and `lastlogontimestamp`), which bh-pathfinder needs none of. PlumHound is a query-report engine: it tabulates whatever Cypher you hand it, with no built-in owned-start pathing or quick-win ranking. The honest caveats — the graph is synthetic and small (so the *capability/recall* gap is the result, not the sub-second timings), the comparators were given the schema they require so they could run at all, and `DCSync` was excluded from that neo4j score because the raw loader doesn't compute BloodHound's derived edge (since the scale-benchmark release the neo4j mode derives it from `GetChanges`+`GetChangesAll` too, as file mode always did) — and the full matrix are in [`bench/results.json`](bench/results.json) and [`bench/README.md`](bench/README.md), fully reproducible with `bench/load_neo4j.py`.
 
 | | bh-pathfinder | GoodHound | PlumHound |
 |---|---|---|---|
@@ -59,7 +59,42 @@ The data comes from whatever collector already ran; bh-pathfinder is the read si
 
 Reading **files** is the usual case and needs nothing installed beyond the tool. Switch to **`--neo4j-uri`** when BloodHound CE has already loaded the data into a live neo4j and you want its own computed edges as ground truth; add `--persist-owned` to push your owned marks back into that DB so they also show in the BloodHound UI. Several collection runs or several domains? Repeat `--data` to merge them in one pass. Output is colour-coded by edge cost tier (green passive → red loud/high-impact) so the expensive, noisy hops stand out at a glance.
 
-## Testing it — no AD lab needed
+## Scale and accuracy benchmark
+
+[`bench/scale/`](bench/scale) generates seeded BloodHound CE dumps at 1k–50k users. Each dump has misconfigurations planted for 14 audit rules, plus near-miss decoys: disabled accounts, DCs instead of member servers, `GetChanges` without `GetChangesAll`, "Password is managed by LAPS", and logons 60 days old against the 90-day threshold. The run scores every finding at object level and checks the owned → DA path against an independent BFS. `make benchmark` reproduces it; the results are in [`bench/scale/results/latest.md`](bench/scale/results/latest.md).
+
+| Users | Nodes / edges | Ingest | Audit | Quick wins | Path | Peak RSS |
+|---|---|---|---|---|---|---|
+| 1,000 | 1.3k / 3.7k | 0.04 s | 0.02 s | 0.01 s | 0.01 s | 40 MB |
+| 5,000 | 6.4k / 18k | 0.23 s | 0.15 s | 0.05 s | 0.11 s | 66 MB |
+| 20,000 | 25k / 72k | 1.3 s | 1.2 s | 0.19 s | 0.52 s | 166 MB |
+| 50,000 | 64k / 179k | 3.5 s | 2.1 s | 0.52 s | 1.8 s | 361 MB |
+
+Over 3 seeds × 4 sizes, every scored rule had precision 1.0 and recall 1.0 (2,964 planted objects). None of the 2,208 decoys were flagged, and the path length matched BFS on every run. The decoys caught a real bug. With the old password-in-description regex, the "Password is managed by LAPS" style of wording was flagged, and `ACC-DESC-CREDS` precision on the 1k corpus was **0.30**. It's fixed in this release.
+
+**Scope.** I wrote the corpus to match the rules as documented, so a perfect score shows the implementation does what the rule says on clean and near-miss data. It doesn't show that the rules match every real AD environment. The benchmark scores 14 of the roughly 50 rules. There's no recognised offline baseline for the audit: PingCastle and Purple Knight need a live domain, and GoodHound and PlumHound don't implement these checks (see the head-to-head above), so the audit has no baseline comparison. Timings are from one 4-vCPU Linux VM on Python 3.13.
+
+## Testing
+
+```bash
+pip install -e '.[dev]'
+make test              # unit, golden, rule-corpus and adversarial suites
+make coverage          # branch-coverage gate (84%)
+make test-adversarial  # hostile collector output only
+make golden            # regenerate golden output after an intended change
+make test-neo4j        # live round-trip against a THROWAWAY neo4j (wipes it)
+```
+
+| Suite | What it covers |
+|---|---|
+| `test_rule_corpus.py` | 37 labelled positive and near-miss cases across 14 rules, with severity asserted, plus a seeded slice of the scale corpus scored end to end |
+| `test_golden.py` | Rendered audit (text and JSON), quick wins and the 5-hop path for the sample dump, pinned to a fixed "now" |
+| `test_adversarial.py` | Deeply nested JSON, bad encodings, not-a-zip, zip-slip names, symlink loops, FIFOs, `/dev/zero`, hostile filenames, wrong-typed fields (seeded mutation fuzz of the real sample), and a ReDoS check on the description regex |
+| `test_live_neo4j.py` | File ingest and neo4j fetch must agree (CI runs it against a `neo4j:5` service container) |
+
+CI runs on Python 3.9 to 3.13. The neo4j job runs against a real server.
+
+## Trying it — no AD lab needed
 
 ```bash
 python3 tests/generate_sample_data.py                        # writes tests/corp_local_sample.zip
