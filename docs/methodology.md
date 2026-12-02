@@ -74,6 +74,19 @@ Repeat `--data` to merge several collection runs or domains in a single pass:
 bh-pathfinder paths --data domainA.zip --data domainB.zip --owned-file owned.txt
 ```
 
+## Passive by design
+
+bh-pathfinder never talks to the target AD environment itself: every command either reads an
+already-collected dump off disk (`--data`) or queries a neo4j instance you stood up (
+`--neo4j-uri`). It makes no connection to a domain controller, or any other target-side host, at
+any point — the *only* wire traffic bh-pathfinder itself ever generates is to your own neo4j, if
+you use that mode. That's a different risk profile from the collectors that feed it
+(`bloodhound-python`/SharpHound/`nxc`, which do authenticate to the domain) and from the
+exploitation tools its `paths`/`quickwins` output points you at (which are, by definition,
+active). In practice: it's safe to run bh-pathfinder itself at any point in an engagement,
+including before you've agreed a testing window, since the analysis step adds no footprint of
+its own on top of whatever collection already happened.
+
 ## What to run separately
 
 bh-pathfinder is scoped to what BloodHound collects. For AD CS

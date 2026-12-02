@@ -12,6 +12,7 @@ from .explain import get_edge_info
 from .graphmodel import BHGraph
 from .pathfinding import PathResult
 from .quickwins import QuickWin
+from .schema import SharedFinding, slugify
 
 _NOOP_PAINTER = Painter(enabled=False)
 
@@ -179,3 +180,178 @@ def audit_to_json(result) -> dict:
         "findings": [asdict(f) for f in result.findings],
         "skipped": [{"check": a, "reason": b} for a, b in result.skipped],
     }
+
+
+# --- shared finding-envelope adapters --------------------------------------
+# Convert each command's own result type into the shared schema.SharedFinding
+# list used by --json / --report across every subcommand (see schema.py).
+
+def stats_to_shared(graph: BHGraph, stats: dict, da_targets: list[str]) -> list[SharedFinding]:
+    out = [SharedFinding(
+        target=graph.domain_name() or "graph",
+        finding_type="stats.summary",
+        severity="info",
+        evidence={"nodes": stats.get("nodes", 0), "edges": stats.get("edges", 0),
+                  "owned": stats.get("owned", 0), "by_type": stats.get("by_type", {})},
+        description="Ingested-graph summary (node/edge counts by type, owned objects).",
+    )]
+    for t in da_targets:
+        out.append(SharedFinding(
+            target=graph.display(t),
+            finding_type="stats.highvalue-group",
+            severity="info",
+            evidence={"object_id": t},
+            description="Domain/Enterprise-Admins-equivalent group found in this dataset.",
+        ))
+    return out
+
+
+def quickwins_to_shared(wins: list[QuickWin]) -> list[SharedFinding]:
+    out = []
+    for w in wins:
+        out.append(SharedFinding(
+            target=w.target,
+            finding_type=f"quickwin.{slugify(w.title)}",
+            severity=w.severity,
+            evidence=w.command,
+            description=w.detail,
+            metadata={"title": w.title},
+        ))
+    return out
+
+
+def path_to_shared(graph: BHGraph, result: PathResult, finding_type: str, description: str) -> SharedFinding:
+    hops_meta = [{
+        "src": graph.display(h.src), "dst": graph.display(h.dst), "edge_type": h.edge_type,
+        "noisy": get_edge_info(h.edge_type).noisy, "cost": get_edge_info(h.edge_type).cost,
+    } for h in result.hops]
+    target = graph.display(result.nodes[-1]) if result.nodes else ""
+    return SharedFinding(
+        target=target,
+        finding_type=finding_type,
+        severity="critical",
+        evidence={"start": result.start_label, "end": target, "hops": result.length,
+                  "noisy_hops": result.noisy_hop_count()},
+        description=description,
+        recommendation="Break the chain at its weakest or noisiest hop (see metadata.hops) rather "
+                       "than only the final edge into the target group.",
+        metadata={"mode": result.mode, "hops": hops_meta},
+    )
+
+
+def shortcut_to_shared(graph: BHGraph, shortcut, main_result: PathResult) -> SharedFinding:
+    info = get_edge_info(shortcut.edge_type)
+    src_label = graph.display(shortcut.src)
+    dst_label = graph.display(shortcut.dst)
+    return SharedFinding(
+        target=dst_label,
+        finding_type="path.bonus-target",
+        severity="high",
+        evidence={"via": src_label, "edge_type": shortcut.edge_type},
+        description=f"{src_label} (already on the main path) also has a direct [{shortcut.edge_type}] "
+                    f"edge straight to {dst_label} - a second high-value target reachable for free.",
+        recommendation="Remove or restrict this edge in addition to fixing the main path's weakest link.",
+        metadata={"noisy": info.noisy, "cost": info.cost},
+    )
+
+
+def audit_findings_to_shared(result) -> list[SharedFinding]:
+    out = []
+    for f in result.findings:
+        slug = slugify(f.rule_id)
+        rows = f.rows if f.rows else [{"object": o} for o in f.objects]
+        for row in rows:
+            target = str(row.get("object", f.title))
+            evidence = {k: v for k, v in row.items() if k != "object"}
+            out.append(SharedFinding(
+                target=target,
+                finding_type=f"misconfig.{slug}",
+                severity=f.severity,
+                evidence=evidence or target,
+                description=f.detail,
+                recommendation=f.fix,
+                metadata={"rule_id": f.rule_id, "category": f.category, "refs": list(f.refs)},
+            ))
+    return out
+
+
+# --- Markdown findings report (SysReptor/Obsidian-ready) -------------------
+
+_SEVERITY_ORDER = ("critical", "high", "medium", "low", "info")
+
+
+def _md_escape(value) -> str:
+    """Flatten to a single line and neutralise characters that would break
+    Markdown structure (headings/fences) or let attacker-controlled AD
+    object names inject new structure into the report."""
+    if value is None:
+        return ""
+    text = str(value)
+    text = text.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    text = text.replace("`", "'")
+    return text.strip()
+
+
+def _format_evidence(evidence) -> str:
+    if evidence is None or evidence == "":
+        return "(none)"
+    if isinstance(evidence, dict):
+        parts = [f"{_md_escape(k)}={_md_escape(v)}" for k, v in evidence.items()]
+        return "; ".join(parts) if parts else "(none)"
+    if isinstance(evidence, (list, tuple)):
+        return "; ".join(_md_escape(v) for v in evidence) or "(none)"
+    return _md_escape(evidence)
+
+
+def _finding_to_markdown(f: dict) -> list[str]:
+    target = _md_escape(f.get("target"))
+    ftype = _md_escape(f.get("finding_type"))
+    out = [f"### {target or '(unnamed target)'} - {ftype}", ""]
+    out.append(f"- **Severity:** {_md_escape(f.get('severity'))}")
+    out.append(f"- **Target:** {target}")
+    out.append(f"- **Evidence:** {_format_evidence(f.get('evidence'))}")
+    if f.get("description"):
+        out.append(f"- **Description:** {_md_escape(f.get('description'))}")
+    if f.get("recommendation"):
+        out.append(f"- **Recommendation:** {_md_escape(f.get('recommendation'))}")
+    out.append("")
+    return out
+
+
+def render_markdown_report(envelope: dict, title: str) -> str:
+    """Render a shared-schema envelope (see schema.build_envelope) as
+    Markdown findings grouped by severity - one `###` heading per finding,
+    pasteable straight into a SysReptor/Obsidian-style report section."""
+    lines = [f"# {_md_escape(title)}", ""]
+    lines.append(f"- Tool: {_md_escape(envelope.get('tool'))} {_md_escape(envelope.get('tool_version'))}")
+    lines.append(f"- Target: {_md_escape(envelope.get('target'))}")
+    lines.append(f"- Generated: {_md_escape(envelope.get('generated_at'))}")
+    lines.append("")
+
+    findings = envelope.get("findings") or []
+    if not findings:
+        lines.append("No findings.")
+        return "\n".join(lines) + "\n"
+
+    by_sev: dict[str, list[dict]] = {s: [] for s in _SEVERITY_ORDER}
+    other: list[dict] = []
+    for f in findings:
+        if f.get("severity") in by_sev:
+            by_sev[f["severity"]].append(f)
+        else:
+            other.append(f)
+
+    for sev in _SEVERITY_ORDER:
+        fs = by_sev[sev]
+        if not fs:
+            continue
+        lines.append(f"## {sev.capitalize()} ({len(fs)})")
+        lines.append("")
+        for f in fs:
+            lines.extend(_finding_to_markdown(f))
+    if other:
+        lines.append(f"## Other ({len(other)})")
+        lines.append("")
+        for f in other:
+            lines.extend(_finding_to_markdown(f))
+    return "\n".join(lines) + "\n"

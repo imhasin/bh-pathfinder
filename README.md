@@ -38,9 +38,11 @@ bh-pathfinder audit     --data loot.zip --summary            # PingCastle-style 
 | `stats` | Node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups found. |
 | `paths` | Shortest path to Domain Admins from anywhere, plus from your owned objects. The main command. `--owned-only`, `--stealth`. |
 | `quickwins` | Property/ACL misconfigs that are a complete win on their own — no multi-hop path needed. |
-| `audit` | Defender-style misconfiguration report: ~55 PingCastle/Tenable/CISA-derived checks, grouped Critical→Info, each with a fix. `--summary`, `-v`, `--min-severity`, `--json`, `--html`, `--export-dir`. |
+| `audit` | Defender-style misconfiguration report: ~55 PingCastle/Tenable/CISA-derived checks, grouped Critical→Info, each with a fix. `--summary`, `-v`, `--min-severity`, `--json`, `--report`, `--html`, `--export-dir`. |
 
-Common options: `--data PATH` (repeatable, merges runs) · `--neo4j-uri` / `--neo4j-user` / `--neo4j-password` / `--neo4j-database` · `--owned NAME` (repeatable) / `--owned-file FILE` · `--persist-owned` (write `owned=true` back to neo4j) · `--color {auto,always,never}`.
+Common options: `--data PATH` (repeatable, merges runs) · `--neo4j-uri` / `--neo4j-user` / `--neo4j-password` / `--neo4j-database` · `--owned NAME` (repeatable) / `--owned-file FILE` · `--persist-owned` (write `owned=true` back to neo4j) · `--color {auto,always,never}` · `--json` (every command — a shared finding-envelope schema, the same shape across imhasin's recon tools) · `--report FILE` (every command — the same findings as Markdown, ready to paste into a report).
+
+bh-pathfinder is fully passive against the target: every command reads an already-collected dump off disk or queries a neo4j instance you stood up — it never itself talks to a domain controller or any other target-side host, so it's safe to run at any point in an engagement.
 
 **The exhaustive per-flag reference, with a worked example and example output for every command, lives in the docs site** — [imhasin.github.io/bh-pathfinder](https://imhasin.github.io/bh-pathfinder/) — to keep this README the fast front door. Start points: [Manual overview](https://imhasin.github.io/bh-pathfinder/manual/), [`paths`](https://imhasin.github.io/bh-pathfinder/manual/paths/), [`audit`](https://imhasin.github.io/bh-pathfinder/manual/audit/), and the [recipes cheat-sheet](https://imhasin.github.io/bh-pathfinder/recipes/).
 

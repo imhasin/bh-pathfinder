@@ -7,6 +7,20 @@ git (last `vX.Y.Z` tag + commits since).
 ## [Unreleased]
 
 ### Added
+- **Shared finding-envelope schema** (`schema.py`, schema_version `1.0`): `--json` now emits
+  `{schema_version, tool, tool_version, target, generated_at, findings[]}` with each finding
+  carrying `target`/`finding_type`/`severity`/`evidence`/`timestamp`/`description`/
+  `recommendation`/`metadata` - the same shape used by imhasin's other recon tools, so output
+  can be piped/chained between them. Added to `stats`, `paths` and `quickwins` (previously
+  JSON-less); `audit --json` now emits this envelope instead of its old ad-hoc shape (see
+  "Changed" below - this is the one intentional breaking change, on unreleased/pre-1.0 output).
+- **`--report FILE`** on every subcommand: a Markdown findings report (one `###` heading per
+  finding, grouped `##` by severity, with target/severity/evidence/recommendation) built from
+  the same shared schema - pasteable straight into a SysReptor/Obsidian-style report section.
+  Written with the same `0600` permissions as the HTML/export outputs.
+- `--help` and the docs now note that bh-pathfinder is fully passive / zero wire-noise against
+  the target AD environment: it only reads an already-collected dump off disk or queries a
+  neo4j instance, never a domain controller, so it's safe to run at any point in an engagement.
 - **Benchmark harness** (`bench/`): `load_neo4j.py` builds a 379-node synthetic AD graph in
   neo4j with planted ground truth (`ground_truth.json`); a head-to-head against **GoodHound**
   and **PlumHound** reading the same database, with real results in `results.json` and
@@ -18,6 +32,11 @@ git (last `vX.Y.Z` tag + commits since).
   cheat-sheet, a methodology/flow page, and the benchmark write-up.
 
 ### Changed
+- `audit --json` shape changed from its previous ad-hoc `{domain, summary, findings, skipped}`
+  document to the shared finding-envelope schema above (findings are now one-per-affected-object
+  rather than one-per-check-with-a-rows-array). This is a deliberate, documented breaking change
+  to JSON output only - `--html`, `--export-dir`, `--summary`, `-v`, `--min-severity` and every
+  other flag/behaviour of `audit` are unaffected.
 - README rewritten as a four-part front door (what-and-why vs GoodHound/PlumHound · benchmark ·
   manual · engagement methodology); the exhaustive per-flag reference moved to the docs site to
   keep the README fast to scan.

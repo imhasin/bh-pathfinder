@@ -15,7 +15,19 @@ from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
 from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
 from .safeio import write_private
-from .render import audit_to_json, render_audit, render_path, render_quick_wins, render_shortcut
+from . import schema
+from .render import (
+    audit_findings_to_shared,
+    path_to_shared,
+    quickwins_to_shared,
+    render_audit,
+    render_markdown_report,
+    render_path,
+    render_quick_wins,
+    render_shortcut,
+    shortcut_to_shared,
+    stats_to_shared,
+)
 
 
 def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | None) -> None:
@@ -60,15 +72,55 @@ def _painter(args) -> Painter:
     return Painter(enabled=resolve_color_enabled(args.color))
 
 
+def _target_label(args, graph: BHGraph) -> str:
+    """Best-effort label for the envelope's top-level `target`: the live
+    neo4j URI, else the domain name if the graph carries one, else the
+    --data path(s) that were read."""
+    if getattr(args, "neo4j_uri", None):
+        return args.neo4j_uri
+    domain = graph.domain_name()
+    if domain:
+        return domain
+    if getattr(args, "data", None):
+        return ",".join(args.data)
+    return "unknown"
+
+
+def _write_report(args, envelope: dict, title: str) -> None:
+    path_str = getattr(args, "report", None)
+    if not path_str:
+        return
+    path = Path(path_str)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_private(path, render_markdown_report(envelope, title))
+    print(f"[+] wrote Markdown report: {path_str}", file=sys.stderr)
+
+
+def _maybe_print_json(args, envelope: dict) -> bool:
+    """Print the shared-schema envelope if --json was passed. Returns True
+    if it did (callers then skip the normal human-readable rendering)."""
+    if getattr(args, "json", False):
+        print(json.dumps(envelope, indent=2, default=str))
+        return True
+    return False
+
+
 def cmd_stats(args) -> None:
     graph = _build_graph(args)
     _load_owned(graph, args.owned, args.owned_file)
     _maybe_persist_owned(graph, args)
     stats = graph.stats()
+    da_targets = graph.find_da_like_nodes()
+
+    if args.json or args.report:
+        envelope = schema.build_envelope(_target_label(args, graph), stats_to_shared(graph, stats, da_targets))
+        _write_report(args, envelope, "bh-pathfinder stats")
+        if _maybe_print_json(args, envelope):
+            return
+
     print(f"Nodes: {stats['nodes']}  Edges: {stats['edges']}  Owned: {stats['owned']}")
     for t, c in sorted(stats["by_type"].items()):
         print(f"  {t}: {c}")
-    da_targets = graph.find_da_like_nodes()
     print(f"\nHigh-value (Domain/Enterprise Admins-equivalent) groups found: {len(da_targets)}")
     for t in da_targets:
         print(f"  - {graph.display(t)}")
@@ -89,14 +141,18 @@ def cmd_paths(args) -> None:
     owned = graph.owned_nodes()
 
     outputs = []
+    shared_findings = []
 
     if not args.owned_only:
         res = shortest_path_hops(graph, all_nodes, targets)
         if res:
             outputs.append(render_path(graph, res, "Shortest path to Domain Admins (from any starting point)", p))
+            shared_findings.append(path_to_shared(graph, res, "path.any-to-da",
+                                                  "Shortest path to Domain Admins from any starting point."))
             shortcut = find_shortcut(graph, res, targets)
             if shortcut:
                 outputs.append(render_shortcut(graph, shortcut, res, p))
+                shared_findings.append(shortcut_to_shared(graph, shortcut, res))
         else:
             outputs.append("No path to Domain Admins found from any node in this dataset.")
 
@@ -104,9 +160,12 @@ def cmd_paths(args) -> None:
         res = shortest_path_hops(graph, owned, targets)
         if res:
             outputs.append(render_path(graph, res, "Shortest path to Domain Admins FROM OWNED OBJECTS", p))
+            shared_findings.append(path_to_shared(graph, res, "path.owned-to-da",
+                                                  "Shortest path to Domain Admins from currently-owned objects."))
             shortcut = find_shortcut(graph, res, targets)
             if shortcut:
                 outputs.append(render_shortcut(graph, shortcut, res, p))
+                shared_findings.append(shortcut_to_shared(graph, shortcut, res))
             if args.stealth:
                 stealth_res = stealthiest_path(graph, owned, targets)
                 if stealth_res and stealth_res.nodes != res.nodes:
@@ -114,11 +173,21 @@ def cmd_paths(args) -> None:
                         graph, stealth_res,
                         "Quietest (risk-weighted) path to Domain Admins from owned objects", p,
                     ))
+                    shared_findings.append(path_to_shared(
+                        graph, stealth_res, "path.owned-to-da-stealth",
+                        "Quietest (risk-weighted) path to Domain Admins from owned objects.",
+                    ))
         else:
             outputs.append("No path to Domain Admins found from any currently-owned object.")
     elif not args.owned_only:
         outputs.append("\n(No owned objects marked - pass --owned <name> or --owned-file to also "
                         "compute a path from your compromised foothold(s).)")
+
+    if args.json or args.report:
+        envelope = schema.build_envelope(_target_label(args, graph), shared_findings)
+        _write_report(args, envelope, "bh-pathfinder paths")
+        if _maybe_print_json(args, envelope):
+            return
 
     print(("\n" + "-" * 70 + "\n").join(outputs))
 
@@ -128,6 +197,13 @@ def cmd_quickwins(args) -> None:
     _load_owned(graph, args.owned, args.owned_file)
     _maybe_persist_owned(graph, args)
     wins = find_quick_wins(graph)
+
+    if args.json or args.report:
+        envelope = schema.build_envelope(_target_label(args, graph), quickwins_to_shared(wins))
+        _write_report(args, envelope, "bh-pathfinder quickwins")
+        if _maybe_print_json(args, envelope):
+            return
+
     print(render_quick_wins(wins, _painter(args)))
 
 
@@ -147,9 +223,13 @@ def cmd_audit(args) -> None:
             from .export import write_exports
             files = write_exports(shown, args.export_dir, args.export_format)
             print(f"[+] wrote {len(files)} {args.export_format} file(s) to {args.export_dir}", file=sys.stderr)
-    if args.json:
-        print(json.dumps(audit_to_json(result), indent=2))
-        return
+
+    if args.json or args.report:
+        envelope = schema.build_envelope(_target_label(args, graph), audit_findings_to_shared(result))
+        _write_report(args, envelope, f"bh-pathfinder audit - {result.domain}")
+        if _maybe_print_json(args, envelope):
+            return
+
     print(render_audit(result, _painter(args), verbose=args.verbose, summary_only=args.summary,
                        min_severity=args.min_severity))
 
@@ -158,7 +238,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bh-pathfinder",
         description="BloodHound quick-win hunter and Domain Admins path finder "
-                    "for bloodhound-python / SharpHound(CE) / nxc bloodhound output.",
+                    "for bloodhound-python / SharpHound(CE) / nxc bloodhound output. "
+                    "Fully passive / zero wire-noise against the target AD environment: it only "
+                    "ever reads an already-collected dump off disk, or queries a neo4j instance "
+                    "(--neo4j-uri) - it never talks to a domain controller or any other target-side "
+                    "host itself, so it's safe to run anytime during an engagement.",
     )
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--data", action="append", metavar="PATH",
@@ -185,6 +269,14 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Colour output by severity/edge-cost (green=free/passive, cyan=quiet, "
                               "yellow=active ACL/DCSync abuse, red=loud/high-impact). "
                               "'auto' (default) colours only when stdout is a terminal; respects NO_COLOR.")
+    common.add_argument("--json", action="store_true",
+                         help="Machine-readable output (stdout): the shared bh-pathfinder finding-envelope "
+                              "schema (schema_version/tool/target/generated_at/findings[]), the same shape "
+                              "used by imhasin's other recon tools so output can be piped between them.")
+    common.add_argument("--report", metavar="FILE",
+                         help="Write a Markdown findings report to FILE (one heading per finding, grouped "
+                              "by severity: target/severity/evidence/recommendation) - pasteable into a "
+                              "SysReptor/Obsidian-style report section. Built from the same --json schema.")
 
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -213,7 +305,6 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Only the severity counts and one line per finding.")
     p_audit.add_argument("--min-severity", choices=SEVERITIES, default="info",
                          help="Hide findings below this severity (default: info).")
-    p_audit.add_argument("--json", action="store_true", help="Machine-readable output (stdout).")
     p_audit.add_argument("--html", metavar="FILE",
                          help="Also write a self-contained HTML report (severity tiles, filterable findings, "
                               "per-finding CSV/JSON export buttons).")

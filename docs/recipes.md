@@ -63,6 +63,20 @@ bh-pathfinder audit --data loot.zip --export-dir audit-export
 bh-pathfinder audit --data loot.zip --json > audit.json
 ```
 
+## Pipe findings into other tooling / write the report section
+
+```bash
+# shared finding-envelope schema (schema_version "1.0") - same shape on every subcommand
+bh-pathfinder audit --data loot.zip --json | jq '.findings[] | select(.severity=="critical")'
+
+# chain into another tool that reads the same schema
+bh-pathfinder quickwins --data loot.zip --json | some-other-tool --from-findings -
+
+# Markdown findings report, ready to paste into SysReptor/Obsidian
+bh-pathfinder audit --data loot.zip --report findings.md
+bh-pathfinder paths  --data loot.zip --owned jdoe --report path-section.md
+```
+
 ## Read live from neo4j
 
 ```bash

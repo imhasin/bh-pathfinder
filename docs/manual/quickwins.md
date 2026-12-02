@@ -13,7 +13,8 @@ bh-pathfinder quickwins --neo4j-uri bolt://127.0.0.1:7687
 ```
 
 Only the [common options](index.md#common-options-every-command) apply; `quickwins` adds no
-flags of its own.
+flags of its own. `--json` / `--report FILE` work here too — see the
+[shared finding-envelope schema](index.md#shared-finding-envelope-schema-json).
 
 ## What it flags
 

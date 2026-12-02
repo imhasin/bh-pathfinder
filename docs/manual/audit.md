@@ -11,21 +11,22 @@ deliverable.
 bh-pathfinder audit --data loot.zip                          # full report
 bh-pathfinder audit --data loot.zip --summary                # counts + one line per finding
 bh-pathfinder audit --data loot.zip -v --min-severity high   # full detail, high+ only
-bh-pathfinder audit --data loot.zip --json > audit.json      # machine-readable
+bh-pathfinder audit --data loot.zip --json > audit.json      # machine-readable (shared schema)
+bh-pathfinder audit --data loot.zip --report findings.md      # Markdown, for the report
 bh-pathfinder audit --data loot.zip --html audit-report.html --summary
 bh-pathfinder audit --data loot.zip --export-dir audit-export
 ```
 
 ## Options
 
-In addition to the [common options](index.md#common-options-every-command):
+In addition to the [common options](index.md#common-options-every-command) — which is where
+`--json` and `--report FILE` live, since they're shared across every subcommand:
 
 | Option | Effect |
 |---|---|
 | `--summary` | Severity counts plus one line per finding, no detail. |
 | `-v`, `--verbose` | List every affected object (default shows 5), the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
 | `--min-severity {critical,high,medium,low,info}` | Hide findings below this level (default `info`). Applies to exports too. |
-| `--json` | Machine-readable output to stdout (summary counts + findings, including per-object rows). |
 | `--html FILE` | Also write a self-contained HTML report: severity tiles (click to filter), search box, collapsible findings with the affected-object table, **Export CSV / Export JSON per finding**, export-all, print view. No external requests. |
 | `--export-dir DIR` | Also write one file per finding (every affected object with its relevant columns) plus `all-findings`. |
 | `--export-format {csv,json}` | Format for `--export-dir` (default `csv`). |
@@ -62,6 +63,11 @@ Summary by severity
 
 Drop `--summary` for the full detail: each finding gains its description, fix, and (up to 5,
 all with `-v`) affected objects.
+
+`--json` emits the [shared finding-envelope schema](index.md#shared-finding-envelope-schema-json)
+(one finding per affected object, `finding_type` namespaced as `misconfig.<rule-id>`); `--report
+FILE` renders the same findings as Markdown, grouped by severity, for a SysReptor/Obsidian-style
+report section. Both are independent of `--html`/`--export-dir` and can be combined with them.
 
 ## What's checked
 
