@@ -40,7 +40,7 @@ bh-pathfinder paths --data loot.zip --owned <foothold>
 You get the domain-wide shortest path *and* the path from your creds, each hop annotated with
 the concrete abuse technique — so the path doubles as a runbook. Decisions at this step:
 
-- **Detection matters?** Add `--stealth` for the risk-weighted quietest route (it avoids loud
+- **Detection matters?** The risk-weighted quietest route is computed by default (`--no-stealth` to skip); it avoids loud
   edges like password resets, GPO pushes and DCSync, trading a hop or two).
 - **Only care about your own access?** `--owned-only` drops the any-source path and its noise.
 - **Watch the `Flow:` line and the `(N noisy)` count** to see the whole chain and how loud it

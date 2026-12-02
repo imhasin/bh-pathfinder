@@ -10,7 +10,8 @@ deliverable.
 ```bash
 bh-pathfinder audit --data loot.zip                          # full report
 bh-pathfinder audit --data loot.zip --summary                # counts + one line per finding
-bh-pathfinder audit --data loot.zip -v --min-severity high   # full detail, high+ only
+bh-pathfinder audit --data loot.zip --min-severity high      # full detail (default), high+ only
+bh-pathfinder audit --data loot.zip --compact                # dial back to truncated lists
 bh-pathfinder audit --data loot.zip --json > audit.json      # machine-readable (shared schema)
 bh-pathfinder audit --data loot.zip --report findings.md      # Markdown, for the report
 bh-pathfinder audit --data loot.zip --html audit-report.html --summary
@@ -25,7 +26,9 @@ In addition to the [common options](index.md#common-options-every-command) — w
 | Option | Effect |
 |---|---|
 | `--summary` | Severity counts plus one line per finding, no detail. |
-| `-v`, `--verbose` | List every affected object (default shows 5), the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
+| *(default)* | The full report: every affected object, the PingCastle/Tenable/CISA references, checks skipped because the collection lacked the property, and what BloodHound can't assess. |
+| `--compact` | Dial the report back: truncate each finding to the first 5 affected objects and drop the references / skipped / out-of-scope sections. |
+| `-v`, `--verbose` | Force the full report even under `--compact` (on by default otherwise; kept so existing invocations still work). |
 | `--min-severity {critical,high,medium,low,info}` | Hide findings below this level (default `info`). Applies to exports too. |
 | `--html FILE` | Also write a self-contained HTML report: severity tiles (click to filter), search box, collapsible findings with the affected-object table, **Export CSV / Export JSON per finding**, export-all, print view. No external requests. |
 | `--export-dir DIR` | Also write one file per finding (every affected object with its relevant columns) plus `all-findings`. |

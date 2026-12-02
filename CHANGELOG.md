@@ -6,6 +6,16 @@ git (last `vX.Y.Z` tag + commits since).
 
 ## [Unreleased]
 
+### Changed
+- **Full-depth analysis is now the default; flags only narrow it.** `paths` computes the
+  risk-weighted quietest owned→DA route by default (use `--no-stealth` to skip it; the old
+  `--stealth` is a hidden no-op for compatibility). `audit` prints the full report by default
+  — every affected object, references, skipped checks and out-of-scope notes — with `--compact`
+  to truncate object lists and drop those sections (`--summary` still collapses to counts; `-v`
+  still works and forces full detail even under `--compact`). All of this is purely local/passive
+  (reads a dump off disk), so depth-by-default adds no target-side load — only a little more local
+  runtime on big graphs, which `--no-stealth`/`--compact` dial back.
+
 ### Added
 - **Scale and accuracy benchmark** (`bench/scale/`, `make benchmark`): seeded BloodHound CE
   dumps at 1k–50k users with planted misconfigurations and near-miss decoys for 14 audit

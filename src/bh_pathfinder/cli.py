@@ -181,7 +181,7 @@ def cmd_paths(args) -> None:
             if shortcut:
                 outputs.append(render_shortcut(graph, shortcut, res, p))
                 shared_findings.append(shortcut_to_shared(graph, shortcut, res))
-            if args.stealth:
+            if not args.no_stealth:
                 stealth_res = stealthiest_path(graph, owned, targets)
                 if stealth_res and stealth_res.nodes != res.nodes:
                     outputs.append(render_path(
@@ -245,7 +245,8 @@ def cmd_audit(args) -> None:
         if _maybe_print_json(args, envelope):
             return
 
-    print(render_audit(result, _painter(args), verbose=args.verbose, summary_only=args.summary,
+    verbose = args.verbose or not args.compact
+    print(render_audit(result, _painter(args), verbose=verbose, summary_only=args.summary,
                        min_severity=args.min_severity))
 
 
@@ -302,8 +303,11 @@ def build_parser() -> argparse.ArgumentParser:
                               help="Find shortest path(s) to Domain Admins.")
     p_paths.add_argument("--owned-only", action="store_true",
                           help="Only compute the path from owned objects, skip the any-source path.")
-    p_paths.add_argument("--stealth", action="store_true",
-                          help="Also compute the risk-weighted quietest path (owned-objects only).")
+    p_paths.add_argument("--no-stealth", action="store_true",
+                          help="Skip the risk-weighted quietest path (owned-objects only). By default "
+                               "both the shortest and the quietest owned-to-DA routes are computed.")
+    p_paths.add_argument("--stealth", action="store_true", dest="stealth",
+                          help=argparse.SUPPRESS)  # deprecated no-op: stealth is on by default now
     p_paths.set_defaults(func=cmd_paths)
 
     p_qw = sub.add_parser("quickwins", parents=[common],
@@ -314,8 +318,13 @@ def build_parser() -> argparse.ArgumentParser:
                              help="Audit for AD misconfigurations (PingCastle-style checks) from the "
                                   "collected data, grouped by severity with a summary.")
     p_audit.add_argument("-v", "--verbose", action="store_true",
-                         help="List every affected object, references, skipped checks and what "
-                              "BloodHound can't assess.")
+                         help="Force the full report (every affected object, references, skipped "
+                              "checks and what BloodHound can't assess). On by default; kept so "
+                              "existing invocations still work and to override --compact.")
+    p_audit.add_argument("--compact", action="store_true",
+                         help="Dial the audit back: truncate each finding to the first few affected "
+                              "objects and drop the references / skipped-checks / out-of-scope sections. "
+                              "By default the full detail is shown.")
     p_audit.add_argument("--summary", action="store_true",
                          help="Only the severity counts and one line per finding.")
     p_audit.add_argument("--min-severity", choices=SEVERITIES, default="info",

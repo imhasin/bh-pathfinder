@@ -9,7 +9,7 @@ annotated with the concrete abuse technique.
 ```bash
 bh-pathfinder paths --data loot.zip                          # domain-wide shortest path only
 bh-pathfinder paths --data loot.zip --owned jdoe            # + path from your foothold
-bh-pathfinder paths --data loot.zip --owned-file owned.txt --stealth
+bh-pathfinder paths --data loot.zip --owned-file owned.txt   # quietest route included by default
 bh-pathfinder paths --data loot.zip --owned jdoe --owned-only
 bh-pathfinder paths --neo4j-uri bolt://127.0.0.1:7687 --owned jdoe --persist-owned
 ```
@@ -21,7 +21,8 @@ In addition to the [common options](index.md#common-options-every-command):
 | Option | Effect |
 |---|---|
 | `--owned-only` | Skip the any-source path; only compute the path from owned objects. Drops the domain-wide path and its noise. |
-| `--stealth` | Also compute the risk-weighted **quietest** route from owned objects (weighted Dijkstra over per-edge noise cost), even when it's a hop or two longer than the raw-shortest one. |
+| *(default)* | The risk-weighted **quietest** route from owned objects (weighted Dijkstra over per-edge noise cost) is computed by default, even when it's a hop or two longer than the raw-shortest one. |
+| `--no-stealth` | Skip that quietest-route computation. |
 
 `--owned` / `--owned-file` (common options) are what give the "from owned objects" search a
 starting point — pass the principals you've compromised. `--json` / `--report FILE` (also
@@ -83,6 +84,6 @@ stay comparable to the UI) and adds:
    owned object it started from.
 2. **Disabled-account filtering** — disabled users are excluded as path *sources*.
 3. **Tie-break ranking** — when paths tie on hops, the one with fewer noisy edges wins.
-4. **A risk-weighted alternative (`--stealth`)** — weighted Dijkstra for the quietest route.
+4. **A risk-weighted alternative (default; `--no-stealth` to skip)** — weighted Dijkstra for the quietest route.
 5. **Bonus-target detection** (above).
 6. **Derived `DCSync` edges** — `GetChanges`+`GetChangesAll` combined, as BloodHound does.
