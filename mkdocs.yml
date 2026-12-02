@@ -1,5 +1,6 @@
 site_name: bh-pathfinder
 site_description: Standalone BloodHound quick-win hunter and Domain Admins path finder — reads the collector output directly, no neo4j or BloodHound GUI required.
+site_url: https://imhasin.github.io/bh-pathfinder/
 repo_url: https://github.com/imhasin/bh-pathfinder
 repo_name: imhasin/bh-pathfinder
 theme:
@@ -70,3 +71,6 @@ nav:
   - Methodology: methodology.md
   - Benchmark: benchmark.md
   - Misconfiguration checks: misconfig-checks.md
+  - Limitations: limitations.md
+  - Development: development.md
+  - Changelog: https://github.com/imhasin/bh-pathfinder/blob/main/CHANGELOG.md

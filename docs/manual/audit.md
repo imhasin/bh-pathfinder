@@ -64,8 +64,8 @@ Summary by severity
 [HIGH] Tier-0 accounts have sessions on non-DC computers - 1 affected  SESS-TIER0-ON-MEMBER
 ```
 
-Drop `--summary` for the full detail: each finding gains its description, fix, and (up to 5,
-all with `-v`) affected objects.
+Drop `--summary` for the full detail: each finding gains its description, fix, and every
+affected object. With `--compact` the list is cut to the first 5 objects per finding.
 
 `--json` emits the [shared finding-envelope schema](index.md#shared-finding-envelope-schema-json)
 (one finding per affected object, `finding_type` namespaced as `misconfig.<rule-id>`); `--report
