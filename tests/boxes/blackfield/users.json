@@ -1,0 +1,58 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-4194615774-2175524697-3563712290-1104",
+   "Properties": {
+    "name": "support@BLACKFIELD.LOCAL",
+    "domain": "BLACKFIELD.LOCAL",
+    "enabled": true,
+    "dontreqpreauth": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4194615774-2175524697-3563712290-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4194615774-2175524697-3563712290-1105",
+   "Properties": {
+    "name": "audit2020@BLACKFIELD.LOCAL",
+    "domain": "BLACKFIELD.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-4194615774-2175524697-3563712290-1104",
+     "PrincipalType": "User",
+     "RightName": "ForceChangePassword",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-4194615774-2175524697-3563712290-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4194615774-2175524697-3563712290-1106",
+   "Properties": {
+    "name": "svc_backup@BLACKFIELD.LOCAL",
+    "domain": "BLACKFIELD.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4194615774-2175524697-3563712290-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4194615774-2175524697-3563712290-500",
+   "Properties": {
+    "name": "administrator@BLACKFIELD.LOCAL",
+    "domain": "BLACKFIELD.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4194615774-2175524697-3563712290-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 4,
+  "version": 6
+ }
+}

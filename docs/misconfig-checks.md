@@ -45,7 +45,8 @@ Severity follows Tenable's labels where they exist, PingCastle's point weights o
 | `DEL-PROTOCOL-TRANSITION` | medium | Delegation | Accounts allowed protocol transition (TrustedToAuthForDelegation) |
 | `DEL-UNCONSTRAINED-DC` | info | Delegation | Domain Controllers flagged for unconstrained delegation (expected) |
 | `PRIV-SCHEMA-ADMINS` | medium | Privileged groups | Schema Admins is not empty |
-| `PRIV-OPERATOR-GROUPS` | medium | Privileged groups | Legacy operator groups have members |
+| `PRIV-BACKUP-SERVER-OPERATORS` | high | Privileged groups | Backup/Server Operators have members (Tier-0-equivalent: SeBackup→NTDS, service binPath→SYSTEM on a DC) |
+| `PRIV-OPERATOR-GROUPS` | medium | Privileged groups | Account/Print Operators have members |
 | `PRIV-DNSADMINS` | high | Privileged groups | DnsAdmins has members |
 | `PRIV-COMPUTER-IN-ADMIN-GROUP` | high | Privileged groups | Non-DC computer accounts in privileged groups |
 | `PRIV-PRE2000-ANONYMOUS` | high | Privileged groups | Everyone / Anonymous in Pre-Windows 2000 Compatible Access |
@@ -71,6 +72,19 @@ Severity follows Tenable's labels where they exist, PingCastle's point weights o
 | `CFG-NO-LOCKOUT` | medium | Domain configuration | Account lockout is disabled |
 | `TRUST-NO-SID-FILTERING` | high | Trusts | External/forest trusts without SID filtering |
 | `TRUST-LIST` | info | Trusts | Trust relationships found |
+| `ADCS-ESC1` | critical / high | AD CS | Enrollee-supplies-subject client-auth template, no manager approval |
+| `ADCS-ESC2` | critical / high | AD CS | Any-Purpose / no-EKU template enrollable by low-priv |
+| `ADCS-ESC3` | critical / high | AD CS | Enrollment Agent (Certificate Request Agent EKU) template |
+| `ADCS-ESC4` | critical / high | AD CS | Certificate template writable by a non-Tier-0 principal |
+| `ADCS-ESC6` | critical / high | AD CS | CA has EDITF_ATTRIBUTESUBJECTALTNAME2 (SAN in any request) |
+| `ADCS-ESC7` | high | AD CS | ManageCA / ManageCertificates held below Tier 0 |
+| `ADCS-ESC9` | high / medium | AD CS | Template with CT_FLAG_NO_SECURITY_EXTENSION + client auth |
+
+AD CS findings are computed in `adcs.py` from the collector's
+`certtemplates`/`enterprisecas` files (ESC severities are bumped to critical when an
+everyone-like principal can enrol). They are surfaced in both `quickwins` (with a Certipy
+command) and `audit`. Severity cross-check: Certipy ESC catalogue; Tenable "ADCS Dangerous
+Misconfigurations" (critical).
 
 Obsolete-OS findings (`OS-OBSOLETE-*`, per OS family, DC variants one level higher) are generated dynamically.
 
@@ -103,4 +117,9 @@ deliberately excluded.
 
 ## Not done yet
 
-- AD CS (certificate template / CA) misconfigurations: the collectors write `certtemplates`/`enterprisecas` files but `ingest.py` does not parse them yet. PingCastle (`A-CertTemp*`) and Tenable ("ADCS Dangerous Misconfigurations", critical) both treat this as a major category.
+- AD CS ESC8 / ESC11 (HTTP / RPC enrollment **relay**): whether the web-enrollment or RPC
+  endpoints are reachable needs live probing (Certipy `relay`), which BloodHound does not
+  record. The template/CA **ACL-based** ESCs (ESC1/2/3/4/6/7/9) are now assessed (see the
+  `ADCS-ESC*` rows above and `adcs.py`).
+- AD CS ESC5 (vulnerable PKI object ACLs beyond templates/CA, e.g. the CA computer object or
+  NTAuthStore) and ESC13/14/15/16 are not yet modelled.

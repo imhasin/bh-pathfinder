@@ -57,6 +57,18 @@ ACE_RIGHTS_OF_INTEREST = {
     "GetChangesAll",
     "GetChangesInFilteredSet",
     "DumpSMSAPassword",
+    # AD CS template control (enables ESC4 -> reconfigure into ESC1)
+    "WritePKIEnrollmentFlag",
+    "WritePKINameFlag",
+}
+
+# Control rights worth an edge when they sit on an AD CS object (template/CA).
+# "Enroll"/"ManageCA"/"ManageCertificates" are intentionally NOT turned into
+# graph edges (they are enrolment/CA-admin capabilities, not object takeover);
+# they are kept in the structured AD CS records for the ESC checks instead.
+_ADCS_CONTROL_RIGHTS = {
+    "Owns", "GenericAll", "GenericWrite", "WriteOwner", "WriteDacl",
+    "AllExtendedRights", "WritePKIEnrollmentFlag", "WritePKINameFlag",
 }
 
 
@@ -235,6 +247,11 @@ class Ingestor:
             "gpos": self._ingest_gpo,
             "ous": self._ingest_ou,
             "containers": self._ingest_container,
+            "certtemplates": self._ingest_certtemplate,
+            "enterprisecas": self._ingest_enterpriseca,
+            "rootcas": self._ingest_adcs_ca_object,
+            "aiacas": self._ingest_adcs_ca_object,
+            "ntauthstores": self._ingest_adcs_ca_object,
         }
         handler = dispatch.get(obj_type)
         if not handler:
@@ -246,7 +263,9 @@ class Ingestor:
     @staticmethod
     def _guess_type_from_filename(filename: str) -> str:
         name = filename.lower()
-        for t in ("users", "computers", "groups", "domains", "gpos", "ous", "containers"):
+        # order matters: check the longer AD CS names before the generic ones
+        for t in ("certtemplates", "enterprisecas", "rootcas", "aiacas", "ntauthstores",
+                  "users", "computers", "groups", "domains", "gpos", "ous", "containers"):
             if t in name:
                 return t
         return ""
@@ -451,6 +470,108 @@ class Ingestor:
             if child_id:
                 self.graph.ensure_node(child_id, child.get("ObjectType", "Base") if isinstance(child, dict) else "Base")
                 self.graph.add_edge(child_id, oid, "Contains")
+
+    # -- AD CS ------------------------------------------------------------
+
+    def _adcs_aces(self, obj: dict):
+        """Split an AD CS object's ACEs into (enroll principals, control
+        principals). Control rights become graph edges (so control chains can
+        reach the template); enrol/CA-admin rights are returned for the ESC
+        records only."""
+        enroll, control = [], []
+        for ace in _as_list(_ci_get(obj, "Aces", "aces", default=None)):
+            if not isinstance(ace, dict):
+                continue
+            right = _ci_get(ace, "RightName", "right", default=None)
+            principal = _sid(_ci_get(ace, "PrincipalSID", "principalsid", default=None))
+            ptype = _ci_get(ace, "PrincipalType", "principaltype", default="Base")
+            ptype = ptype if isinstance(ptype, str) and ptype else "Base"
+            if not isinstance(right, str) or not principal:
+                continue
+            if right == "Enroll":
+                enroll.append((principal.upper(), ptype))
+            elif right in _ADCS_CONTROL_RIGHTS:
+                control.append((principal.upper(), ptype, right))
+        return enroll, control
+
+    def _ingest_certtemplate(self, obj: dict) -> None:
+        oid, props = self._common_fields(obj)
+        if not oid:
+            return
+        name = _display_name(props, oid)
+        self.graph.add_node(oid, "CertTemplate", name, props=props)
+        enroll, control = self._adcs_aces(obj)
+        for principal, ptype, right in control:
+            self.graph.ensure_node(principal, ptype)
+            self.graph.add_edge(principal, oid, right)
+        for principal, ptype in enroll:
+            self.graph.ensure_node(principal, ptype)
+        self.graph.cert_templates.append({
+            "oid": oid.upper(),
+            "name": name,
+            "props": props,
+            "enroll": enroll,
+            "controllers": control,
+        })
+
+    def _ingest_enterpriseca(self, obj: dict) -> None:
+        oid, props = self._common_fields(obj)
+        if not oid:
+            return
+        name = _display_name(props, oid)
+        self.graph.add_node(oid, "EnterpriseCA", name, props=props)
+        enroll, control = self._adcs_aces(obj)
+        for principal, ptype, right in control:
+            self.graph.ensure_node(principal, ptype)
+            self.graph.add_edge(principal, oid, right)
+        # CA-admin rights (ManageCA/ManageCertificates/Enroll) live in
+        # CARegistryData.CASecurity, not in the object DACL.
+        ca_security = []
+        reg = _ci_get(obj, "CARegistryData", "caregistrydata", default={}) or {}
+        san_enabled = None
+        if isinstance(reg, dict):
+            casec = _ci_get(reg, "CASecurity", "casecurity", default={}) or {}
+            for ace in _results_list(casec, "Data") or _as_list(_ci_get(casec, "Data", "data", default=None)):
+                if not isinstance(ace, dict):
+                    continue
+                principal = _sid(_ci_get(ace, "PrincipalSID", "principalsid", default=None))
+                right = _ci_get(ace, "RightName", "right", default=None)
+                ptype = _ci_get(ace, "PrincipalType", "principaltype", default="Base")
+                if principal and isinstance(right, str):
+                    ca_security.append((principal.upper(), ptype if isinstance(ptype, str) else "Base", right))
+                    if right.lower() == "enroll":
+                        self.graph.ensure_node(principal, ptype if isinstance(ptype, str) else "Base")
+            san = _ci_get(reg, "IsUserSpecifiesSanEnabled", "isuserspecifiessanenabled", default=None)
+            if isinstance(san, dict):
+                san = _ci_get(san, "Value", "value", default=None)
+            san_enabled = san
+        enabled_templates = []
+        for t in _as_list(_ci_get(obj, "EnabledCertTemplates", "enabledcerttemplates", default=None)):
+            tid = t.get("ObjectIdentifier") if isinstance(t, dict) else t
+            if isinstance(tid, str):
+                enabled_templates.append(tid.upper())
+        self.graph.enterprise_cas.append({
+            "oid": oid.upper(),
+            "name": name,
+            "props": props,
+            "dnshostname": _ci_get(props, "dnshostname"),
+            "ca_security": ca_security,
+            "enabled_templates": enabled_templates,
+            "san_enabled": san_enabled,
+        })
+
+    def _ingest_adcs_ca_object(self, obj: dict) -> None:
+        """rootcas / aiacas / ntauthstores: tracked as nodes so their control
+        ACEs are visible, but they carry no ESC template logic of their own."""
+        oid, props = self._common_fields(obj)
+        if not oid:
+            return
+        name = _display_name(props, oid)
+        self.graph.add_node(oid, "ADCSCA", name, props=props)
+        _, control = self._adcs_aces(obj)
+        for principal, ptype, right in control:
+            self.graph.ensure_node(principal, ptype)
+            self.graph.add_edge(principal, oid, right)
 
     # -- derived edges ----------------------------------------------------
 

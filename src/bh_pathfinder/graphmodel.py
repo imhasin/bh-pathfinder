@@ -36,6 +36,10 @@ class BHGraph:
     g: nx.MultiDiGraph = field(default_factory=nx.MultiDiGraph)
     # ObjectIdentifier (upper) -> node id, for fast dedupe
     domain_sid: str | None = None
+    # AD CS: structured records the ESC checks read (templates/CAs). Node-type
+    # objects are also added to `g` so control chains can reach a template.
+    cert_templates: list = field(default_factory=list)
+    enterprise_cas: list = field(default_factory=list)
 
     def add_node(
         self,
@@ -157,6 +161,26 @@ class BHGraph:
             name = (data.get("name") or "").upper()
             if data.get("highvalue") or any(h in name for h in HIGH_VALUE_GROUP_NAME_HINTS):
                 targets.append(nid)
+        return targets
+
+    def find_path_targets(self) -> list[str]:
+        """Pathfinding terminals: the DA-like groups PLUS every Domain node.
+
+        Holding DCSync (GetChanges+GetChangesAll), WriteDacl, GenericAll,
+        Owns or WriteOwner on the domain object - or control of a GPO linked
+        to the domain root - is a full domain takeover, so those edges must be
+        able to *end* a path. BloodHound's stock 'Shortest Path to Domain
+        Admins' misses them because it targets only the Domain Admins group,
+        which is exactly why a lone DCSync holder (e.g. Sauna's svc_loanmgr,
+        Administrator's ethan) otherwise shows 'no path'. The only edges that
+        point into a Domain node are control ACEs and GPLink, so reaching one
+        is always meaningful."""
+        targets = self.find_da_like_nodes()
+        seen = set(targets)
+        for nid, data in self.g.nodes(data=True):
+            if data.get("type") == "Domain" and nid not in seen:
+                targets.append(nid)
+                seen.add(nid)
         return targets
 
     def domain_name(self) -> str | None:

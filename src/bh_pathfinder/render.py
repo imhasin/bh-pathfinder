@@ -25,7 +25,7 @@ def render_flow_line(graph: BHGraph, result: PathResult, painter: Painter | None
     """A single-line node-and-arrow chain, the same shape BloodHound's own
     graph view reads left-to-right: Node -[edge]-> Node -[edge]-> Node."""
     p = painter or _NOOP_PAINTER
-    high_value = set(graph.find_da_like_nodes())
+    high_value = set(graph.find_path_targets())
     owned = set(graph.owned_nodes())
 
     def colored_node(nid: str) -> str:
@@ -43,7 +43,7 @@ def render_flow_line(graph: BHGraph, result: PathResult, painter: Painter | None
 
 def render_path(graph: BHGraph, result: PathResult, title: str, painter: Painter | None = None) -> str:
     p = painter or _NOOP_PAINTER
-    high_value = set(graph.find_da_like_nodes())
+    high_value = set(graph.find_path_targets())
     owned = set(graph.owned_nodes())
     start, end = result.nodes[0], result.nodes[-1]
 
@@ -54,6 +54,12 @@ def render_path(graph: BHGraph, result: PathResult, title: str, painter: Painter
                  + (f"  ({result.noisy_hop_count()} noisy)" if result.hops else ""))
     if result.hops:
         lines.append(f"Flow:   {render_flow_line(graph, result, p)}")
+    if graph.g.nodes.get(end, {}).get("type") == "Domain":
+        last_edge = result.hops[-1].edge_type if result.hops else ""
+        lines.append(p.wrap(
+            f"Note:   this path ends on the domain object itself via [{last_edge}] - "
+            "full domain takeover (DCSync-equivalent: dump every hash incl. krbtgt).",
+            "bright_red", bold=True))
     lines.append("")
     for i, hop in enumerate(result.hops, start=1):
         src_label = graph.display(hop.src)
@@ -90,6 +96,35 @@ def render_shortcut(graph: BHGraph, shortcut, main_result: PathResult, painter: 
         f"  {info.sentence.format(source=src_label, target=dst_label, edge=shortcut.edge_type)}\n"
         f"  How: {info.abuse.format(source=src_label, target=dst_label, edge=shortcut.edge_type)}\n"
     )
+
+
+def render_control_reach(graph: BHGraph, reaches, painter: Painter | None = None,
+                         max_show: int = 20) -> str:
+    """Render the 'outbound control from owned' view: objects the owned set
+    can take over directly, with the control chain and per-hop abuse."""
+    p = painter or _NOOP_PAINTER
+    if not reaches:
+        return ""
+    title = "Outbound control from owned objects"
+    lines = [title, "=" * len(title), ""]
+    lines.append("Objects your owned principals can take over by chaining group membership and "
+                 "ACL control, even where the chain does not itself reach Domain Admins (useful "
+                 "for ADCS enrol rights, RBCD and lateral pivots):")
+    lines.append("")
+    for r in reaches[:max_show]:
+        tgt = p.node(graph.display(r.target), graph.g.nodes.get(r.target, {}).get("type", "Base"))
+        lines.append(f" * {tgt}  ({r.length} hop{'s' if r.length != 1 else ''})")
+        lines.append(f"     {render_flow_line(graph, r, p)}")
+        for hop in r.hops:
+            if hop.edge_type == "MemberOf":
+                continue
+            info = get_edge_info(hop.edge_type)
+            lines.append(f"       [{hop.edge_type}] {info.abuse.format(source=_short_name(graph, hop.src), target=_short_name(graph, hop.dst), edge=hop.edge_type)}")
+        lines.append("")
+    if len(reaches) > max_show:
+        lines.append(f"... and {len(reaches) - max_show} more controllable object(s) (use --json for the full set).")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def render_quick_wins(wins: list[QuickWin], painter: Painter | None = None) -> str:
@@ -237,6 +272,26 @@ def path_to_shared(graph: BHGraph, result: PathResult, finding_type: str, descri
                        "than only the final edge into the target group.",
         metadata={"mode": result.mode, "hops": hops_meta},
     )
+
+
+def control_reach_to_shared(graph: BHGraph, reaches) -> list[SharedFinding]:
+    out = []
+    for r in reaches:
+        hops_meta = [{"src": graph.display(h.src), "dst": graph.display(h.dst),
+                      "edge_type": h.edge_type} for h in r.hops]
+        out.append(SharedFinding(
+            target=graph.display(r.target),
+            finding_type="path.owned-control-reach",
+            severity="high",
+            evidence={"start": graph.display(r.start), "end": graph.display(r.target),
+                      "hops": r.length},
+            description=f"Owned principal {graph.display(r.start)} can take control of "
+                        f"{graph.display(r.target)} via a {r.length}-hop ACL chain (does not "
+                        "necessarily reach Domain Admins).",
+            recommendation="Review and remove the ACL/membership edges that grant this control.",
+            metadata={"hops": hops_meta},
+        ))
+    return out
 
 
 def shortcut_to_shared(graph: BHGraph, shortcut, main_result: PathResult) -> SharedFinding:

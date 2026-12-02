@@ -101,6 +101,11 @@ def _extract_hops(g: nx.MultiDiGraph, path_nodes: list[str]) -> list[PathHop]:
             cost = get_edge_info(key).cost
             if best_cost is None or cost < best_cost:
                 best_cost, best_key = cost, key
+        # A derived DCSync edge runs parallel to its two (cheaper) halves
+        # GetChanges/GetChangesAll; label the hop with the capability that is
+        # actually exploitable, not the half-right that merely costs less.
+        if "DCSync" in edge_dict:
+            best_key = "DCSync"
         if best_key is None:
             continue
         hops.append(PathHop(a, b, best_key))
@@ -160,9 +165,15 @@ def stealthiest_path(graph: BHGraph, sources: list[str], targets: list[str]) -> 
         else:
             weight = get_edge_info(k).cost
         if simple.has_edge(u, v):
-            if weight < simple[u][v]["weight"]:
-                simple[u][v]["weight"] = weight
-                simple[u][v]["key"] = k
+            # prefer the exploitable DCSync label over its cheaper halves,
+            # otherwise keep the cheapest edge
+            if k == "DCSync" or (weight < simple[u][v]["weight"] and simple[u][v]["key"] != "DCSync"):
+                if k == "DCSync":
+                    simple[u][v]["weight"] = min(weight, simple[u][v]["weight"])
+                    simple[u][v]["key"] = "DCSync"
+                else:
+                    simple[u][v]["weight"] = weight
+                    simple[u][v]["key"] = k
         else:
             simple.add_edge(u, v, weight=weight, key=k)
 
@@ -186,6 +197,95 @@ def stealthiest_path(graph: BHGraph, sources: list[str], targets: list[str]) -> 
         hops.append(PathHop(a, b, key))
     start_label = graph.display(real_path[0])
     return PathResult(nodes=real_path, hops=hops, mode="stealth", start_label=start_label)
+
+
+# Edges that mean "take control of / compromise the destination object".
+# Pure traversal/visibility edges (CanRDP, HasSession, Contains, GPLink, ...)
+# are deliberately excluded: this view answers "what can I take over", not
+# "where can I move".
+CONTROL_EDGE_TYPES = frozenset({
+    "Owns", "GenericAll", "GenericWrite", "WriteOwner", "WriteDacl",
+    "AllExtendedRights", "ForceChangePassword", "AddMember", "AddSelf",
+    "AddKeyCredentialLink", "WriteSPN", "WriteAccountRestrictions",
+    "AddAllowedToAct", "AllowedToAct", "AllowedToDelegate", "ReadGMSAPassword",
+    "ReadLAPSPassword", "SyncLAPSPassword", "DCSync", "DumpSMSAPassword",
+    "WritePKIEnrollmentFlag", "WritePKINameFlag",
+})
+
+
+@dataclass
+class ControlReach:
+    start: str
+    target: str
+    hops: list[PathHop]
+
+    @property
+    def length(self) -> int:
+        return len(self.hops)
+
+    @property
+    def nodes(self) -> list[str]:
+        return [self.start] + [h.dst for h in self.hops]
+
+
+def control_reach_from_owned(graph: BHGraph, owned: list[str], *,
+                             exclude: set[str] | None = None,
+                             max_targets: int = 50) -> list[ControlReach]:
+    """Objects an owned principal can take control of by chaining MemberOf
+    (inheritance) and control-ACL edges, *even when the chain never reaches
+    Tier-0*. This is the gap BloodHound's DA-only queries leave: e.g. HTB
+    Certified's judith -WriteOwner-> Management -GenericWrite-> management_svc
+    -GenericAll-> ca_operator chain is fully visible but terminates below DA
+    (the final hop is ADCS ESC9), so a DA-only search prints nothing.
+
+    Returns the shortest control chain to each distinct object reached via at
+    least one real control edge (not pure group membership), excluding the
+    owned principals themselves and anything in `exclude` (typically the nodes
+    already shown on the DA path)."""
+    owned = _usable_source_nodes(graph, owned)
+    if not owned:
+        return []
+    exclude = set(exclude or [])
+    allowed = CONTROL_EDGE_TYPES | {"MemberOf"}
+    simple = nx.DiGraph()
+    simple.add_nodes_from(graph.g.nodes)
+    for u, v, k in graph.g.edges(keys=True):
+        if k not in allowed or u == v:
+            continue
+        existing = simple.get_edge_data(u, v)
+        if existing is None:
+            simple.add_edge(u, v, key=k)
+        elif existing["key"] == "MemberOf" and k != "MemberOf":
+            # prefer a control-edge label over a parallel MemberOf so the hop
+            # reads as the actual capability
+            simple[u][v]["key"] = k
+    simple.add_node(SUPER_SOURCE)
+    for s in owned:
+        if simple.has_node(s):
+            simple.add_edge(SUPER_SOURCE, s, key="__OWNED__")
+    try:
+        paths = nx.single_source_shortest_path(simple, SUPER_SOURCE)
+    except nx.NodeNotFound:
+        return []
+    owned_set = set(owned)
+    out: list[ControlReach] = []
+    for target, path in paths.items():
+        if target == SUPER_SOURCE or target in owned_set or target in exclude:
+            continue
+        real = path[1:]  # drop super-source
+        if len(real) < 2:
+            continue
+        hops, has_control = [], False
+        for a, b in zip(real, real[1:]):
+            k = simple[a][b]["key"]
+            if k != "MemberOf":
+                has_control = True
+            hops.append(PathHop(a, b, k))
+        if not has_control:
+            continue
+        out.append(ControlReach(start=real[0], target=target, hops=hops))
+    out.sort(key=lambda r: (r.length, graph.display(r.target)))
+    return out[:max_targets]
 
 
 def find_shortcut(graph: BHGraph, result: PathResult, targets: list[str]) -> PathHop | None:

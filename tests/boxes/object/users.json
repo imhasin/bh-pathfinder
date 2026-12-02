@@ -1,0 +1,47 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-4088429403-1159899800-2753317549-1104",
+   "Properties": {
+    "name": "maria@OBJECT.LOCAL",
+    "domain": "OBJECT.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4088429403-1159899800-2753317549-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4088429403-1159899800-2753317549-1105",
+   "Properties": {
+    "name": "smith@OBJECT.LOCAL",
+    "domain": "OBJECT.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-4088429403-1159899800-2753317549-1104",
+     "PrincipalType": "User",
+     "RightName": "GenericWrite",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-4088429403-1159899800-2753317549-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4088429403-1159899800-2753317549-500",
+   "Properties": {
+    "name": "administrator@OBJECT.LOCAL",
+    "domain": "OBJECT.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4088429403-1159899800-2753317549-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 3,
+  "version": 6
+ }
+}

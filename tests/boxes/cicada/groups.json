@@ -1,0 +1,71 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@CICADA.HTB",
+    "domain": "CICADA.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-513",
+   "Properties": {
+    "name": "DOMAIN USERS@CICADA.HTB",
+    "domain": "CICADA.HTB"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@CICADA.HTB",
+    "domain": "CICADA.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@CICADA.HTB",
+    "domain": "CICADA.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-551",
+   "Properties": {
+    "name": "BACKUP OPERATORS@CICADA.HTB",
+    "domain": "CICADA.HTB",
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

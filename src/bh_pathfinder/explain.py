@@ -118,10 +118,13 @@ EDGE_INFO: dict[str, EdgeInfo] = {
     ),
     "GenericWrite": EdgeInfo(
         sentence="{source} can write to most attributes of {target}.",
-        abuse="For a user target, write a shadow credential "
-              "(certipy shadow auto) to get a cert-backed logon without "
-              "ever knowing the password. For a group target, add "
-              "{source} as a member. For a computer target, write RBCD "
+        abuse="For a user target, either write a shadow credential "
+              "(certipy shadow auto) for a cert-backed logon without knowing "
+              "the password, or do a targeted Kerberoast: set a fake SPN on "
+              "{target} (targetedKerberoast.py, or bloodyAD set object "
+              "{target} servicePrincipalName -v http/x), request and crack its "
+              "ticket, then clear the SPN. For a group target, add {source} as "
+              "a member. For a computer target, write RBCD "
               "(msDS-AllowedToActOnBehalfOfOtherIdentity) to impersonate "
               "any user on it.",
         noisy=True,
@@ -353,6 +356,25 @@ EDGE_INFO: dict[str, EdgeInfo] = {
               "ACEs granted across the trust; a forest-root compromise "
               "generally compromises every child domain too.",
         noisy=False,
+        cost=2,
+    ),
+    "WritePKIEnrollmentFlag": EdgeInfo(
+        sentence="{source} can modify the enrollment flags (msPKI-Enrollment-Flag) "
+                 "of the certificate template {target}.",
+        abuse="Flip the template into an abusable state - e.g. clear "
+              "PEND_ALL_REQUESTS to drop manager approval, or set "
+              "NO_SECURITY_EXTENSION for an ESC9 scenario - then enrol "
+              "(certipy template / certipy req).",
+        noisy=True,
+        cost=2,
+    ),
+    "WritePKINameFlag": EdgeInfo(
+        sentence="{source} can modify the name flags (msPKI-Certificate-Name-Flag) "
+                 "of the certificate template {target}.",
+        abuse="Set ENROLLEE_SUPPLIES_SUBJECT so the template becomes ESC1-abusable "
+              "(certipy template), then enrol a cert for an arbitrary UPN "
+              "(certipy req -upn administrator@domain).",
+        noisy=True,
         cost=2,
     ),
     "DumpSMSAPassword": EdgeInfo(

@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1492970234-1035742867-2241978603",
+   "Properties": {
+    "name": "ACTIVE.HTB",
+    "domain": "ACTIVE.HTB",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

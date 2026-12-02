@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-513",
+   "Properties": {
+    "name": "DOMAIN USERS@TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-1603",
+   "Properties": {
+    "name": "LAPS_READERS@TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721-1602",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

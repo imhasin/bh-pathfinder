@@ -1,0 +1,37 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "CA-CERTIFIED-0001",
+   "Properties": {
+    "name": "certified-DC01-CA@CERTIFIED.HTB",
+    "domain": "CERTIFIED.HTB",
+    "dnshostname": "dc01.certified.htb"
+   },
+   "CARegistryData": {
+    "CASecurity": {
+     "Data": [
+      {
+       "PrincipalSID": "S-1-5-21-729746778-2614990159-3914032957-1107",
+       "PrincipalType": "User",
+       "RightName": "Enroll",
+       "IsInherited": false
+      }
+     ],
+     "Collected": true
+    }
+   },
+   "EnabledCertTemplates": [
+    {
+     "ObjectIdentifier": "CERT-TPL-ESC9-0001",
+     "ObjectType": "CertTemplate"
+    }
+   ],
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "enterprisecas",
+  "count": 1,
+  "version": 6
+ }
+}

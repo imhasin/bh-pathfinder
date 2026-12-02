@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@MEGABANK.LOCAL",
+    "domain": "MEGABANK.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-513",
+   "Properties": {
+    "name": "DOMAIN USERS@MEGABANK.LOCAL",
+    "domain": "MEGABANK.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@MEGABANK.LOCAL",
+    "domain": "MEGABANK.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@MEGABANK.LOCAL",
+    "domain": "MEGABANK.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-1120",
+   "Properties": {
+    "name": "AZURE ADMINS@MEGABANK.LOCAL",
+    "domain": "MEGABANK.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-391775091-850290835-3566037492-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

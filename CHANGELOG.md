@@ -7,6 +7,45 @@ All notable changes to bh-pathfinder are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Domain object is now a pathfinding target.** A principal holding DCSync
+  (derived GetChanges + GetChangesAll), WriteDacl, GenericAll, Owns or
+  WriteOwner on the domain head now *ends* a path, labelled as a domain
+  takeover (DCSync-equivalent). Previously these produced "no path to Domain
+  Admins" because only the DA group was a target — so a lone DCSync holder
+  (HTB Sauna's svc_loanmgr, Administrator's ethan) or a WriteDacl-on-domain
+  chain (Forest) looked like a dead end. DCSync is now preferred over its
+  cheaper half-rights (GetChanges/GetChangesAll) as the hop label.
+- **`paths`: "Outbound control from owned objects".** Transitive ACL control
+  chains from owned principals, with per-hop abuse commands, even when the
+  chain never reaches Tier 0 (e.g. HTB Certified's judith → Management →
+  management_svc → ca_operator, which otherwise terminates below DA at an ADCS
+  ESC9 step). Also in `--json` as `path.owned-control-reach` findings.
+- **AD CS (ESC) checks.** `ingest.py` now parses `certtemplates`,
+  `enterprisecas`, `rootcas`, `aiacas` and `ntauthstores` (previously ignored
+  silently). New `adcs.py` module flags ESC1, ESC2, ESC3, ESC4, ESC6, ESC7 and
+  ESC9 with ready-to-run Certipy commands, surfaced in both `quickwins` and
+  `audit` (rule ids `ADCS-ESC*`). ESC8/ESC11 remain out of scope (need live
+  relay probing) and are listed as such.
+- **Quick wins:** credential-in-account-description (a very common foothold),
+  and Tier-0-equivalent group membership — Backup/Server/Print/Account
+  Operators, DnsAdmins, and Azure Admins/MSOL — each with the concrete abuse.
+- `paths` now prints an explicit "no BloodHound-visible outbound control" note
+  when an owned foothold is a dead end, pointing at host-side loot / ADCS that
+  BloodHound does not collect, rather than a bare "no path".
+
+### Changed
+- Backup/Server Operators membership is split out of `PRIV-OPERATOR-GROUPS`
+  into a new **high**-severity `PRIV-BACKUP-SERVER-OPERATORS` (Tier-0-equivalent:
+  SeBackupPrivilege → NTDS.dit, service binPath → SYSTEM on a DC); Account/Print
+  Operators stay `PRIV-OPERATOR-GROUPS` (medium).
+- GenericWrite-on-user abuse text now also covers targeted Kerberoast (set a
+  fake SPN, roast, clear it), not only shadow credentials.
+- The AS-REP-roast quick-win command is templated to the specific target
+  account instead of a generic `-usersfile users.txt` placeholder.
+- The audit header names a multi-domain / forest collection as such instead of
+  claiming to be a single domain.
+
 ## [1.0.0] - 2026-12-02
 
 **Major release.** What broke against 0.3.0:

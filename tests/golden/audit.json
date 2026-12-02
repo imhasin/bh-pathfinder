@@ -265,6 +265,10 @@
   {
    "check": "Domain password policy (minpwdlength)",
    "reason": "not collected by this collector version"
+  },
+  {
+   "check": "AD CS templates / CAs",
+   "reason": "no certtemplates/enterprisecas files in this collection"
   }
  ],
  "summary": {

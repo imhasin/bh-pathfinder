@@ -83,6 +83,7 @@ OUT_OF_SCOPE = [
     ("Exchange / WSUS / SCCM / Entra Connect server configuration", "application config; only the resulting ACL edges are visible"),
     ("Fine-grained password policies (PSOs) applied to users", "PSO objects aren't collected"),
     ("Kerberos armoring, AES-on-trusts, Seamless-SSO account age", "msDS-* settings not exported"),
+    ("AD CS ESC8 / ESC11 (HTTP/RPC enrollment relay)", "whether web/RPC enrollment is reachable needs live probing (Certipy relay); template/CA ACL-based ESCs are assessed"),
 ]
 
 
@@ -204,7 +205,11 @@ class _Ctx:
 
         domains = [n for n, d in g.nodes(data=True) if d.get("type") == "Domain"]
         self.domain_nodes = domains
-        self.domain_name = (g.nodes[domains[0]].get("name") if domains else None) or "unknown domain"
+        primary = (g.nodes[domains[0]].get("name") if domains else None) or "unknown domain"
+        # A merged forest / multi-domain collection shouldn't claim to be a
+        # single domain in the report header.
+        self.domain_name = (f"{primary} (+{len(domains) - 1} more domain(s) in collection)"
+                            if len(domains) > 1 else primary)
         self.domain_sid = graph.domain_sid
 
     # name/type helpers
@@ -308,7 +313,8 @@ def run_audit(graph: BHGraph, now: float | None = None) -> AuditResult:
                                     [by_obj[k] for k in keys]))
 
     for fn in (_check_accounts, _check_delegation, _check_privileged_groups, _check_acls,
-               _check_gpo_ou_control, _check_sessions, _check_computers, _check_domain_config, _check_trusts):
+               _check_gpo_ou_control, _check_sessions, _check_computers, _check_domain_config,
+               _check_trusts, _check_adcs):
         fn(ctx, add, skipped)
 
     findings.sort(key=lambda f: (SEVERITY_RANK.get(f.severity, 9), f.category, f.rule_id))
@@ -594,15 +600,30 @@ def _check_privileged_groups(ctx: _Ctx, add, skipped):
         "Schema Admins should be empty except when a schema change is being made.",
         "Remove members; add temporarily when needed.", ["PingCastle P-SchemaAdmin"])
 
-    # Legacy operator groups
+    # Backup / Server Operators: effectively Tier 0 (SeBackupPrivilege ->
+    # NTDS.dit, service binPath -> SYSTEM on a DC). Flagged separately and
+    # higher than the other legacy operator groups.
+    crit_ops = []
+    for gid in _group_by_prefix(ctx, "BACKUP OPERATORS@", "SERVER OPERATORS@"):
+        for m in members(gid):
+            if ctx.ntype(m) in ("User", "Computer", "Group"):
+                crit_ops.append(ctx.node_row(m, f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})",
+                                             member_of=ctx.name(gid)))
+    add("PRIV-BACKUP-SERVER-OPERATORS", "Backup/Server Operators have members", "high", "Privileged groups", crit_ops,
+        "Backup Operators (SeBackupPrivilege -> read NTDS.dit/registry hives) and Server Operators "
+        "(reconfigure a DC service binPath -> SYSTEM) are Tier-0-equivalent: membership alone is a path to domain compromise.",
+        "Empty the groups; use delegated, task-scoped rights (or temporary PAM membership) instead.",
+        ["PingCastle P-OperatorsEmpty", "Tenable IOE: Native Administrative Group Members", "CISA/NSA AD compromises"])
+
+    # Account / Print Operators
     ops = []
-    for gid in _group_by_prefix(ctx, "ACCOUNT OPERATORS@", "SERVER OPERATORS@", "BACKUP OPERATORS@", "PRINT OPERATORS@"):
+    for gid in _group_by_prefix(ctx, "ACCOUNT OPERATORS@", "PRINT OPERATORS@"):
         for m in members(gid):
             if ctx.ntype(m) in ("User", "Computer"):
                 ops.append(ctx.node_row(m, f"{ctx.name(m)} (in {ctx.name(gid).split('@')[0]})",
                                         member_of=ctx.name(gid)))
     add("PRIV-OPERATOR-GROUPS", "Legacy operator groups have members", "medium", "Privileged groups", ops,
-        "Account/Server/Backup/Print Operators can log on to DCs and have paths to Domain Admin; they should be empty.",
+        "Account/Print Operators can log on to DCs and have paths to Domain Admin; they should be empty.",
         "Empty the groups and use delegated, task-scoped rights instead.",
         ["PingCastle P-OperatorsEmpty", "Tenable IOE: Native Administrative Group Members"])
 
@@ -755,6 +776,18 @@ def _check_acls(ctx: _Ctx, add, skipped):
         laps_broad, "Managed-password attributes are readable by every user.",
         "Restrict read access to the admin groups that manage the machines/accounts.",
         ["CISA/NSA AD compromises: Passwords"])
+
+
+def _check_adcs(ctx: _Ctx, add, skipped):
+    """AD CS ESC findings (certtemplates/enterprisecas), via the adcs module."""
+    from .adcs import analyze as analyze_adcs
+    graph = ctx.graph
+    if not graph.cert_templates and not graph.enterprise_cas:
+        skipped.append(("AD CS templates / CAs", "no certtemplates/enterprisecas files in this collection"))
+        return
+    for f in analyze_adcs(graph):
+        add(f.rule_id, f.title, f.severity, "AD CS", f.rows or list(f.objects),
+            f.detail, f.fix, f.refs)
 
 
 def _check_gpo_ou_control(ctx: _Ctx, add, skipped):

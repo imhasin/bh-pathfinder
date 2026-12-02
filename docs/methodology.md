@@ -89,7 +89,8 @@ its own on top of whatever collection already happened.
 
 ## What to run separately
 
-bh-pathfinder is scoped to what BloodHound collects. For AD CS
-(certificate-template/CA abuse) run **Certipy** (`certipy find`); for the host-level
-checks BloodHound can't see (SMB/LDAP signing, GPP passwords, DNS, patch level) run
-**PingCastle** alongside it.
+bh-pathfinder is scoped to what BloodHound collects. AD CS template/CA **ACL** ESCs
+(ESC1/2/3/4/6/7/9) are assessed from the collected `certtemplates`/`enterprisecas` data, but
+for the enrollment-**relay** ESCs (ESC8/ESC11), which depend on reachable web/RPC endpoints,
+run **Certipy** (`certipy find`/`certipy relay`). For the host-level checks BloodHound can't
+see (SMB/LDAP signing, GPP passwords, DNS, patch level) run **PingCastle** alongside it.
