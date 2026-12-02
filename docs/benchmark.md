@@ -53,20 +53,30 @@ pathing or quick-win ranking.
 
 Seeded synthetic dumps at 1k–50k users with planted misconfigurations for 14 audit rules,
 plus near-miss decoys, are scored at object level. The method and full results are in
-`bench/scale/` and `bench/scale/results/latest.md`, and `make benchmark` reproduces them.
+[`bench/scale/`](https://github.com/imhasin/bh-pathfinder/tree/main/bench/scale) and
+[`bench/scale/results/latest.md`](https://github.com/imhasin/bh-pathfinder/blob/main/bench/scale/results/latest.md),
+and `make benchmark` reproduces them. The near-miss decoys are disabled accounts, DCs instead of
+member servers, `GetChanges` without `GetChangesAll`, "Password is managed by LAPS", and logons
+60 days old against the 90-day threshold. The run also checks the owned → DA path against an
+independent BFS.
 
-| Users | Nodes / edges | Ingest | Audit | Path | Peak RSS |
-|---|---|---|---|---|---|
-| 1,000 | 1.3k / 3.7k | 0.04 s | 0.02 s | 0.01 s | 40 MB |
-| 5,000 | 6.4k / 18k | 0.23 s | 0.15 s | 0.11 s | 66 MB |
-| 20,000 | 25k / 72k | 1.3 s | 1.2 s | 0.52 s | 166 MB |
-| 50,000 | 64k / 179k | 3.5 s | 2.1 s | 1.8 s | 361 MB |
+| Users | Nodes / edges | Ingest | Audit | Quick wins | Path | Peak RSS |
+|---|---|---|---|---|---|---|
+| 1,000 | 1.3k / 3.7k | 0.04 s | 0.02 s | 0.01 s | 0.01 s | 40 MB |
+| 5,000 | 6.4k / 18k | 0.23 s | 0.15 s | 0.05 s | 0.11 s | 66 MB |
+| 20,000 | 25k / 72k | 1.3 s | 1.2 s | 0.19 s | 0.52 s | 166 MB |
+| 50,000 | 64k / 179k | 3.5 s | 2.1 s | 0.52 s | 1.8 s | 361 MB |
 
-Every scored rule reached precision and recall 1.0 over 3 seeds × 4 sizes. None of the 2,208
-decoys were flagged. Before this release, the `ACC-DESC-CREDS` regex flagged benign wording such
+Every scored rule reached precision and recall 1.0 over 3 seeds × 4 sizes (2,964 planted
+objects). None of the 2,208 decoys were flagged, and the path length matched BFS on every run. Before this release, the `ACC-DESC-CREDS` regex flagged benign wording such
 as "Password is managed by LAPS" (precision 0.30 on the 1k corpus). The corpus was written to
 the documented rule semantics, so this measures the implementation, not how well the rules fit
 real environments.
+
+**Scope.** The benchmark scores 14 of the roughly 50 rules. There is no recognised offline
+baseline for the audit: PingCastle and Purple Knight need a live domain, and GoodHound and
+PlumHound do not implement these checks, so the audit has no baseline comparison. Timings are
+from one 4-vCPU Linux VM on Python 3.13.
 
 ## Reproduce
 

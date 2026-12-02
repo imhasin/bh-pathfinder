@@ -74,7 +74,7 @@ Severity follows Tenable's labels where they exist, PingCastle's point weights o
 
 Obsolete-OS findings (`OS-OBSOLETE-*`, per OS family, DC variants one level higher) are generated dynamically.
 
-Checks need the matching property in the collection; ones that are missing (older collectors don't export `machineaccountquota`, `minpwdlength`, `lockoutthreshold`, etc.) are listed under "Skipped" in `audit -v` instead of being reported as clean.
+Checks need the matching property in the collection; ones that are missing (older collectors don't export `machineaccountquota`, `minpwdlength`, `lockoutthreshold`, etc.) are listed under "Skipped" in the default (full) `audit` report instead of being reported as clean.
 
 ## Export columns
 

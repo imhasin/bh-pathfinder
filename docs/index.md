@@ -50,6 +50,10 @@ python3 tests/generate_sample_data.py                     # writes tests/corp_lo
 bh-pathfinder paths --data tests/corp_local_sample.zip --owned jdoe
 ```
 
+The generated dataset carries a deliberate 5-hop path to Domain Admins, a non-obvious DCSync
+holder, a privileged Kerberoastable account, an AS-REP roastable account, an
+unconstrained-delegation computer, and a broad-group ACL: everything the tool looks for.
+
 ## Where to go next
 
 - **[Manual](manual/index.md)** — every command and flag, with a worked example and example output.
@@ -57,3 +61,6 @@ bh-pathfinder paths --data tests/corp_local_sample.zip --owned jdoe
 - **[Methodology](methodology.md)** — how it runs end-to-end in an engagement.
 - **[Benchmark](benchmark.md)** — bh-pathfinder vs GoodHound vs PlumHound on the same graph.
 - **[Misconfiguration checks](misconfig-checks.md)** — the full `audit` check table and sources.
+- **[Limitations](limitations.md)** — what is not modelled and which schema versions are handled.
+- **[Development](development.md)** — running the tests, suites and CI.
+- **[Changelog](https://github.com/imhasin/bh-pathfinder/blob/main/CHANGELOG.md)** — what changed in each release.

@@ -1,10 +1,23 @@
 # Changelog
 
 All notable changes to bh-pathfinder are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project version is derived from
-git (last `vX.Y.Z` tag + commits since).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). The installed version is derived from git (last
+`vX.Y.Z` tag + commits since).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-02
+
+**Major release.** What broke against 0.3.0:
+
+- `audit --json` output changed shape, from the ad-hoc `{domain, summary, findings, skipped}`
+  document (one finding per check with a rows array) to the shared finding envelope
+  `{schema_version, tool, tool_version, target, generated_at, findings[]}` with one finding per
+  affected object. Parsers written for 0.x need updating.
+- Default output is deeper: `paths` computes the risk-weighted quietest route by default and
+  `audit` prints the full report. `--no-stealth` and `--compact` give the shorter 0.x output;
+  `--stealth` is still accepted as a hidden no-op.
 
 ### Changed
 - **Full-depth analysis is now the default; flags only narrow it.** `paths` computes the
@@ -15,8 +28,44 @@ git (last `vX.Y.Z` tag + commits since).
   still works and forces full detail even under `--compact`). All of this is purely local/passive
   (reads a dump off disk), so depth-by-default adds no target-side load — only a little more local
   runtime on big graphs, which `--no-stealth`/`--compact` dial back.
+- `audit --json` shape changed from its previous ad-hoc `{domain, summary, findings, skipped}`
+  document to the shared finding-envelope schema above (findings are now one-per-affected-object
+  rather than one-per-check-with-a-rows-array). This is a deliberate, documented breaking change
+  to JSON output only - `--html`, `--export-dir`, `--summary`, `-v`, `--min-severity` and every
+  other flag/behaviour of `audit` are unaffected.
+- README rewritten as a four-part front door (what-and-why vs GoodHound/PlumHound · benchmark ·
+  manual · engagement methodology); the exhaustive per-flag reference moved to the docs site to
+  keep the README fast to scan.
+- Completed `--help` coverage: `--neo4j-user` and `--neo4j-database` now carry help strings.
+  No behaviour or argument changes.
+- README trimmed to install, how it works, why it exists and a docs link; the scale benchmark,
+  testing and limitations move to the docs site, and two docs pages that still described the
+  pre-1.0 `-v`-only detail are corrected.
 
 ### Added
+- **Shared finding-envelope schema** (`schema.py`, schema_version `1.0`): `--json` now emits
+  `{schema_version, tool, tool_version, target, generated_at, findings[]}` with each finding
+  carrying `target`/`finding_type`/`severity`/`evidence`/`timestamp`/`description`/
+  `recommendation`/`metadata` - the same shape used by imhasin's other recon tools, so output
+  can be piped/chained between them. Added to `stats`, `paths` and `quickwins` (previously
+  JSON-less); `audit --json` now emits this envelope instead of its old ad-hoc shape (see
+  "Changed").
+- **`--report FILE`** on every subcommand: a Markdown findings report (one `###` heading per
+  finding, grouped `##` by severity, with target/severity/evidence/recommendation) built from
+  the same shared schema - pasteable straight into a SysReptor/Obsidian-style report section.
+  Written with the same `0600` permissions as the HTML/export outputs.
+- `--help` and the docs now note that bh-pathfinder is fully passive / zero wire-noise against
+  the target AD environment: it only reads an already-collected dump off disk or queries a
+  neo4j instance, never a domain controller, so it's safe to run at any point in an engagement.
+- **Benchmark harness** (`bench/`): `load_neo4j.py` builds a 379-node synthetic AD graph in
+  neo4j with planted ground truth (`ground_truth.json`); a head-to-head against **GoodHound**
+  and **PlumHound** reading the same database, with real results in `results.json` and
+  `bench/README.md`. bh-pathfinder recovers the full owned→DA path plus all six credential
+  quick-wins; the comparators do paths only (and require the legacy SharpHound schema to run).
+- **Documentation site** (MkDocs + Material, `docs/` + `mkdocs.yml`) auto-deployed to GitHub
+  Pages via `.github/workflows/deploy.yml`: per-command manual with a worked example and
+  example output for `stats`/`paths`/`quickwins`/`audit`, a PowerView-style recipes
+  cheat-sheet, a methodology/flow page, and the benchmark write-up.
 - **Scale and accuracy benchmark** (`bench/scale/`, `make benchmark`): seeded BloodHound CE
   dumps at 1k–50k users with planted misconfigurations and near-miss decoys for 14 audit
   rules. Findings are scored per rule at object level, the path is checked against BFS, and
@@ -45,51 +94,14 @@ git (last `vX.Y.Z` tag + commits since).
 - `--owned-file` now has to be a regular file under 4 MB.
 - A garbled sentence in the `AdminTo` hop explanation.
 
-### Added (earlier)
-- **Shared finding-envelope schema** (`schema.py`, schema_version `1.0`): `--json` now emits
-  `{schema_version, tool, tool_version, target, generated_at, findings[]}` with each finding
-  carrying `target`/`finding_type`/`severity`/`evidence`/`timestamp`/`description`/
-  `recommendation`/`metadata` - the same shape used by imhasin's other recon tools, so output
-  can be piped/chained between them. Added to `stats`, `paths` and `quickwins` (previously
-  JSON-less); `audit --json` now emits this envelope instead of its old ad-hoc shape (see
-  "Changed" below - this is the one intentional breaking change, on unreleased/pre-1.0 output).
-- **`--report FILE`** on every subcommand: a Markdown findings report (one `###` heading per
-  finding, grouped `##` by severity, with target/severity/evidence/recommendation) built from
-  the same shared schema - pasteable straight into a SysReptor/Obsidian-style report section.
-  Written with the same `0600` permissions as the HTML/export outputs.
-- `--help` and the docs now note that bh-pathfinder is fully passive / zero wire-noise against
-  the target AD environment: it only reads an already-collected dump off disk or queries a
-  neo4j instance, never a domain controller, so it's safe to run at any point in an engagement.
-- **Benchmark harness** (`bench/`): `load_neo4j.py` builds a 379-node synthetic AD graph in
-  neo4j with planted ground truth (`ground_truth.json`); a head-to-head against **GoodHound**
-  and **PlumHound** reading the same database, with real results in `results.json` and
-  `bench/README.md`. bh-pathfinder recovers the full owned→DA path plus all six credential
-  quick-wins; the comparators do paths only (and require the legacy SharpHound schema to run).
-- **Documentation site** (MkDocs + Material, `docs/` + `mkdocs.yml`) auto-deployed to GitHub
-  Pages via `.github/workflows/deploy.yml`: per-command manual with a worked example and
-  example output for `stats`/`paths`/`quickwins`/`audit`, a PowerView-style recipes
-  cheat-sheet, a methodology/flow page, and the benchmark write-up.
-
-### Changed
-- `audit --json` shape changed from its previous ad-hoc `{domain, summary, findings, skipped}`
-  document to the shared finding-envelope schema above (findings are now one-per-affected-object
-  rather than one-per-check-with-a-rows-array). This is a deliberate, documented breaking change
-  to JSON output only - `--html`, `--export-dir`, `--summary`, `-v`, `--min-severity` and every
-  other flag/behaviour of `audit` are unaffected.
-- README rewritten as a four-part front door (what-and-why vs GoodHound/PlumHound · benchmark ·
-  manual · engagement methodology); the exhaustive per-flag reference moved to the docs site to
-  keep the README fast to scan.
-- Completed `--help` coverage: `--neo4j-user` and `--neo4j-database` now carry help strings.
-  No behaviour or argument changes.
-
-## [0.x] — security hardening (#3)
-
-### Changed
+### Security
 - Zip-bomb caps on ingestion, reports written `0600`, terminal-escape stripping on rendered
   output, and neo4j password handling moved to `NEO4J_PASSWORD` / interactive prompt (a
   password on the command line is visible via `ps` and shell history).
+- Docs deploy moved to `actions/upload-pages-artifact` v4 (v3 is retired and the deploy was
+  failing); `contents: read` by default, Pages write only on the deploy job.
 
-## [0.x] — audit command (#1, #2)
+## [0.3.0] - 2026-12-01
 
 ### Added
 - `audit` command: broad AD misconfiguration scan (~55 PingCastle/Tenable/CISA-derived checks)
@@ -98,7 +110,7 @@ git (last `vX.Y.Z` tag + commits since).
   export buttons) and per-finding data export (`--export-dir`, `--export-format`).
 - Version derived from git so `pipx upgrade` picks up every push.
 
-## [0.x] — paths & quickwins
+## [0.2.0] - 2026-11-29
 
 ### Added
 - `--persist-owned` (write `owned=true` back to live neo4j), `--color` severity/edge-cost
@@ -110,7 +122,7 @@ git (last `vX.Y.Z` tag + commits since).
 ### Fixed
 - False-positive unconstrained-delegation quick win on Domain Controllers.
 
-## [0.1.0] — initial release
+## [0.1.0] - 2026-11-29
 
 ### Added
 - Initial `bh-pathfinder`: BloodHound quick-win hunter and Domain Admins path finder with
@@ -118,3 +130,9 @@ git (last `vX.Y.Z` tag + commits since).
   NetExec bloodhound output, and an optional `--neo4j-uri` live-graph backend.
 
 [Unreleased]: https://github.com/imhasin/bh-pathfinder/commits/main
+
+[Unreleased]: https://github.com/imhasin/bh-pathfinder/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.3.0...v1.0.0
+[0.3.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/imhasin/bh-pathfinder/releases/tag/v0.1.0
