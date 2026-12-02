@@ -1,0 +1,30 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-3750359090-2939318659-876128439-1104",
+   "Properties": {
+    "name": "svc-printer@RETURN.LOCAL",
+    "domain": "RETURN.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-3750359090-2939318659-876128439-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3750359090-2939318659-876128439-500",
+   "Properties": {
+    "name": "administrator@RETURN.LOCAL",
+    "domain": "RETURN.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-3750359090-2939318659-876128439-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 2,
+  "version": 6
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@HTB.LOCAL",
+    "domain": "HTB.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-513",
+   "Properties": {
+    "name": "DOMAIN USERS@HTB.LOCAL",
+    "domain": "HTB.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@HTB.LOCAL",
+    "domain": "HTB.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@HTB.LOCAL",
+    "domain": "HTB.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-548",
+   "Properties": {
+    "name": "ACCOUNT OPERATORS@HTB.LOCAL",
+    "domain": "HTB.LOCAL",
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1149",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1148",
+   "Properties": {
+    "name": "SERVICE ACCOUNTS@HTB.LOCAL",
+    "domain": "HTB.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1147",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1149",
+   "Properties": {
+    "name": "PRIVILEGED IT ACCOUNTS@HTB.LOCAL",
+    "domain": "HTB.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1148",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-3072663084-364016917-1341370565-1150",
+   "Properties": {
+    "name": "EXCHANGE WINDOWS PERMISSIONS@HTB.LOCAL",
+    "domain": "HTB.LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-3072663084-364016917-1341370565-548",
+     "PrincipalType": "Group",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "Members": []
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 8,
+  "version": 6
+ }
+}

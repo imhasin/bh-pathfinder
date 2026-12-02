@@ -1,0 +1,91 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-1337",
+   "Properties": {
+    "name": "olivia@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-1338",
+   "Properties": {
+    "name": "michael@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1256627951-1546411624-1954032381-1337",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-1339",
+   "Properties": {
+    "name": "benjamin@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1256627951-1546411624-1954032381-1338",
+     "PrincipalType": "User",
+     "RightName": "ForceChangePassword",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-1340",
+   "Properties": {
+    "name": "emily@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-1341",
+   "Properties": {
+    "name": "ethan@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1256627951-1546411624-1954032381-1340",
+     "PrincipalType": "User",
+     "RightName": "GenericWrite",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1256627951-1546411624-1954032381-500",
+   "Properties": {
+    "name": "administrator@ADMINISTRATOR.HTB",
+    "domain": "ADMINISTRATOR.HTB",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1256627951-1546411624-1954032381-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 6,
+  "version": 6
+ }
+}

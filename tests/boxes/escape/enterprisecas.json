@@ -1,0 +1,37 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "CA-SEQUEL-0001",
+   "Properties": {
+    "name": "sequel-DC-CA@SEQUEL.HTB",
+    "domain": "SEQUEL.HTB",
+    "dnshostname": "dc.sequel.htb"
+   },
+   "CARegistryData": {
+    "CASecurity": {
+     "Data": [
+      {
+       "PrincipalSID": "S-1-5-21-111111111-222222222-333333333-513",
+       "PrincipalType": "Group",
+       "RightName": "Enroll",
+       "IsInherited": false
+      }
+     ],
+     "Collected": true
+    }
+   },
+   "EnabledCertTemplates": [
+    {
+     "ObjectIdentifier": "4240FC96-5DC1-4B4D-A141-ESCAPE000001",
+     "ObjectType": "CertTemplate"
+    }
+   ],
+   "Aces": []
+  }
+ ],
+ "meta": {
+  "type": "enterprisecas",
+  "count": 1,
+  "version": 6
+ }
+}

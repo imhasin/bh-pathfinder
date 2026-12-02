@@ -1,0 +1,29 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-1000",
+   "Properties": {
+    "name": "DC@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB",
+    "enabled": true,
+    "isdc": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-4210132550-3389855604-3437494831-515",
+   "Sessions": {
+    "Results": [
+     {
+      "ComputerSID": "S-1-5-21-4210132550-3389855604-3437494831-1000",
+      "UserSID": "S-1-5-21-4210132550-3389855604-3437494831-500"
+     }
+    ],
+    "Collected": true
+   }
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 1,
+  "version": 6
+ }
+}

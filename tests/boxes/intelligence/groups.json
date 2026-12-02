@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-513",
+   "Properties": {
+    "name": "DOMAIN USERS@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-1144",
+   "Properties": {
+    "name": "ITSUPPORT@INTELLIGENCE.HTB",
+    "domain": "INTELLIGENCE.HTB"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4210132550-3389855604-3437494831-1143",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

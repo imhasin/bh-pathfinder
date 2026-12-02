@@ -69,6 +69,7 @@ Skipped (data not present in this collection)
   - Functional level: 'functionallevel' not present on domain object
   - MachineAccountQuota: not collected (needs a recent SharpHound CE)
   - Domain password policy (minpwdlength): not collected by this collector version
+  - AD CS templates / CAs: no certtemplates/enterprisecas files in this collection
 
 Not assessable from BloodHound data
   - SMB signing / SMBv1 / NTLMv1 / LDAP signing & channel binding: host/DC configuration, not in BloodHound data (PingCastle S-SMB-v1, S-OldNtlm; NSA/CISA)
@@ -82,3 +83,4 @@ Not assessable from BloodHound data
   - Exchange / WSUS / SCCM / Entra Connect server configuration: application config; only the resulting ACL edges are visible
   - Fine-grained password policies (PSOs) applied to users: PSO objects aren't collected
   - Kerberos armoring, AES-on-trusts, Seamless-SSO account age: msDS-* settings not exported
+  - AD CS ESC8 / ESC11 (HTTP/RPC enrollment relay): whether web/RPC enrollment is reachable needs live probing (Certipy relay); template/CA ACL-based ESCs are assessed

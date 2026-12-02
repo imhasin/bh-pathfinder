@@ -11,16 +11,18 @@ from pathlib import Path
 from .colors import Painter, resolve_color_enabled
 from .graphmodel import BHGraph
 from .ingest import load
-from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
+from .pathfinding import control_reach_from_owned, find_shortcut, shortest_path_hops, stealthiest_path
 from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
 from .safeio import strip_control, write_private
 from . import schema
 from .render import (
     audit_findings_to_shared,
+    control_reach_to_shared,
     path_to_shared,
     quickwins_to_shared,
     render_audit,
+    render_control_reach,
     render_markdown_report,
     render_path,
     render_quick_wins,
@@ -147,7 +149,7 @@ def cmd_paths(args) -> None:
     _maybe_persist_owned(graph, args)
     p = _painter(args)
 
-    targets = graph.find_da_like_nodes()
+    targets = graph.find_path_targets()
     if not targets:
         print("No Domain Admins / Enterprise Admins-equivalent group found in this dataset.", file=sys.stderr)
         sys.exit(1)
@@ -192,8 +194,21 @@ def cmd_paths(args) -> None:
                         graph, stealth_res, "path.owned-to-da-stealth",
                         "Quietest (risk-weighted) path to Domain Admins from owned objects.",
                     ))
+            da_path_nodes = set(res.nodes)
         else:
-            outputs.append("No path to Domain Admins found from any currently-owned object.")
+            outputs.append("No path to Domain Admins found from any currently-owned object. "
+                           "The foothold may still pivot via host-side loot (cached creds, "
+                           "registry/SYSVOL, saved passwords) or ADCS, which BloodHound does not collect.")
+            da_path_nodes = set()
+
+        # "Outbound control from owned": control chains that need not reach DA.
+        reaches = control_reach_from_owned(graph, owned, exclude=da_path_nodes | set(targets))
+        if reaches:
+            outputs.append(render_control_reach(graph, reaches, p))
+            shared_findings.extend(control_reach_to_shared(graph, reaches))
+        elif not da_path_nodes:
+            outputs.append("No BloodHound-visible outbound control edges from the owned object(s) either - "
+                           "the next hop almost certainly needs host-side loot or credential reuse.")
     elif not args.owned_only:
         outputs.append("\n(No owned objects marked - pass --owned <name> or --owned-file to also "
                         "compute a path from your compromised foothold(s).)")

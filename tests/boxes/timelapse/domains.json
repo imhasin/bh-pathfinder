@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-671920749-559770252-3318990721",
+   "Properties": {
+    "name": "TIMELAPSE.HTB",
+    "domain": "TIMELAPSE.HTB",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

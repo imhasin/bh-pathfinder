@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-917908876-1423158569-3159038727",
+   "Properties": {
+    "name": "CICADA.HTB",
+    "domain": "CICADA.HTB",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

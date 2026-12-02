@@ -1,0 +1,37 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "4240FC96-5DC1-4B4D-A141-ESCAPE000001",
+   "Properties": {
+    "name": "UserAuthentication@SEQUEL.HTB",
+    "domain": "SEQUEL.HTB",
+    "enabled": true,
+    "enrolleesuppliessubject": true,
+    "authenticationenabled": true,
+    "requiresmanagerapproval": false,
+    "authorizedsignatures": 0,
+    "schemaversion": 2,
+    "nosecurityextension": false,
+    "effectiveekus": [
+     "1.3.6.1.5.5.7.3.2"
+    ],
+    "ekus": [
+     "1.3.6.1.5.5.7.3.2"
+    ]
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-111111111-222222222-333333333-513",
+     "PrincipalType": "Group",
+     "RightName": "Enroll",
+     "IsInherited": false
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "certtemplates",
+  "count": 1,
+  "version": 6
+ }
+}

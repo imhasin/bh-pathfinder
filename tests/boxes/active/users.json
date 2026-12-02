@@ -1,0 +1,34 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1492970234-1035742867-2241978603-1103",
+   "Properties": {
+    "name": "svc_tgs@ACTIVE.HTB",
+    "domain": "ACTIVE.HTB",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1492970234-1035742867-2241978603-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1492970234-1035742867-2241978603-500",
+   "Properties": {
+    "name": "administrator@ACTIVE.HTB",
+    "domain": "ACTIVE.HTB",
+    "enabled": true,
+    "admincount": true,
+    "hasspn": true,
+    "serviceprincipalnames": [
+     "active/CIFS:445"
+    ]
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1492970234-1035742867-2241978603-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 2,
+  "version": 6
+ }
+}

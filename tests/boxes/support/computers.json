@@ -1,0 +1,36 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1677581083-3380853377-188903654-1000",
+   "Properties": {
+    "name": "DC@SUPPORT.HTB",
+    "domain": "SUPPORT.HTB",
+    "enabled": true,
+    "isdc": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1677581083-3380853377-188903654-1105",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1677581083-3380853377-188903654-515",
+   "Sessions": {
+    "Results": [
+     {
+      "ComputerSID": "S-1-5-21-1677581083-3380853377-188903654-1000",
+      "UserSID": "S-1-5-21-1677581083-3380853377-188903654-500"
+     }
+    ],
+    "Collected": true
+   }
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 1,
+  "version": 6
+ }
+}
