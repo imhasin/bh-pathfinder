@@ -1,0 +1,84 @@
+AD misconfiguration audit - CORP.LOCAL
+======================================
+
+Data: 3 computers, 1 domain, 4 groups, 1 ou, 4 users
+
+Summary by severity
+  CRITICAL   3 finding(s)     3 object(s)  ###
+  HIGH       3 finding(s)     3 object(s)  ###
+  MEDIUM     2 finding(s)     2 object(s)  ##
+  LOW        0 finding(s)     0 object(s)  
+  INFO       0 finding(s)     0 object(s)  
+
+== CRITICAL (3) ==
+[CRITICAL] Non-Tier-0 principals can DCSync the domain - 1 affected  ACL-DCSYNC-NON-TIER0
+  GetChanges + GetChangesAll on the domain lets the holder pull every password hash incl. krbtgt.
+    - IT SUPPORT@CORP.LOCAL (Group)
+  Fix: Remove the replication rights from the domain head ACL; only DCs and designated sync accounts should hold them.
+  Refs: CISA/NSA AD compromises: DCSync; Tenable IOE: Root Objects Permissions Allowing DCSync-Like Attacks
+
+[CRITICAL] Privileged accounts with an SPN (Kerberoastable) - 1 affected  ACC-KERBEROAST-PRIV
+  Any domain user can request a service ticket for these accounts and crack it offline; a cracked password here is a Tier-0 compromise.
+    - SVC_SQL@CORP.LOCAL
+  Fix: Remove the SPN or move the service to a gMSA; take the account out of privileged groups; if it must stay, 30+ random characters and AES-only Kerberos.
+  Refs: PingCastle P-Kerberoasting; Tenable IOE: Privileged Accounts Running Kerberos Services; CISA/NSA AD compromises: Kerberoasting
+
+[CRITICAL] Non-DC computers trusted for unconstrained delegation - 1 affected  DEL-UNCONSTRAINED-COMPUTER
+  These hosts cache the TGT of every account that authenticates to them; coercing a DC or admin to connect yields that TGT.
+    - WS03.CORP.LOCAL
+  Fix: Switch to constrained / resource-based delegation, and mark privileged accounts 'cannot be delegated'.
+  Refs: PingCastle P-UnconstrainedDelegation; CISA/NSA AD compromises: Unconstrained delegation; Tenable IOE: Dangerous Kerberos Delegation
+
+== HIGH (3) ==
+[HIGH] Everyone-like groups hold control rights over other objects - 1 affected  ACL-EVERYONE-CONTROL
+  Rights granted to Domain Users / Authenticated Users / Domain Computers apply to everyone.
+    - DOMAIN USERS@CORP.LOCAL -[GenericWrite]-> FINANCE@CORP.LOCAL
+  Fix: Replace with a scoped group and the minimum right.
+  Refs: PingCastle P-ControlPathIndirectEveryone
+
+[HIGH] Accounts without Kerberos pre-authentication - 1 affected  ACC-ASREP
+  An AS-REP can be requested with no credentials and cracked offline.
+    - ASREP_USER@CORP.LOCAL
+  Fix: Clear 'Do not require Kerberos preauthentication'; where unavoidable use 30+ character passwords.
+  Refs: PingCastle S-NoPreAuth; CISA/NSA AD compromises: AS-REP roasting
+
+[HIGH] Tier-0 accounts have sessions on non-DC computers - 1 affected  SESS-TIER0-ON-MEMBER
+  Admin credentials cached on workstations/servers can be harvested by anyone with admin on that host (tier-model violation).
+    - ADMIN_ALICE@CORP.LOCAL on WS02.CORP.LOCAL
+  Fix: Enforce logon restrictions (deny logon / GPO user-rights) and use PAWs for Tier-0 administration.
+  Refs: PingCastle P-LogonDenied; Tenable IOE: Logon Restrictions for Privileged Users; Microsoft Enterprise Access Model
+
+== MEDIUM (2) ==
+[MEDIUM] adminCount=1 on accounts outside protected groups - 1 affected  ACC-ADMINCOUNT-STALE
+  Orphaned adminCount means AdminSDHolder protection (ACL inheritance disabled) lingers after the account left its privileged group, and it hides accounts that were once privileged.
+    - SVC_SQL@CORP.LOCAL
+  Fix: Clear adminCount and re-enable ACL inheritance on these objects.
+  Refs: Tenable IOE: AdminCount Attribute Set on Standard Users
+
+[MEDIUM] 1 of 2 non-DC computers have no LAPS - 1 affected  COMP-NO-LAPS
+  A shared local admin password gives lateral movement across every machine that uses it.
+    - WS03.CORP.LOCAL
+  Fix: Deploy Windows LAPS and restrict who can read the passwords.
+  Refs: Tenable IOE: Local Administrative Account Management; CISA/NSA AD compromises: Passwords
+
+Skipped (data not present in this collection)
+  - user 'pwdlastset' checks: property 'pwdlastset' not present in this collection
+  - user 'lastlogontimestamp' checks: property 'lastlogontimestamp' not present in this collection
+  - user 'sensitive' checks: property 'sensitive' not present in this collection
+  - Obsolete OS: no 'operatingsystem' property on computers in this collection
+  - Functional level: 'functionallevel' not present on domain object
+  - MachineAccountQuota: not collected (needs a recent SharpHound CE)
+  - Domain password policy (minpwdlength): not collected by this collector version
+
+Not assessable from BloodHound data
+  - SMB signing / SMBv1 / NTLMv1 / LDAP signing & channel binding: host/DC configuration, not in BloodHound data (PingCastle S-SMB-v1, S-OldNtlm; NSA/CISA)
+  - MS14-068 / MS17-010 / Zerologon / PrintNightmare patch level: needs a vulnerability scan (PingCastle S-Vuln-*, Tenable Netlogon IOE)
+  - Spooler / coercion-capable RPC interfaces on DCs: needs live RPC probing (PingCastle A-DC-Coerce)
+  - GPP cpassword, GPO contents, audit policy, Defender ASR: needs SYSVOL file content (PingCastle S-*GPO*, A-AuditDC)
+  - SYSVOL / NETLOGON file permissions, logon-script ACLs: file-system ACLs aren't collected (PingCastle P-DelegationLoginScript)
+  - DNS zone secure-update settings, DnsAdmins DLL abuse config: DNS data isn't collected (PingCastle A-DnsZoneUpdate*)
+  - AD backup age, Recycle Bin, schema extensions, dsHeuristics: partition/schema metadata isn't collected
+  - Reversible-encryption flag, DES-only flag, AES support: raw userAccountControl/msDS-SupportedEncryptionTypes aren't exported by most collectors
+  - Exchange / WSUS / SCCM / Entra Connect server configuration: application config; only the resulting ACL edges are visible
+  - Fine-grained password policies (PSOs) applied to users: PSO objects aren't collected
+  - Kerberos armoring, AES-on-trusts, Seamless-SSO account age: msDS-* settings not exported

@@ -320,7 +320,12 @@ def run_audit(graph: BHGraph, now: float | None = None) -> AuditResult:
 # accounts
 # --------------------------------------------------------------------------
 
-_CRED_IN_TEXT = re.compile(r"(?i)\b(pass(word|wd)?|pwd|pw|cred(s|entials)?)\b\s*(is|=|:)\s*\S+")
+# "password: <value>" where the value looks like a secret (has a digit or a symbol,
+# 4+ chars). Plain words are skipped: "Password is managed by LAPS", "pwd is rotated
+# monthly", "Password: N/A" were false positives with a bare \S+. Trade-off: an
+# all-letters password ("pw: hunter") is missed. Lookahead is bounded (ReDoS-safe).
+_CRED_IN_TEXT = re.compile(r"(?i)\b(pass(word|wd)?|pwd|pw|cred(s|entials)?)\b\s*(is|=|:)\s*"
+                           r"(?=\S{0,64}[\d!@#$%^&*?_+~])\S{4,}")
 
 
 def _check_accounts(ctx: _Ctx, add, skipped):
@@ -386,6 +391,8 @@ def _check_accounts(ctx: _Ctx, add, skipped):
         sidh = _ci(props, "sidhistory") or []
         if isinstance(sidh, str):
             sidh = [sidh]
+        elif not isinstance(sidh, list):
+            sidh = []
         for s in sidh:
             s = str(s).upper()
             same_domain = ctx.domain_sid and s.startswith(ctx.domain_sid.upper() + "-")

@@ -1,0 +1,277 @@
+{
+ "domain": "CORP.LOCAL",
+ "findings": [
+  {
+   "category": "ACLs / control paths",
+   "detail": "GetChanges + GetChangesAll on the domain lets the holder pull every password hash incl. krbtgt.",
+   "fix": "Remove the replication rights from the domain head ACL; only DCs and designated sync accounts should hold them.",
+   "objects": [
+    "IT SUPPORT@CORP.LOCAL (Group)"
+   ],
+   "refs": [
+    "CISA/NSA AD compromises: DCSync",
+    "Tenable IOE: Root Objects Permissions Allowing DCSync-Like Attacks"
+   ],
+   "rows": [
+    {
+     "object": "IT SUPPORT@CORP.LOCAL (Group)",
+     "principal": "IT SUPPORT@CORP.LOCAL",
+     "principal_type": "Group",
+     "right": "DCSync",
+     "target": "CORP.LOCAL",
+     "target_tier": "critical",
+     "target_type": "Domain"
+    }
+   ],
+   "rule_id": "ACL-DCSYNC-NON-TIER0",
+   "severity": "critical",
+   "title": "Non-Tier-0 principals can DCSync the domain"
+  },
+  {
+   "category": "Accounts",
+   "detail": "Any domain user can request a service ticket for these accounts and crack it offline; a cracked password here is a Tier-0 compromise.",
+   "fix": "Remove the SPN or move the service to a gMSA; take the account out of privileged groups; if it must stay, 30+ random characters and AES-only Kerberos.",
+   "objects": [
+    "SVC_SQL@CORP.LOCAL"
+   ],
+   "refs": [
+    "PingCastle P-Kerberoasting",
+    "Tenable IOE: Privileged Accounts Running Kerberos Services",
+    "CISA/NSA AD compromises: Kerberoasting"
+   ],
+   "rows": [
+    {
+     "admincount": true,
+     "enabled": true,
+     "last_logon": "",
+     "name": "SVC_SQL@CORP.LOCAL",
+     "object": "SVC_SQL@CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-1602",
+     "password_last_set": "",
+     "password_never_expires": false,
+     "privileged": true,
+     "spns": "MSSQLSvc/db01.corp.local:1433",
+     "type": "User"
+    }
+   ],
+   "rule_id": "ACC-KERBEROAST-PRIV",
+   "severity": "critical",
+   "title": "Privileged accounts with an SPN (Kerberoastable)"
+  },
+  {
+   "category": "Delegation",
+   "detail": "These hosts cache the TGT of every account that authenticates to them; coercing a DC or admin to connect yields that TGT.",
+   "fix": "Switch to constrained / resource-based delegation, and mark privileged accounts 'cannot be delegated'.",
+   "objects": [
+    "WS03.CORP.LOCAL"
+   ],
+   "refs": [
+    "PingCastle P-UnconstrainedDelegation",
+    "CISA/NSA AD compromises: Unconstrained delegation",
+    "Tenable IOE: Dangerous Kerberos Delegation"
+   ],
+   "rows": [
+    {
+     "domain_controller": false,
+     "enabled": true,
+     "laps": false,
+     "last_logon": "",
+     "name": "WS03.CORP.LOCAL",
+     "object": "WS03.CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-2001",
+     "operating_system": "",
+     "password_last_set": "",
+     "type": "Computer",
+     "unconstrained_delegation": true
+    }
+   ],
+   "rule_id": "DEL-UNCONSTRAINED-COMPUTER",
+   "severity": "critical",
+   "title": "Non-DC computers trusted for unconstrained delegation"
+  },
+  {
+   "category": "ACLs / control paths",
+   "detail": "Rights granted to Domain Users / Authenticated Users / Domain Computers apply to everyone.",
+   "fix": "Replace with a scoped group and the minimum right.",
+   "objects": [
+    "DOMAIN USERS@CORP.LOCAL -[GenericWrite]-> FINANCE@CORP.LOCAL"
+   ],
+   "refs": [
+    "PingCastle P-ControlPathIndirectEveryone"
+   ],
+   "rows": [
+    {
+     "object": "DOMAIN USERS@CORP.LOCAL -[GenericWrite]-> FINANCE@CORP.LOCAL",
+     "principal": "DOMAIN USERS@CORP.LOCAL",
+     "principal_type": "Group",
+     "right": "GenericWrite",
+     "target": "FINANCE@CORP.LOCAL",
+     "target_tier": "",
+     "target_type": "OU"
+    }
+   ],
+   "rule_id": "ACL-EVERYONE-CONTROL",
+   "severity": "high",
+   "title": "Everyone-like groups hold control rights over other objects"
+  },
+  {
+   "category": "Accounts",
+   "detail": "An AS-REP can be requested with no credentials and cracked offline.",
+   "fix": "Clear 'Do not require Kerberos preauthentication'; where unavoidable use 30+ character passwords.",
+   "objects": [
+    "ASREP_USER@CORP.LOCAL"
+   ],
+   "refs": [
+    "PingCastle S-NoPreAuth",
+    "CISA/NSA AD compromises: AS-REP roasting"
+   ],
+   "rows": [
+    {
+     "admincount": false,
+     "enabled": true,
+     "last_logon": "",
+     "name": "ASREP_USER@CORP.LOCAL",
+     "object": "ASREP_USER@CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-1603",
+     "password_last_set": "",
+     "password_never_expires": false,
+     "privileged": false,
+     "spns": "",
+     "type": "User"
+    }
+   ],
+   "rule_id": "ACC-ASREP",
+   "severity": "high",
+   "title": "Accounts without Kerberos pre-authentication"
+  },
+  {
+   "category": "Credential exposure",
+   "detail": "Admin credentials cached on workstations/servers can be harvested by anyone with admin on that host (tier-model violation).",
+   "fix": "Enforce logon restrictions (deny logon / GPO user-rights) and use PAWs for Tier-0 administration.",
+   "objects": [
+    "ADMIN_ALICE@CORP.LOCAL on WS02.CORP.LOCAL"
+   ],
+   "refs": [
+    "PingCastle P-LogonDenied",
+    "Tenable IOE: Logon Restrictions for Privileged Users",
+    "Microsoft Enterprise Access Model"
+   ],
+   "rows": [
+    {
+     "admincount": true,
+     "computer_os": "",
+     "enabled": true,
+     "last_logon": "",
+     "logged_on_computer": "WS02.CORP.LOCAL",
+     "name": "ADMIN_ALICE@CORP.LOCAL",
+     "object": "ADMIN_ALICE@CORP.LOCAL on WS02.CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-1601",
+     "password_last_set": "",
+     "password_never_expires": false,
+     "privileged": true,
+     "spns": "",
+     "type": "User"
+    }
+   ],
+   "rule_id": "SESS-TIER0-ON-MEMBER",
+   "severity": "high",
+   "title": "Tier-0 accounts have sessions on non-DC computers"
+  },
+  {
+   "category": "Accounts",
+   "detail": "Orphaned adminCount means AdminSDHolder protection (ACL inheritance disabled) lingers after the account left its privileged group, and it hides accounts that were once privileged.",
+   "fix": "Clear adminCount and re-enable ACL inheritance on these objects.",
+   "objects": [
+    "SVC_SQL@CORP.LOCAL"
+   ],
+   "refs": [
+    "Tenable IOE: AdminCount Attribute Set on Standard Users"
+   ],
+   "rows": [
+    {
+     "admincount": true,
+     "enabled": true,
+     "last_logon": "",
+     "name": "SVC_SQL@CORP.LOCAL",
+     "object": "SVC_SQL@CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-1602",
+     "password_last_set": "",
+     "password_never_expires": false,
+     "privileged": true,
+     "spns": "MSSQLSvc/db01.corp.local:1433",
+     "type": "User"
+    }
+   ],
+   "rule_id": "ACC-ADMINCOUNT-STALE",
+   "severity": "medium",
+   "title": "adminCount=1 on accounts outside protected groups"
+  },
+  {
+   "category": "Computers",
+   "detail": "A shared local admin password gives lateral movement across every machine that uses it.",
+   "fix": "Deploy Windows LAPS and restrict who can read the passwords.",
+   "objects": [
+    "WS03.CORP.LOCAL"
+   ],
+   "refs": [
+    "Tenable IOE: Local Administrative Account Management",
+    "CISA/NSA AD compromises: Passwords"
+   ],
+   "rows": [
+    {
+     "domain_controller": false,
+     "enabled": true,
+     "laps": false,
+     "last_logon": "",
+     "name": "WS03.CORP.LOCAL",
+     "object": "WS03.CORP.LOCAL",
+     "object_id": "S-1-5-21-1111111111-2222222222-3333333333-2001",
+     "operating_system": "",
+     "password_last_set": "",
+     "type": "Computer",
+     "unconstrained_delegation": true
+    }
+   ],
+   "rule_id": "COMP-NO-LAPS",
+   "severity": "medium",
+   "title": "1 of 2 non-DC computers have no LAPS"
+  }
+ ],
+ "skipped": [
+  {
+   "check": "user 'pwdlastset' checks",
+   "reason": "property 'pwdlastset' not present in this collection"
+  },
+  {
+   "check": "user 'lastlogontimestamp' checks",
+   "reason": "property 'lastlogontimestamp' not present in this collection"
+  },
+  {
+   "check": "user 'sensitive' checks",
+   "reason": "property 'sensitive' not present in this collection"
+  },
+  {
+   "check": "Obsolete OS",
+   "reason": "no 'operatingsystem' property on computers in this collection"
+  },
+  {
+   "check": "Functional level",
+   "reason": "'functionallevel' not present on domain object"
+  },
+  {
+   "check": "MachineAccountQuota",
+   "reason": "not collected (needs a recent SharpHound CE)"
+  },
+  {
+   "check": "Domain password policy (minpwdlength)",
+   "reason": "not collected by this collector version"
+  }
+ ],
+ "summary": {
+  "critical": 3,
+  "high": 3,
+  "info": 0,
+  "low": 0,
+  "medium": 2
+ }
+}

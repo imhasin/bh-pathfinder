@@ -48,9 +48,15 @@ class BHGraph:
         admincount: bool = False,
         props: dict | None = None,
     ) -> None:
-        if not object_id:
+        if not isinstance(object_id, str) or not object_id.strip():
             return
         oid = object_id.upper()
+        if not isinstance(name, str):
+            name = ""
+        if not isinstance(node_type, str):
+            node_type = "Base"
+        if not isinstance(props, dict):
+            props = None
         # names/properties come from the target directory: drop terminal control chars
         name = strip_control(name)
         if props:
@@ -87,23 +93,38 @@ class BHGraph:
         """Add a placeholder node if it doesn't exist yet (e.g. referenced
         by an ACE/membership before its own object was ingested), return
         the normalised id."""
-        if not object_id:
-            return object_id
+        if not isinstance(object_id, str) or not object_id.strip():
+            return None
         oid = object_id.upper()
         if not self.g.has_node(oid):
             self.add_node(oid, node_type, name or oid)
         return oid
 
     def add_edge(self, src: str, dst: str, edge_type: str, *, source_props: dict | None = None) -> None:
-        if not src or not dst:
-            return
         src = self.ensure_node(src)
         dst = self.ensure_node(dst)
-        if src == dst:
+        if not src or not dst or not isinstance(edge_type, str) or src == dst:
             return
         if self.g.has_edge(src, dst, key=edge_type):
             return
-        self.g.add_edge(src, dst, key=edge_type, type=edge_type, source_props=source_props or {})
+        self.g.add_edge(src, dst, key=edge_type, type=edge_type, source_props=source_props if isinstance(source_props, dict) else {})
+
+    def derive_dcsync(self) -> int:
+        """Add BloodHound's derived DCSync edge wherever a principal holds both
+        GetChanges and GetChangesAll on the same object. Idempotent. Runs after
+        file ingest and after a neo4j fetch (a DB loaded without BloodHound's own
+        post-processing has only the two raw rights). Returns edges added."""
+        by_target: dict[str, dict[str, set[str]]] = {}
+        for u, v, k in self.g.edges(keys=True):
+            if k in ("GetChanges", "GetChangesAll"):
+                by_target.setdefault(v, {}).setdefault(u, set()).add(k)
+        added = 0
+        for target, principals in by_target.items():
+            for principal, rights in principals.items():
+                if {"GetChanges", "GetChangesAll"} <= rights and not self.g.has_edge(principal, target, key="DCSync"):
+                    self.add_edge(principal, target, "DCSync")
+                    added += 1
+        return added
 
     def mark_owned(self, object_id_or_name: str) -> bool:
         """Mark a node owned by exact ObjectIdentifier, or by case-insensitive

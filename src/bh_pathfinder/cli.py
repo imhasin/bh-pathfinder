@@ -14,7 +14,7 @@ from .ingest import load
 from .pathfinding import find_shortcut, shortest_path_hops, stealthiest_path
 from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
-from .safeio import write_private
+from .safeio import strip_control, write_private
 from . import schema
 from .render import (
     audit_findings_to_shared,
@@ -30,13 +30,24 @@ from .render import (
 )
 
 
+MAX_OWNED_FILE_BYTES = 4 * 1024 * 1024
+
+
 def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | None) -> None:
     names: list[str] = []
     if owned_args:
         names.extend(owned_args)
     if owned_file:
-        with open(owned_file, encoding="utf-8") as fh:
-            names.extend(line.strip() for line in fh if line.strip() and not line.startswith("#"))
+        if not os.path.isfile(owned_file):
+            print(f"error: --owned-file {strip_control(owned_file)} is not a regular file", file=sys.stderr)
+            sys.exit(2)
+        with open(owned_file, encoding="utf-8", errors="replace") as fh:
+            text = fh.read(MAX_OWNED_FILE_BYTES + 1)
+        if len(text) > MAX_OWNED_FILE_BYTES:
+            print(f"error: --owned-file is over {MAX_OWNED_FILE_BYTES} bytes; expected one principal per line",
+                  file=sys.stderr)
+            sys.exit(2)
+        names.extend(line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#"))
     for n in names:
         if not graph.mark_owned(n):
             print(f"[!] warning: couldn't find a node matching owned principal '{n}'", file=sys.stderr)
@@ -65,7 +76,11 @@ def _build_graph(args) -> BHGraph:
     if not args.data:
         print("error: provide at least one --data zip/json/dir, or use --neo4j-uri", file=sys.stderr)
         sys.exit(2)
-    return load(args.data)
+    try:
+        return load(args.data)
+    except (ValueError, OSError) as exc:
+        print(f"error: {strip_control(str(exc))}", file=sys.stderr)
+        sys.exit(2)
 
 
 def _painter(args) -> Painter:
