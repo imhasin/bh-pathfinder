@@ -138,6 +138,13 @@ class BHGraph:
                 targets.append(nid)
         return targets
 
+    def domain_name(self) -> str | None:
+        """Display name of the first Domain-type node, if any was ingested."""
+        for _, data in self.g.nodes(data=True):
+            if data.get("type") == "Domain":
+                return data.get("name")
+        return None
+
     def display(self, nid: str) -> str:
         if not self.g.has_node(nid):
             return nid

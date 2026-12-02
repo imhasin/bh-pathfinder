@@ -24,7 +24,10 @@ In addition to the [common options](index.md#common-options-every-command):
 | `--stealth` | Also compute the risk-weighted **quietest** route from owned objects (weighted Dijkstra over per-edge noise cost), even when it's a hop or two longer than the raw-shortest one. |
 
 `--owned` / `--owned-file` (common options) are what give the "from owned objects" search a
-starting point — pass the principals you've compromised.
+starting point — pass the principals you've compromised. `--json` / `--report FILE` (also
+common options) emit the path(s) and any bonus-target findings as the
+[shared finding-envelope schema](index.md#shared-finding-envelope-schema-json), one finding per
+path plus one per bonus target.
 
 ## Worked example
 

@@ -14,7 +14,8 @@ bh-pathfinder stats --neo4j-uri bolt://127.0.0.1:7687        # read a live DB
 
 Only the [common options](index.md#common-options-every-command) apply; `stats` adds no flags
 of its own. Marking `--owned` principals here is harmless (the count reflects it) but the
-owned-path search only runs under [`paths`](paths.md).
+owned-path search only runs under [`paths`](paths.md). `--json` / `--report FILE` work here too
+— see the [shared finding-envelope schema](index.md#shared-finding-envelope-schema-json).
 
 ## Example output
 

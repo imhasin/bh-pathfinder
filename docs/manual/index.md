@@ -30,6 +30,97 @@ One input source is **required**:
 | `--owned-file FILE` | File with one owned principal name/SID per line (`#` comments allowed). |
 | `--persist-owned` | With `--neo4j-uri`: also write `owned=true` onto the matched nodes in the live DB (what BloodHound's "Mark as Owned" sets), so they show as owned in the UI too. Ignored in file mode. |
 | `--color {auto,always,never}` | `auto` (default) colours only on a terminal and respects `NO_COLOR`. |
+| `--json` | Machine-readable output to stdout: the **shared finding-envelope schema** (below). Available on every command. |
+| `--report FILE` | Write a **Markdown findings report** to `FILE`, built from the same schema (below). Available on every command. |
+
+## Shared finding-envelope schema (`--json`)
+
+Every command's `--json` output is the same document shape — `schema_version "1.0"` — so it can
+be piped or chained with imhasin's other offline/recon tools:
+
+```json
+{
+  "schema_version": "1.0",
+  "tool": "bh-pathfinder",
+  "tool_version": "0.3.1.dev4+gabc1234",
+  "target": "CORP.LOCAL",
+  "generated_at": "2026-12-02T05:30:00Z",
+  "findings": [
+    {
+      "target": "SVC_SQL@CORP.LOCAL",
+      "finding_type": "misconfig.acc-kerberoast-priv",
+      "severity": "critical",
+      "evidence": {"spns": "MSSQLSvc/db01.corp.local:1433", "admincount": true},
+      "timestamp": "2026-12-02T05:30:00Z",
+      "description": "Any domain user can request a service ticket for this account...",
+      "recommendation": "Remove the SPN or move the service to a gMSA...",
+      "metadata": {"rule_id": "ACC-KERBEROAST-PRIV", "category": "Accounts", "refs": ["..."]}
+    }
+  ]
+}
+```
+
+`target` (top level) is the run's primary target — the live `--neo4j-uri`, the ingested
+domain name if one was found, or the `--data` path(s) otherwise. Each finding's own `target`
+is the specific object/edge/path it's about. `finding_type` is a stable, tool-namespaced slug:
+
+| Command | `finding_type` prefix | Example |
+|---|---|---|
+| `stats` | `stats.*` | `stats.summary`, `stats.highvalue-group` |
+| `quickwins` | `quickwin.*` | `quickwin.kerberoastable-account` |
+| `paths` | `path.*` | `path.owned-to-da`, `path.any-to-da`, `path.bonus-target` |
+| `audit` | `misconfig.*` | `misconfig.acc-kerberoast-priv` (lower-cased `rule_id`) |
+
+`severity` is always `critical`/`high`/`medium`/`low`/`info`. `evidence` is either a short
+string or a structured object, whichever the finding naturally carries; check-specific detail
+(rule IDs, references, raw path hops, ...) lives under `metadata` rather than at the top level,
+so the envelope itself never changes shape between commands or future checks.
+
+!!! note "Breaking change from pre-1.0 `audit --json`"
+    `audit --json` previously had its own ad-hoc `{domain, summary, findings, skipped}` shape.
+    It now emits this shared envelope instead (one finding per affected object, rather than one
+    per check with a `rows` array) — a deliberate, documented change to the JSON output only;
+    every other `audit` flag and behaviour is unaffected.
+
+## Markdown findings report (`--report FILE`)
+
+`--report FILE` renders the same findings as Markdown instead: a `#` title, then one `##`
+heading per severity group, then one `###` heading per finding with its target, severity,
+evidence and recommendation — written with the same `0600` permissions as the HTML/export
+output, ready to paste into a SysReptor section or an Obsidian vault page.
+
+```bash
+bh-pathfinder audit --data loot.zip --report findings.md
+```
+
+```markdown
+# bh-pathfinder audit - CORP.LOCAL
+
+- Tool: bh-pathfinder 0.3.1.dev4+gabc1234
+- Target: CORP.LOCAL
+- Generated: 2026-12-02T05:30:00Z
+
+## Critical (1)
+
+### SVC_SQL@CORP.LOCAL - misconfig.acc-kerberoast-priv
+
+- **Severity:** critical
+- **Target:** SVC_SQL@CORP.LOCAL
+- **Evidence:** admincount=True; spns=MSSQLSvc/db01.corp.local:1433
+- **Description:** Any domain user can request a service ticket for this account...
+- **Recommendation:** Remove the SPN or move the service to a gMSA...
+```
+
+## Fully passive — safe to run anytime
+
+bh-pathfinder never talks to the target AD environment itself: it only reads an
+already-collected dump off disk, or queries a `--neo4j-uri` instance you stood up yourself.
+There is no wire traffic to a domain controller or any other target-side host at any point —
+the only network call bh-pathfinder ever makes is to your own neo4j, if you chose that mode.
+That makes it safe to run at any point in an engagement, unlike the *collectors* that feed it
+(`bloodhound-python`/SharpHound/`nxc`) or the active-exploitation tools its output points you
+at, which do touch the wire. See [Methodology](../methodology.md#passive-by-design) for how
+that fits into the engagement flow.
 
 ## Colour coding
 
