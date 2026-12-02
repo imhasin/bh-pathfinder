@@ -38,7 +38,7 @@ bh-pathfinder audit     --data loot.zip --summary            # PingCastle-style 
 | Command | What it does |
 |---|---|
 | `stats` | Node/edge counts, node types, and the Domain/Enterprise-Admins-equivalent groups found. |
-| `paths` | Shortest path to Domain Admins from anywhere, plus from your owned objects. The main command. `--owned-only`, `--stealth`. |
+| `paths` | Shortest path to Domain Admins from anywhere, plus from your owned objects, **and** the risk-weighted quietest owned→DA route — all by default. The main command. Narrow with `--owned-only` / `--no-stealth`. |
 | `quickwins` | Property/ACL misconfigs that are a complete win on their own — no multi-hop path needed. |
 | `audit` | Defender-style misconfiguration report: ~55 PingCastle/Tenable/CISA-derived checks, grouped Critical→Info, each with a fix. `--summary`, `-v`, `--min-severity`, `--json`, `--report`, `--html`, `--export-dir`. |
 
@@ -54,7 +54,7 @@ The data comes from whatever collector already ran; bh-pathfinder is the read si
 
 1. **`stats --data loot.zip`** — confirm the collection parsed and see which Tier-0 groups exist before hunting anything.
 2. **`quickwins --data loot.zip`** — look for an instant win first. A privileged Kerberoastable account or a non-obvious DCSync holder is a win on its own and may save the multi-hop path entirely.
-3. **`paths --data loot.zip --owned <foothold>`** — once you have a foothold, get both the domain-wide shortest path and the one from your creds. Add `--stealth` when detection matters: it trades a hop or two for the quietest route (avoiding password resets, GPO pushes, DCSync). Use `--owned-only` to drop the any-source path and its noise. Each hop comes with the concrete abuse command, so the path doubles as a runbook.
+3. **`paths --data loot.zip --owned <foothold>`** — once you have a foothold, get both the domain-wide shortest path and the one from your creds. The risk-weighted quietest route (avoiding password resets, GPO pushes, DCSync) is computed by default alongside the raw-shortest one — pass `--no-stealth` to skip it when detection doesn't matter. Use `--owned-only` to drop the any-source path and its noise. Each hop comes with the concrete abuse command, so the path doubles as a runbook.
 4. **`audit --data loot.zip --html report.html`** — for the written deliverable. Same data, reframed as findings with fixes and grouped by severity; `--summary` for the one-screen view, `--export-dir` for one CSV/JSON per finding, `--min-severity high` to focus the client conversation.
 
 Reading **files** is the usual case and needs nothing installed beyond the tool. Switch to **`--neo4j-uri`** when BloodHound CE has already loaded the data into a live neo4j and you want its own computed edges as ground truth; add `--persist-owned` to push your owned marks back into that DB so they also show in the BloodHound UI. Several collection runs or several domains? Repeat `--data` to merge them in one pass. Output is colour-coded by edge cost tier (green passive → red loud/high-impact) so the expensive, noisy hops stand out at a glance.

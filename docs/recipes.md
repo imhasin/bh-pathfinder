@@ -26,7 +26,7 @@ bh-pathfinder paths --data loot.zip --owned-file owned.txt
 bh-pathfinder paths --data loot.zip --owned jdoe --owned-only
 
 # the quietest route, even if a hop or two longer
-bh-pathfinder paths --data loot.zip --owned jdoe --stealth
+bh-pathfinder paths --data loot.zip --owned jdoe        # quietest route is included by default
 ```
 
 ## List the instant wins
@@ -51,7 +51,7 @@ bh-pathfinder quickwins --data loot.zip | grep -A2 'AS-REP'
 bh-pathfinder audit --data loot.zip --summary
 
 # full detail, only the findings worth a client conversation
-bh-pathfinder audit --data loot.zip -v --min-severity high
+bh-pathfinder audit --data loot.zip --min-severity high   # full detail is the default
 
 # shareable HTML (filterable, per-finding CSV/JSON export buttons)
 bh-pathfinder audit --data loot.zip --html audit-report.html
