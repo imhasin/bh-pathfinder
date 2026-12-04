@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@LAPS.EXAMPLE.LOCAL",
+    "domain": "LAPS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-513",
+   "Properties": {
+    "name": "DOMAIN USERS@LAPS.EXAMPLE.LOCAL",
+    "domain": "LAPS.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@LAPS.EXAMPLE.LOCAL",
+    "domain": "LAPS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@LAPS.EXAMPLE.LOCAL",
+    "domain": "LAPS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-1603",
+   "Properties": {
+    "name": "LAPS VIEWERS@LAPS.EXAMPLE.LOCAL",
+    "domain": "LAPS.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000016-2000000016-3000000016-1602",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-1111",
+   "Properties": {
+    "name": "svc_sync@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000010-2000000010-3000000010-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-1106",
+   "Properties": {
+    "name": "paul.grant@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000010-2000000010-3000000010-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-500",
+   "Properties": {
+    "name": "administrator@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000010-2000000010-3000000010-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 3,
+  "version": 6
+ }
+}

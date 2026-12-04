@@ -1,0 +1,52 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-1104",
+   "Properties": {
+    "name": "tom.baker@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000006-2000000006-3000000006-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-1105",
+   "Properties": {
+    "name": "nina.park@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "enabled": true,
+    "description": "note: password is Example-Placeholder-1"
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000006-2000000006-3000000006-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-1106",
+   "Properties": {
+    "name": "omar.reed@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "enabled": true,
+    "description": "Password set to Example-Placeholder-2"
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000006-2000000006-3000000006-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-500",
+   "Properties": {
+    "name": "administrator@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000006-2000000006-3000000006-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 4,
+  "version": 6
+ }
+}

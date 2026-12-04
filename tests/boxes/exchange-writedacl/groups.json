@@ -1,0 +1,115 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-513",
+   "Properties": {
+    "name": "DOMAIN USERS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-548",
+   "Properties": {
+    "name": "ACCOUNT OPERATORS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL",
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1149",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1148",
+   "Properties": {
+    "name": "SERVICE ACCOUNTS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1147",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1149",
+   "Properties": {
+    "name": "IT OPERATORS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1148",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000008-2000000008-3000000008-1150",
+   "Properties": {
+    "name": "EXCHANGE WINDOWS PERMISSIONS@EXCHWD.EXAMPLE.LOCAL",
+    "domain": "EXCHWD.EXAMPLE.LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000008-2000000008-3000000008-548",
+     "PrincipalType": "Group",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "Members": []
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 8,
+  "version": 6
+ }
+}

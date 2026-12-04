@@ -1,0 +1,79 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@ACLCHAIN.EXAMPLE.LOCAL",
+    "domain": "ACLCHAIN.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-513",
+   "Properties": {
+    "name": "DOMAIN USERS@ACLCHAIN.EXAMPLE.LOCAL",
+    "domain": "ACLCHAIN.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@ACLCHAIN.EXAMPLE.LOCAL",
+    "domain": "ACLCHAIN.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@ACLCHAIN.EXAMPLE.LOCAL",
+    "domain": "ACLCHAIN.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@ACLCHAIN.EXAMPLE.LOCAL",
+    "domain": "ACLCHAIN.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000011-2000000011-3000000011-1105",
+     "PrincipalType": "User",
+     "RightName": "WriteOwner",
+     "IsInherited": false
+    }
+   ],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000011-2000000011-3000000011-500",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

@@ -351,8 +351,8 @@ class BHGraph:
         to the domain root - is a full domain takeover, so those edges must be
         able to *end* a path. BloodHound's stock 'Shortest Path to Domain
         Admins' misses them because it targets only the Domain Admins group,
-        which is exactly why a lone DCSync holder (e.g. Sauna's svc_loanmgr,
-        Administrator's ethan) otherwise shows 'no path'. The only edges that
+        which is exactly why a lone DCSync holder (e.g. a service account
+        granted replication rights) otherwise shows 'no path'. The only edges that
         point into a Domain node are control ACEs and GPLink, so reaching one
         is always meaningful."""
         targets = self.find_da_like_nodes()

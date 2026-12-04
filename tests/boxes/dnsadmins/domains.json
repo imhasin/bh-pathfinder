@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012",
+   "Properties": {
+    "name": "DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

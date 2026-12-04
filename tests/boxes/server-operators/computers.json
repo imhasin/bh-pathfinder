@@ -1,0 +1,20 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000013-2000000013-3000000013-1000",
+   "Properties": {
+    "name": "FILESRV01@SRVOPS.EXAMPLE.LOCAL",
+    "domain": "SRVOPS.EXAMPLE.LOCAL",
+    "enabled": true,
+    "isdc": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000013-2000000013-3000000013-515"
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 1,
+  "version": 6
+ }
+}

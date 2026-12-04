@@ -1,0 +1,71 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-513",
+   "Properties": {
+    "name": "DOMAIN USERS@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-1101",
+   "Properties": {
+    "name": "DNSADMINS@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "admincount": false
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-1105",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

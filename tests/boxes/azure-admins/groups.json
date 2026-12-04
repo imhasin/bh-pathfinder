@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-513",
+   "Properties": {
+    "name": "DOMAIN USERS@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-1120",
+   "Properties": {
+    "name": "AZURE ADMINS@AZADMINS.EXAMPLE.LOCAL",
+    "domain": "AZADMINS.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000010-2000000010-3000000010-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

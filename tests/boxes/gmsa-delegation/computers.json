@@ -1,0 +1,29 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1000",
+   "Properties": {
+    "name": "DC@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "enabled": true,
+    "isdc": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000009-2000000009-3000000009-515",
+   "Sessions": {
+    "Results": [
+     {
+      "ComputerSID": "S-1-5-21-1000000009-2000000009-3000000009-1000",
+      "UserSID": "S-1-5-21-1000000009-2000000009-3000000009-500"
+     }
+    ],
+    "Collected": true
+   }
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 1,
+  "version": 6
+ }
+}

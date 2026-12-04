@@ -1,0 +1,72 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-513",
+   "Properties": {
+    "name": "DOMAIN USERS@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-1105",
+   "Properties": {
+    "name": "IT MANAGERS@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000005-2000000005-3000000005-1104",
+     "PrincipalType": "User",
+     "RightName": "WriteOwner",
+     "IsInherited": false
+    }
+   ],
+   "Members": []
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

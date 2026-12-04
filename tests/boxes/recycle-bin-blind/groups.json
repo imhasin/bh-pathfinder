@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-513",
+   "Properties": {
+    "name": "DOMAIN USERS@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-1119",
+   "Properties": {
+    "name": "AD RECYCLE BIN@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}
