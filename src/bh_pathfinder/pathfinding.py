@@ -233,7 +233,7 @@ def control_reach_from_owned(graph: BHGraph, owned: list[str], *,
                              max_targets: int = 50) -> list[ControlReach]:
     """Objects an owned principal can take control of by chaining MemberOf
     (inheritance) and control-ACL edges, *even when the chain never reaches
-    Tier-0*. This is the gap BloodHound's DA-only queries leave: e.g. HTB
+    Tier-0*. This is the gap BloodHound's DA-only queries leave: e.g.
     Certified's judith -WriteOwner-> Management -GenericWrite-> management_svc
     -GenericAll-> ca_operator chain is fully visible but terminates below DA
     (the final hop is ADCS ESC9), so a DA-only search prints nothing.

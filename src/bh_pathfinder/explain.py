@@ -5,7 +5,7 @@ Each entry gives:
   - sentence: a template describing what the edge MEANS, filled in with
     (source, target) display names.
   - abuse:    a short, concrete description of how to turn that edge into
-    the next hop (the actual technique / tool), written OSCP/AD-cheatsheet
+    the next hop (the actual technique / tool), written AD-cheatsheet
     style rather than generic ACL theory.
   - noisy:    True if exercising the edge is likely to generate a detectable
     event (account lockout, password reset, DCSync replication alert,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests built from reconstructed HTB/OSCP machine solves.
+"""Regression tests built from reconstructed AD attack-path examples.
 
 Each fixture under tests/boxes/<box>/ is a minimal-but-faithful BloodHound CE
 collector dump reproducing only the BloodHound-visible edges/properties the

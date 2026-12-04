@@ -13,12 +13,12 @@ All notable changes to bh-pathfinder are documented here. The format follows
   WriteOwner on the domain head now *ends* a path, labelled as a domain
   takeover (DCSync-equivalent). Previously these produced "no path to Domain
   Admins" because only the DA group was a target — so a lone DCSync holder
-  (HTB Sauna's svc_loanmgr, Administrator's ethan) or a WriteDacl-on-domain
+  (Sauna's svc_loanmgr, Administrator's ethan) or a WriteDacl-on-domain
   chain (Forest) looked like a dead end. DCSync is now preferred over its
   cheaper half-rights (GetChanges/GetChangesAll) as the hop label.
 - **`paths`: "Outbound control from owned objects".** Transitive ACL control
   chains from owned principals, with per-hop abuse commands, even when the
-  chain never reaches Tier 0 (e.g. HTB Certified's judith → Management →
+  chain never reaches Tier 0 (e.g. Certified's judith → Management →
   management_svc → ca_operator, which otherwise terminates below DA at an ADCS
   ESC9 step). Also in `--json` as `path.owned-control-reach` findings.
 - **AD CS (ESC) checks.** `ingest.py` now parses `certtemplates`,
