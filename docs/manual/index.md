@@ -34,6 +34,22 @@ One input source is **required**:
 | `--json` | Machine-readable output to stdout: the **shared finding-envelope schema** (below). Available on every command. |
 | `--report FILE` | Write a **Markdown findings report** to `FILE`, built from the same schema (below). Available on every command. |
 
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `NEO4J_PASSWORD` | neo4j password for `--neo4j-uri` mode, read when `--neo4j-password` is omitted. Takes priority over the interactive TTY prompt. |
+| `NO_COLOR` | Any non-empty value disables colour output, overriding `--color auto` (but not `--color always`). See [no-color.org](https://no-color.org). |
+| `BH_PATHFINDER_MAX_JSON_MB` | Caps the size of any single ingested JSON file (default `2048` MB); a BloodHound zip's total extracted size is capped at 4x that. Raise it only if a legitimately huge collection needs it. |
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success. |
+| `1` | `paths` only: no Domain/Enterprise Admins-equivalent group found in the dataset, so there is no target to path to. |
+| `2` | Usage/input error: no input source given, `--data` path doesn't exist or isn't a supported format, `--owned-file` isn't a regular file or exceeds the 4 MiB per-line-principal limit. |
+
 ## Shared finding-envelope schema (`--json`)
 
 Every command's `--json` output is the same document shape — `schema_version "1.0"` — so it can
