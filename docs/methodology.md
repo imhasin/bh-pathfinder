@@ -48,7 +48,18 @@ the concrete abuse technique — so the path doubles as a runbook. Decisions at 
 - **Watch for "Bonus target" notes** — a node already on your path that also reaches a
   *different* Tier-0 target for free.
 
-### 4. Write it up — `audit`
+### 4. Size the problem — `exposure`
+
+```bash
+bh-pathfinder exposure --data loot.zip
+```
+
+One number for the report (the share of enabled, non-Tier-0 users and computers with any path
+into Tier 0) plus the choke-point edges into Tier 0, ranked by how many exposed principals sit
+behind each: the fixes with the biggest payoff. A custom admin group the built-in SID match
+misses goes in with `--tier0-name` (works on `paths` and `audit` too).
+
+### 5. Write it up — `audit`
 
 ```bash
 bh-pathfinder audit --data loot.zip --html report.html
