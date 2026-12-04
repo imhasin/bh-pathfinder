@@ -433,7 +433,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
     _resolve_neo4j_password(args)
-    args.func(args)
+    from .neo4j_source import Neo4jSourceError
+    try:
+        args.func(args)
+    except Neo4jSourceError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":
