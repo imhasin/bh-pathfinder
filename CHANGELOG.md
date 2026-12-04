@@ -8,6 +8,45 @@ All notable changes to bh-pathfinder are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **`exposure` command.** Tier 0 exposure (share of enabled, non-Tier-0 users and
+  computers with any path into Tier 0) and the choke-point edges into Tier 0,
+  ranked by how many exposed principals sit behind each. Text and `--json`.
+- **`--tier0-name SUBSTR`** (and `BHPF_TIER0_NAMES`) to declare custom Tier 0
+  groups by name, now that built-in targets are matched by SID.
+- **Schema-drift warning.** Non-empty collector fields the ingester does not
+  model are reported once per run on stderr (e.g. `computers.PrivilegedSessions x11`);
+  `BHPF_QUIET_SCHEMA=1` silences it.
+- **Planted-findings regression corpus** (`tests/planted/`, SharpHound v6 schema):
+  deep group nesting, DCSync rights split across groups, a lone GetChanges,
+  localized (German) admin group names, look-alike decoy group names, and
+  disabled / gMSA / krbtgt SPN decoys.
+
+### Fixed
+- **SharpHound v6 `LocalGroups` are ingested.** Local Administrators, Remote
+  Desktop Users, Distributed COM Users and Remote Management Users (RIDs 544,
+  555, 562, 580) now become AdminTo, CanRDP, ExecuteDCOM and CanPSRemote edges.
+  Previously only the pre-v6 `LocalAdmins` arrays were read, so real v6
+  collections produced no AdminTo edges and session-based chains were missed.
+- **Path targets are matched by SID, not name.** Domain/Enterprise/Schema Admins,
+  Administrators, RID 500 and domain controllers (not RODCs) are targets in any
+  language; look-alike names such as "WORKSTATION ADMINISTRATORS" no longer are.
+  Name hints remain only for objects without a SID.
+- **DCSync is derived across group membership**, as BloodHound CE does: a
+  principal holding GetChanges through one group and GetChangesAll through
+  another now gets a DCSync edge. The edge is drawn from the highest principal
+  holding both, so members of a qualifying group are not duplicated.
+- **Half replication rights no longer end a path.** GetChanges or GetChangesAll
+  alone is not traversable; only DCSync is. This also stops the quiet-path search
+  from pricing DCSync at a half-right's cost.
+- **Kerberoast checks skip gMSA/MSA accounts and krbtgt (RID 502)**, and a
+  quick win's "privileged" flag now follows nested Tier 0 membership by SID.
+
+### Changed
+- **Paths can end at a domain controller** when the hop into it is already a
+  takeover (resource-based constrained delegation via GenericAll, constrained
+  delegation to the DC, LAPS on the DC), instead of continuing through an
+  admin's session to the Domain Admins group.
+
 - **Domain object is now a pathfinding target.** A principal holding DCSync
   (derived GetChanges + GetChangesAll), WriteDacl, GenericAll, Owns or
   WriteOwner on the domain head now *ends* a path, labelled as a domain
