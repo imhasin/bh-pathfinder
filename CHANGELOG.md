@@ -7,6 +7,8 @@ All notable changes to bh-pathfinder are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Added
 - **`exposure` command.** Tier 0 exposure (share of enabled, non-Tier-0 users and
   computers with any path into Tier 0) and the choke-point edges into Tier 0,
@@ -22,6 +24,7 @@ All notable changes to bh-pathfinder are documented here. The format follows
   disabled / gMSA / krbtgt SPN decoys.
 
 ### Fixed
+- **Unreachable or misconfigured neo4j no longer crashes with a driver traceback.** A refused connection, bad URI scheme or auth failure under `--neo4j-uri` (and `--persist-owned`) now prints one `error: could not read from neo4j at <uri>: <reason>` line and exits 2. The password is never echoed.
 - **SharpHound v6 `LocalGroups` are ingested.** Local Administrators, Remote
   Desktop Users, Distributed COM Users and Remote Management Users (RIDs 544,
   555, 562, 580) now become AdminTo, CanRDP, ExecuteDCOM and CanPSRemote edges.
@@ -227,7 +230,8 @@ All notable changes to bh-pathfinder are documented here. The format follows
 
 [Unreleased]: https://github.com/imhasin/bh-pathfinder/commits/main
 
-[Unreleased]: https://github.com/imhasin/bh-pathfinder/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/imhasin/bh-pathfinder/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/imhasin/bh-pathfinder/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.1.0...v0.2.0

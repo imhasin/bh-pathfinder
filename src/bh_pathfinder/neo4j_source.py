@@ -31,11 +31,34 @@ TRAVERSABLE_EDGE_KINDS = [
 ]
 
 
+class Neo4jSourceError(RuntimeError):
+    """A neo4j problem the user can act on (driver missing, server unreachable,
+    bad URI, wrong credentials). The CLI prints it as one line instead of a
+    traceback."""
+
+
+def _driver_errors(neo4j) -> tuple:
+    """The driver's own exception bases, plus the socket/URI errors it lets
+    through. Looked up defensively so a stubbed module still works."""
+    exc_mod = getattr(neo4j, "exceptions", None)
+    found = []
+    for name in ("Neo4jError", "DriverError"):
+        cls = getattr(exc_mod, name, None)
+        if isinstance(cls, type) and issubclass(cls, BaseException):
+            found.append(cls)
+    return tuple(found) + (ValueError, OSError)
+
+
+def _short(exc: BaseException) -> str:
+    first = (str(exc).strip().splitlines() or [type(exc).__name__])[0]
+    return first[:300]
+
+
 def _require_driver():
     try:
         import neo4j  # noqa: F401
     except ImportError as exc:
-        raise RuntimeError(
+        raise Neo4jSourceError(
             "The 'neo4j' package is required for --neo4j mode. "
             "Install it with: pipx inject bh-pathfinder neo4j"
         ) from exc
@@ -48,6 +71,13 @@ def fetch_graph_from_neo4j(uri: str, user: str, password: str, database: str = "
     pathfinding/quickwin/explanation code works on both file-ingested and
     live data."""
     neo4j = _require_driver()
+    try:
+        return _fetch_graph(neo4j, uri, user, password, database)
+    except _driver_errors(neo4j) as exc:
+        raise Neo4jSourceError(f"could not read from neo4j at {uri}: {_short(exc)}") from exc
+
+
+def _fetch_graph(neo4j, uri: str, user: str, password: str, database: str) -> BHGraph:
     graph = BHGraph()
 
     driver = neo4j.GraphDatabase.driver(uri, auth=(user, password))
@@ -114,6 +144,14 @@ def persist_owned_in_neo4j(
     if not object_ids:
         return 0
     neo4j = _require_driver()
+    try:
+        return _persist_owned(neo4j, uri, user, password, database, object_ids)
+    except _driver_errors(neo4j) as exc:
+        raise Neo4jSourceError(f"could not write owned=true to neo4j at {uri}: {_short(exc)}") from exc
+
+
+def _persist_owned(neo4j, uri: str, user: str, password: str, database: str,
+                   object_ids: list[str]) -> int:
     driver = neo4j.GraphDatabase.driver(uri, auth=(user, password))
     try:
         with driver.session(database=database) as session:
