@@ -78,8 +78,19 @@ def _usable_source_nodes(graph: BHGraph, candidates: list[str]) -> list[str]:
     return usable
 
 
-def _build_super_source(graph: BHGraph, sources: list[str]) -> nx.MultiDiGraph:
+# GetChanges / GetChangesAll alone grant nothing: only the derived DCSync edge
+# (both rights, possibly via different groups) is a usable hop into a domain.
+HALF_RIGHTS = {"GetChanges", "GetChangesAll", "GetChangesInFilteredSet"}
+
+
+def _traversable_copy(graph: BHGraph) -> nx.MultiDiGraph:
     g = graph.g.copy()
+    g.remove_edges_from([(u, v, k) for u, v, k in g.edges(keys=True) if k in HALF_RIGHTS])
+    return g
+
+
+def _build_super_source(graph: BHGraph, sources: list[str]) -> nx.MultiDiGraph:
+    g = _traversable_copy(graph)
     g.add_node(SUPER_SOURCE, type="VirtualSource", name="(owned objects)")
     for s in sources:
         if g.has_node(s):
@@ -160,6 +171,8 @@ def stealthiest_path(graph: BHGraph, sources: list[str], targets: list[str]) -> 
     simple = nx.DiGraph()
     simple.add_nodes_from(g.nodes(data=True))
     for u, v, k, data in g.edges(keys=True, data=True):
+        if k in HALF_RIGHTS:
+            continue
         if k == "__OWNED__":
             weight = 0
         else:

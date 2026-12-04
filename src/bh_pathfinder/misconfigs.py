@@ -362,8 +362,10 @@ def _check_accounts(ctx: _Ctx, add, skipped):
             continue
 
         if _truthy(_ci(props, "hasspn")) or _ci(props, "serviceprincipalnames"):
-            if name.upper().startswith("KRBTGT@"):
+            if name.upper().startswith("KRBTGT@") or nid.upper().endswith("-502"):
                 pass  # krbtgt always carries an SPN
+            elif _truthy(_ci(props, "gmsa")) or _truthy(_ci(props, "msa")):
+                pass  # managed service account: 120+ char random password, not crackable
             else:
                 (kerb_priv if priv else kerb_other).append(ctx.node_row(nid))
         if _truthy(_ci(props, "dontreqpreauth")):

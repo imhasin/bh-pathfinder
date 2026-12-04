@@ -62,16 +62,28 @@ class QuickWin:
     command: str
 
 
+# Tier-0 groups by SID suffix (same list the audit uses), checked transitively.
+TIER0_SUFFIXES = ("-512", "-516", "-518", "-519", "-521", "-526", "-527", "-S-1-5-32-544",
+                  "-S-1-5-32-548", "-S-1-5-32-549", "-S-1-5-32-550", "-S-1-5-32-551")
+
+
 def _is_privileged(graph: BHGraph, nid: str) -> bool:
     data = graph.g.nodes.get(nid, {})
-    if data.get("admincount") or data.get("highvalue"):
+    if data.get("admincount") or data.get("highvalue") or nid.upper().endswith(TIER0_SUFFIXES + ("-500",)):
         return True
-    for _, dst, k in graph.g.out_edges(nid, keys=True):
-        if k == "MemberOf":
-            name = (graph.g.nodes.get(dst, {}).get("name") or "").upper()
+    for grp in graph.ancestors_via_memberof(nid):
+        if grp.upper().endswith(TIER0_SUFFIXES) or graph.g.nodes.get(grp, {}).get("highvalue"):
+            return True
+        if "S-1-" not in grp.upper():
+            name = (graph.g.nodes.get(grp, {}).get("name") or "").upper()
             if any(h in name for h in HIGH_VALUE_HINTS):
                 return True
     return False
+
+
+def is_service_managed_or_krbtgt(nid: str, props: dict) -> bool:
+    """gMSA/MSA passwords are 120+ random chars (not crackable); krbtgt always has an SPN."""
+    return (nid.upper().endswith("-502") or _ci_bool(props, "gmsa") or _ci_bool(props, "msa"))
 
 
 def _is_domain_controller(graph: BHGraph, nid: str) -> bool:
@@ -103,7 +115,7 @@ def find_quick_wins(graph: BHGraph) -> list[QuickWin]:
         if not enabled:
             continue
 
-        hasspn = _ci_bool(props, "hasspn")
+        hasspn = _ci_bool(props, "hasspn") and not is_service_managed_or_krbtgt(nid, props)
         if hasspn:
             sev = "critical" if _is_privileged(graph, nid) else "high"
             wins.append(QuickWin(

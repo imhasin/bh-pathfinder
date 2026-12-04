@@ -31,6 +31,19 @@ HIGH_VALUE_GROUP_NAME_HINTS = (
 )
 
 
+# Path terminals by SID (language- and rename-proof). BloodHound ids are
+# DOMAINSID-RID, or DOMAIN-S-1-5-32-RID for builtin groups.
+TIER0_TARGET_GROUP_SUFFIXES = ("-512", "-518", "-519", "-S-1-5-32-544")
+TIER0_TARGET_USER_SUFFIXES = ("-500",)
+DOMAIN_CONTROLLER_GROUP_SUFFIXES = ("-516",)
+RODC_GROUP_SUFFIXES = ("-521",)
+REPLICATION_RIGHTS = ("GetChanges", "GetChangesAll", "GetChangesInFilteredSet")
+
+
+def _looks_like_sid(oid: str) -> bool:
+    return "S-1-" in (oid or "").upper()
+
+
 @dataclass
 class BHGraph:
     g: nx.MultiDiGraph = field(default_factory=nx.MultiDiGraph)
@@ -118,15 +131,39 @@ class BHGraph:
         GetChanges and GetChangesAll on the same object. Idempotent. Runs after
         file ingest and after a neo4j fetch (a DB loaded without BloodHound's own
         post-processing has only the two raw rights). Returns edges added."""
-        by_target: dict[str, dict[str, set[str]]] = {}
+        # BloodHound CE semantics (CalculateCrossProductNodeSets): a principal can
+        # DCSync when it holds both rights directly OR through group membership,
+        # even if each right arrives through a different group. The edge is drawn
+        # from the highest principal that has both, so members of a group that
+        # already holds both reach it through MemberOf instead of getting their own.
+        direct: dict[str, dict[str, set[str]]] = {}
         for u, v, k in self.g.edges(keys=True):
             if k in ("GetChanges", "GetChangesAll"):
-                by_target.setdefault(v, {}).setdefault(u, set()).add(k)
+                direct.setdefault(v, {}).setdefault(u, set()).add(k)
         added = 0
-        for target, principals in by_target.items():
-            for principal, rights in principals.items():
-                if {"GetChanges", "GetChangesAll"} <= rights and not self.g.has_edge(principal, target, key="DCSync"):
-                    self.add_edge(principal, target, "DCSync")
+        need = {"GetChanges", "GetChangesAll"}
+        for target, holders in direct.items():
+            anc_cache: dict[str, set] = {}
+            def anc(n):
+                if n not in anc_cache:
+                    anc_cache[n] = self.ancestors_via_memberof(n)
+                return anc_cache[n]
+            def effective(n):
+                rights = set(holders.get(n, set()))
+                for a in anc(n):
+                    rights |= holders.get(a, set())
+                return rights
+            # candidates: holders and every transitive member of a holder group
+            candidates = set(holders)
+            for h in holders:
+                candidates |= self.members_via_memberof(h)
+            for n in candidates:
+                if n == target or not need <= effective(n):
+                    continue
+                if any(need <= effective(a) for a in anc(n)):
+                    continue  # an enclosing group already carries the edge
+                if not self.g.has_edge(n, target, key="DCSync"):
+                    self.add_edge(n, target, "DCSync")
                     added += 1
         return added
 
@@ -154,14 +191,57 @@ class BHGraph:
         """Find Domain Admins / Enterprise Admins / BUILTIN\\Administrators
         equivalent groups - the conventional 'high value' pathfinding
         target set, same ones BloodHound's default queries use."""
+        import os
+        extra = [x.strip().upper() for x in os.environ.get("BHPF_TIER0_NAMES", "").split(",") if x.strip()]
         targets = []
         for nid, data in self.g.nodes(data=True):
-            if data.get("type") != "Group":
-                continue
+            ntype = data.get("type")
             name = (data.get("name") or "").upper()
-            if data.get("highvalue") or any(h in name for h in HIGH_VALUE_GROUP_NAME_HINTS):
+            if ntype == "Group":
+                if extra and any(h in name for h in extra):
+                    targets.append(nid)  # operator-declared custom Tier 0 (--tier0-name / BHPF_TIER0_NAMES)
+                elif data.get("highvalue") or nid.upper().endswith(TIER0_TARGET_GROUP_SUFFIXES):
+                    targets.append(nid)
+                elif not _looks_like_sid(nid) and any(h in name for h in HIGH_VALUE_GROUP_NAME_HINTS):
+                    # name fallback only for objects without a SID (e.g. hand-built graphs)
+                    targets.append(nid)
+            elif ntype == "User" and nid.upper().endswith(TIER0_TARGET_USER_SUFFIXES):
+                targets.append(nid)
+            elif ntype == "Computer" and self.is_domain_controller(nid):
                 targets.append(nid)
         return targets
+
+    def is_domain_controller(self, nid: str) -> bool:
+        data = self.g.nodes.get(nid, {})
+        props = data.get("props") or {}
+        groups = [dst.upper() for _, dst, k in self.g.out_edges(nid, keys=True) if k == "MemberOf"]
+        if any(gid.endswith(RODC_GROUP_SUFFIXES) for gid in groups):
+            return False  # read-only DCs are not Tier 0 in BloodHound CE's default model
+        if any(str(k).lower() == "isdc" and v is True for k, v in props.items()):
+            return True
+        return any(gid.endswith(DOMAIN_CONTROLLER_GROUP_SUFFIXES) for gid in groups)
+
+    def members_via_memberof(self, gid: str) -> set:
+        """Every principal that is a (transitive) member of gid."""
+        seen, stack = set(), [gid]
+        while stack:
+            cur = stack.pop()
+            for src, _, k in self.g.in_edges(cur, keys=True):
+                if k == "MemberOf" and src not in seen:
+                    seen.add(src)
+                    stack.append(src)
+        return seen
+
+    def ancestors_via_memberof(self, nid: str) -> set:
+        """Every group nid belongs to, transitively (unbounded nesting)."""
+        seen, stack = set(), [nid]
+        while stack:
+            cur = stack.pop()
+            for _, dst, k in self.g.out_edges(cur, keys=True):
+                if k == "MemberOf" and dst not in seen:
+                    seen.add(dst)
+                    stack.append(dst)
+        return seen
 
     def find_path_targets(self) -> list[str]:
         """Pathfinding terminals: the DA-like groups PLUS every Domain node.

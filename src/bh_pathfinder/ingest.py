@@ -72,6 +72,40 @@ _ADCS_CONTROL_RIGHTS = {
 }
 
 
+# Local group RID -> BloodHound edge (SharpHound v6 LocalGroups).
+LOCAL_GROUP_RID_EDGES = {
+    "-544": "AdminTo",       # Administrators
+    "-555": "CanRDP",        # Remote Desktop Users
+    "-562": "ExecuteDCOM",   # Distributed COM Users
+    "-580": "CanPSRemote",   # Remote Management Users
+}
+
+# Top-level object keys the ingester reads, plus keys that are metadata only.
+# Anything else that is non-empty is reported once per run (schema drift guard).
+CONSUMED_KEYS = {
+    "ObjectIdentifier", "Properties", "Aces", "Members", "PrimaryGroupSID", "AllowedToDelegate",
+    "AllowedToAct", "LocalAdmins", "LocalGroups", "PSRemoteUsers", "RemoteDesktopUsers", "DcomUsers",
+    "SQLAdmins", "Sessions", "Links", "ChildObjects", "Trusts", "CARegistryData", "EnabledCertTemplates",
+}
+METADATA_KEYS = {
+    "IsDeleted", "IsACLProtected", "Status", "DomainSID", "IsDC", "ContainedBy", "InheritanceHashes",
+    "UnresolvedMembers",
+}
+
+
+def _has_content(val) -> bool:
+    """True if a collector field carries data (ignores empty lists, status flags, Collected=True)."""
+    if isinstance(val, bool) or val is None:
+        return False
+    if isinstance(val, (list, tuple)):
+        return len(val) > 0
+    if isinstance(val, dict):
+        return any(_has_content(v) for k, v in val.items() if k not in ("Collected", "FailureReason"))
+    if isinstance(val, str):
+        return bool(val.strip())
+    return True
+
+
 def _ci_get(d: dict, *keys, default=None):
     """Case-insensitive, multi-alias dict lookup."""
     if not isinstance(d, dict):
@@ -137,6 +171,7 @@ def _display_name(props: dict, fallback: str) -> str:
 
 class Ingestor:
     def __init__(self) -> None:
+        self.ignored_keys: dict = {}
         self.graph = BHGraph()
 
     # -- entry points ---------------------------------------------------
@@ -158,6 +193,10 @@ class Ingestor:
     def ingest_many(self, paths: list[str]) -> BHGraph:
         for path in paths:
             self.ingest_path(path)
+        self.graph.ignored_keys = dict(self.ignored_keys)
+        if self.ignored_keys and not os.environ.get("BHPF_QUIET_SCHEMA"):
+            items = ", ".join(f"{t}.{k} x{n}" for (t, k), n in sorted(self.ignored_keys.items()))
+            print(f"[!] collector fields not modelled (ignored): {_safe(items)}", file=sys.stderr)
         return self.graph
 
     # -- file plumbing ----------------------------------------------------
@@ -259,6 +298,10 @@ class Ingestor:
         for obj in data:
             if isinstance(obj, dict):
                 handler(obj)
+                for key, val in obj.items():
+                    if key in CONSUMED_KEYS or key in METADATA_KEYS or not _has_content(val):
+                        continue
+                    self.ignored_keys[(obj_type, key)] = self.ignored_keys.get((obj_type, key), 0) + 1
 
     @staticmethod
     def _guess_type_from_filename(filename: str) -> str:
@@ -351,6 +394,22 @@ class Ingestor:
             if principal:
                 self.graph.ensure_node(principal, ptype)
                 self.graph.add_edge(principal, oid, "AdminTo")
+
+        # SharpHound CE v6 (and bloodhound-ce-python) report local group membership
+        # under LocalGroups, keyed by the local group's well-known RID, instead of
+        # the pre-v6 LocalAdmins/RemoteDesktopUsers/... arrays read above and below.
+        for lg in _as_list(_ci_get(obj, "LocalGroups", "localgroups", default=None)):
+            if not isinstance(lg, dict):
+                continue
+            lg_id = str(lg.get("ObjectIdentifier") or "").upper()
+            edge_type = next((e for suffix, e in LOCAL_GROUP_RID_EDGES.items() if lg_id.endswith(suffix)), None)
+            if not edge_type:
+                continue
+            for entry in _as_list(lg.get("Results")):
+                principal = entry.get("ObjectIdentifier") if isinstance(entry, dict) else entry
+                if principal:
+                    self.graph.ensure_node(principal, entry.get("ObjectType", "Base") if isinstance(entry, dict) else "Base")
+                    self.graph.add_edge(principal, oid, edge_type)
 
         for entry in _results_list(obj, "PSRemoteUsers"):
             principal = entry.get("ObjectIdentifier") if isinstance(entry, dict) else entry

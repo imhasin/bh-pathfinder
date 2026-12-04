@@ -14,6 +14,7 @@ from .ingest import load
 from .pathfinding import control_reach_from_owned, find_shortcut, shortest_path_hops, stealthiest_path
 from .misconfigs import SEVERITIES, SEVERITY_RANK, run_audit
 from .quickwins import find_quick_wins
+from .exposure import analyze as analyze_exposure
 from .safeio import strip_control, write_private
 from . import schema
 from .render import (
@@ -72,6 +73,8 @@ def _maybe_persist_owned(graph: BHGraph, args) -> None:
 
 
 def _build_graph(args) -> BHGraph:
+    if getattr(args, "tier0_name", None):
+        os.environ["BHPF_TIER0_NAMES"] = ",".join(args.tier0_name)
     if args.neo4j_uri:
         from .neo4j_source import fetch_graph_from_neo4j
         return fetch_graph_from_neo4j(args.neo4j_uri, args.neo4j_user, args.neo4j_password, args.neo4j_database)
@@ -237,6 +240,38 @@ def cmd_quickwins(args) -> None:
     print(render_quick_wins(wins, _painter(args)))
 
 
+def cmd_exposure(args) -> None:
+    graph = _build_graph(args)
+    rep = analyze_exposure(graph, top=args.top)
+    if args.json or args.report:
+        sev = "critical" if rep.exposure_pct >= 96 else "high" if rep.exposure_pct >= 81 else \
+              "medium" if rep.exposure_pct >= 41 else "low"
+        findings = [schema.SharedFinding(
+            target=_target_label(args, graph), finding_type="exposure.tier0", severity=sev,
+            evidence={"exposed": len(rep.exposed), "population": rep.population, "exposure_pct": rep.exposure_pct},
+            description="Share of enabled, non-Tier-0 users and computers with an attack path into Tier 0.",
+            metadata={"exposed_principals": [graph.display(n) for n in rep.exposed]},
+        )]
+        for c in rep.choke_points:
+            findings.append(schema.SharedFinding(
+                target=f"{graph.display(c.src)} -[{c.edge_type}]-> {graph.display(c.dst)}",
+                finding_type="exposure.choke-point", severity="high" if c.principals_behind else "medium",
+                evidence={"principals_behind": c.principals_behind},
+                description="Edge into Tier 0; removing it can cut up to this many principals' paths.",
+                metadata={"src": graph.display(c.src), "dst": graph.display(c.dst), "edge_type": c.edge_type},
+            ))
+        envelope = schema.build_envelope(_target_label(args, graph), findings)
+        _write_report(args, envelope, "bh-pathfinder exposure")
+        if _maybe_print_json(args, envelope):
+            return
+    print(f"Tier 0 exposure: {len(rep.exposed)} of {rep.population} enabled non-Tier-0 users/computers "
+          f"({rep.exposure_pct}%) have an attack path into Tier 0 ({len(rep.tier0)} Tier 0 objects).")
+    if rep.choke_points:
+        print("\nTop choke points (edges into Tier 0, by principals that can reach their source):")
+        for c in rep.choke_points:
+            print(f"  {c.principals_behind:>5}  {graph.display(c.src)} -[{c.edge_type}]-> {graph.display(c.dst)}")
+
+
 def cmd_audit(args) -> None:
     graph = _build_graph(args)
     result = run_audit(graph)
@@ -276,6 +311,9 @@ def build_parser() -> argparse.ArgumentParser:
                     "host itself, so it's safe to run anytime during an engagement.",
     )
     common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--tier0-name", action="append", default=[], metavar="SUBSTR",
+                        help="treat groups whose name contains SUBSTR as Tier 0 path targets (repeatable); "
+                        "well-known Tier 0 is always matched by SID")
     common.add_argument("--data", action="append", metavar="PATH",
                          help="BloodHound collector .zip, a single .json, or a directory of .json "
                               "files. Repeatable to merge multiple collection runs.")
@@ -328,6 +366,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_qw = sub.add_parser("quickwins", parents=[common],
                            help="Hunt for quick-win misconfigurations (Kerberoast/ASREPRoast/DCSync/etc).")
     p_qw.set_defaults(func=cmd_quickwins)
+
+    p_exp = sub.add_parser("exposure", parents=[common],
+                            help="Tier 0 exposure %% and the choke-point edges into Tier 0.")
+    p_exp.add_argument("--top", type=int, default=10, help="choke points to list (default 10)")
+    p_exp.set_defaults(func=cmd_exposure)
 
     p_audit = sub.add_parser("audit", parents=[common],
                              help="Audit for AD misconfigurations (PingCastle-style checks) from the "

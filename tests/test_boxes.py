@@ -80,8 +80,14 @@ def test_owned_path_reaches_domain_admins(box, owned, must_have_edges):
     g = _graph(box, owned)
     res = _owned_path(g)
     assert res is not None, f"{box}: expected an owned->DA path"
-    assert _end_type(g, res) == "Group"
-    assert any(h in _end_name(g, res) for h in ("DOMAIN ADMINS", "ADMINISTRATORS"))
+    # Tier 0 end: the DA/Administrators group, or (since DCs are SID-based targets)
+    # the domain controller itself when the hop into it is already a takeover
+    # (RBCD/GenericAll, constrained delegation, LAPS on the DC).
+    if _end_type(g, res) == "Computer":
+        assert g.is_domain_controller(res.nodes[-1]), f"{box}: path ends on a non-DC computer"
+    else:
+        assert _end_type(g, res) == "Group"
+        assert any(h in _end_name(g, res) for h in ("DOMAIN ADMINS", "ADMINISTRATORS"))
     assert must_have_edges <= set(_edges(res)), f"{box}: edges {_edges(res)} missing {must_have_edges}"
 
 
