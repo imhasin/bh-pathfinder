@@ -1,7 +1,7 @@
 """
 Quick-win hunter: scans node properties and graph structure for
 low-effort / high-impact findings that aren't "a path" so much as a single
-exploitable misconfiguration. These are the same things an OSCP-style AD
+exploitable misconfiguration. These are the same things an AD
 pentest checklist looks for by hand - this just automates spotting them in
 the ingested BloodHound data.
 """
@@ -224,7 +224,7 @@ def find_quick_wins(graph: BHGraph) -> list[QuickWin]:
             command=how,
         ))
 
-    # Password-in-description: one of the most common OSCP footholds.
+    # Password-in-description: one of the most common AD footholds.
     for nid, data in g.nodes(data=True):
         if data.get("type") not in ("User", "Computer"):
             continue
