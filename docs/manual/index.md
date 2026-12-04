@@ -1,6 +1,6 @@
 # Manual — overview
 
-`bh-pathfinder` has four subcommands. Every one needs exactly one input source — one or more
+`bh-pathfinder` has five subcommands. Every one needs exactly one input source — one or more
 `--data` files (or a directory), **or** `--neo4j-uri` — and they share a block of common
 options.
 
@@ -13,6 +13,7 @@ bh-pathfinder <command> [common options] [command options]
 | `stats` | [stats](stats.md) | Summarise the ingested graph and the Tier-0 groups. |
 | `paths` | [paths](paths.md) | Shortest path to Domain Admins from anywhere, and from your owned objects. |
 | `quickwins` | [quickwins](quickwins.md) | Property/ACL misconfigs that are a complete win on their own. |
+| `exposure` | [exposure](exposure.md) | Tier 0 exposure % and the choke-point edges into Tier 0. |
 | `audit` | [audit](audit.md) | PingCastle-style misconfiguration report, grouped by severity, with fixes. |
 
 ## Common options (every command)
@@ -40,6 +41,8 @@ One input source is **required**:
 |---|---|
 | `NEO4J_PASSWORD` | neo4j password for `--neo4j-uri` mode, read when `--neo4j-password` is omitted. Takes priority over the interactive TTY prompt. |
 | `NO_COLOR` | Any non-empty value disables colour output, overriding `--color auto` (but not `--color always`). See [no-color.org](https://no-color.org). |
+| `BHPF_TIER0_NAMES` | Comma-separated name substrings treated as extra Tier 0 groups; used only when no `--tier0-name` is given. |
+| `BHPF_QUIET_SCHEMA` | Any non-empty value silences the once-per-run stderr schema-drift warning (non-empty collector fields the ingester does not model, e.g. `computers.PrivilegedSessions x11`). |
 | `BH_PATHFINDER_MAX_JSON_MB` | Caps the size of any single ingested JSON file (default `2048` MB); a BloodHound zip's total extracted size is capped at 4x that. Raise it only if a legitimately huge collection needs it. |
 
 ## Exit codes

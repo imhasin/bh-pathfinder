@@ -44,6 +44,19 @@ bh-pathfinder quickwins --data loot.zip | grep -A2 Kerberoastable
 bh-pathfinder quickwins --data loot.zip | grep -A2 'AS-REP'
 ```
 
+## Measure Tier 0 exposure / find the edges to cut
+
+```bash
+# what share of users/computers can reach Tier 0, and the top choke points
+bh-pathfinder exposure --data loot.zip
+
+# more choke points, machine-readable
+bh-pathfinder exposure --data loot.zip --top 25 --json > exposure.json
+
+# count a custom admin group as Tier 0 too (repeatable)
+bh-pathfinder exposure --data loot.zip --tier0-name "SQL Admins" --tier0-name "Helpdesk L3"
+```
+
 ## Audit for the report
 
 ```bash

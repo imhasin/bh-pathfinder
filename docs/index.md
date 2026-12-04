@@ -3,7 +3,7 @@
 A standalone **BloodHound quick-win hunter and Domain Admins path finder**. Point it at the
 zip/JSON a collector already produced — or a live neo4j instance — and it finds the shortest
 path to Domain Admins, the shortest path *from whatever you've already compromised*, the
-quick-win misconfigurations, and a PingCastle-style misconfiguration audit, each explained in
+quick-win misconfigurations, Tier 0 exposure with its choke points, and a PingCastle-style misconfiguration audit, each explained in
 plain English per hop.
 
 The point of difference is **zero setup**. BloodHound's own GUI/Cypher,
@@ -36,10 +36,11 @@ They all write the same BloodHound CE JSON shape:
 ## Quickstart
 
 ```bash
-# the four commands, each takes --data (a .zip / .json / dir) or --neo4j-uri
+# the five commands, each takes --data (a .zip / .json / dir) or --neo4j-uri
 bh-pathfinder stats     --data loot.zip                   # what got ingested + the Tier-0 groups
 bh-pathfinder quickwins --data loot.zip                   # instant wins: Kerberoast/AS-REP/DCSync/unconstrained/broad-ACL
 bh-pathfinder paths     --data loot.zip --owned jdoe      # shortest path to DA, and from your foothold
+bh-pathfinder exposure  --data loot.zip                   # Tier 0 exposure % + choke points into Tier 0
 bh-pathfinder audit     --data loot.zip --summary         # PingCastle-style misconfig report
 ```
 
