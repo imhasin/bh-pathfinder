@@ -73,8 +73,12 @@ def _maybe_persist_owned(graph: BHGraph, args) -> None:
 
 
 def _build_graph(args) -> BHGraph:
-    if getattr(args, "tier0_name", None):
-        os.environ["BHPF_TIER0_NAMES"] = ",".join(args.tier0_name)
+    graph = _load_graph(args)
+    graph.extra_tier0_names = list(getattr(args, "tier0_name", None) or [])
+    return graph
+
+
+def _load_graph(args) -> BHGraph:
     if args.neo4j_uri:
         from .neo4j_source import fetch_graph_from_neo4j
         return fetch_graph_from_neo4j(args.neo4j_uri, args.neo4j_user, args.neo4j_password, args.neo4j_database)

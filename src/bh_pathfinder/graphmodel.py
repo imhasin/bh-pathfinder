@@ -15,6 +15,7 @@ Computer -[HasSession]-> User).
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 import networkx as nx
@@ -53,6 +54,11 @@ class BHGraph:
     # objects are also added to `g` so control chains can reach a template.
     cert_templates: list = field(default_factory=list)
     enterprise_cas: list = field(default_factory=list)
+    # Operator-declared custom Tier 0 group name substrings (--tier0-name).
+    # BHPF_TIER0_NAMES (comma-separated) is read as a fallback.
+    extra_tier0_names: list = field(default_factory=list)
+    # (object type, key) -> count of non-empty collector fields the ingester ignored
+    ignored_keys: dict = field(default_factory=dict)
 
     def add_node(
         self,
@@ -191,8 +197,8 @@ class BHGraph:
         """Find Domain Admins / Enterprise Admins / BUILTIN\\Administrators
         equivalent groups - the conventional 'high value' pathfinding
         target set, same ones BloodHound's default queries use."""
-        import os
-        extra = [x.strip().upper() for x in os.environ.get("BHPF_TIER0_NAMES", "").split(",") if x.strip()]
+        declared = self.extra_tier0_names or os.environ.get("BHPF_TIER0_NAMES", "").split(",")
+        extra = [x.strip().upper() for x in declared if x and x.strip()]
         targets = []
         for nid, data in self.g.nodes(data=True):
             ntype = data.get("type")

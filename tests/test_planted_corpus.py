@@ -110,3 +110,54 @@ def test_opt_in_custom_tier0_name(monkeypatch):
     monkeypatch.setenv("BHPF_TIER0_NAMES", "WORKSTATION ADMINISTRATORS")
     g = load([DATA])
     assert "WORKSTATION ADMINISTRATORS@CORP.LOCAL" in _names(g, g.find_path_targets())
+
+
+# ----------------------------------------------------------------- CLI surface
+import io
+import json
+from contextlib import redirect_stderr, redirect_stdout
+
+from bh_pathfinder import cli
+
+
+def _cli(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        try:
+            cli.main(argv)
+        except SystemExit as exc:
+            assert not exc.code, err.getvalue()
+    return out.getvalue(), err.getvalue()
+
+
+def test_cli_exposure_text():
+    out, _ = _cli(["exposure", "--data", DATA, "--color", "never"])
+    assert "13 of 23" in out and "56.5%" in out
+    assert "SRV01.CORP.LOCAL -[HasSession]-> User ADMIN.ALICE@CORP.LOCAL" in out
+
+
+def test_cli_exposure_json():
+    out, _ = _cli(["exposure", "--data", DATA, "--json", "--top", "3", "--color", "never"])
+    findings = json.loads(out)["findings"]
+    head = findings[0]
+    assert head["finding_type"] == "exposure.tier0" and head["evidence"]["exposed"] == 13
+    assert head["severity"] == "medium"  # 56.5% falls in the 41-80% band
+    chokes = [f for f in findings if f["finding_type"] == "exposure.choke-point"]
+    assert len(chokes) == 3 and chokes[0]["evidence"]["principals_behind"] == 6
+
+
+def test_cli_tier0_name_flag_does_not_leak_between_runs():
+    out, _ = _cli(["stats", "--data", DATA, "--tier0-name", "WORKSTATION ADMINISTRATORS", "--color", "never"])
+    assert "WORKSTATION ADMINISTRATORS@CORP.LOCAL" in out
+    out, _ = _cli(["stats", "--data", DATA, "--color", "never"])
+    assert "WORKSTATION ADMINISTRATORS@CORP.LOCAL" not in out
+
+
+def test_schema_drift_warning_names_ignored_fields(tmp_path):
+    src = json.load(open(Path(DATA) / "20261203120000_computers.json", encoding="utf-8"))
+    src["data"][0]["PrivilegedSessions"] = {"Results": [{"UserSID": "S-1-5-21-1000-2000-3000-1101",
+                                                         "ComputerSID": src["data"][0]["ObjectIdentifier"]}],
+                                            "Collected": True}
+    (tmp_path / "computers.json").write_text(json.dumps(src), encoding="utf-8")
+    _, err = _cli(["stats", "--data", str(tmp_path), "--color", "never"])
+    assert "computers.PrivilegedSessions x1" in err
