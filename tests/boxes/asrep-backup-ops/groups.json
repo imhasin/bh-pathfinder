@@ -1,0 +1,71 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@ASREP.EXAMPLE.LOCAL",
+    "domain": "ASREP.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-513",
+   "Properties": {
+    "name": "DOMAIN USERS@ASREP.EXAMPLE.LOCAL",
+    "domain": "ASREP.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@ASREP.EXAMPLE.LOCAL",
+    "domain": "ASREP.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@ASREP.EXAMPLE.LOCAL",
+    "domain": "ASREP.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-551",
+   "Properties": {
+    "name": "BACKUP OPERATORS@ASREP.EXAMPLE.LOCAL",
+    "domain": "ASREP.EXAMPLE.LOCAL",
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000003-2000000003-3000000003-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

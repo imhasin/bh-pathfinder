@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Regression tests built from reconstructed AD attack-path examples.
+"""Regression tests built from small, synthetic AD attack-path scenarios.
 
-Each fixture under tests/boxes/<box>/ is a minimal-but-faithful BloodHound CE
-collector dump reproducing only the BloodHound-visible edges/properties the
-public solver used for that box (public CTF box names + fictional domains, no
-real credentials; any passwords in description fields are placeholders). For
-each box we assert that bh-pathfinder recovers the escalation the way a solver
-would read it: an owned->Domain Admins path, an owned->domain-takeover path
-(DCSync/WriteDacl on the domain object), an outbound control chain, or the
-specific quick win / audit rule that is the crux.
+Each fixture under tests/boxes/<scenario>/ is a minimal BloodHound CE collector
+dump with generic names (*.EXAMPLE.LOCAL domains, made-up users, placeholder
+SIDs) that reproduces only the BloodHound-visible edges/properties a given
+escalation technique depends on. Any passwords in description fields are
+obvious placeholders. For each scenario we assert that bh-pathfinder recovers
+the escalation the way an operator would read it: an owned->Domain Admins path,
+an owned->domain-takeover path (DCSync/WriteDacl on the domain object), an
+outbound control chain, or the specific quick win / audit rule that is the crux.
 
 These pin the Phase-2 fixes (domain object as a path target, outbound control
 from owned, AD CS ESC checks, credential-in-description and Tier-0-equivalent
-group quick wins). Boxes whose real solve pivots through host-side loot that
-BloodHound never collects (Cascade's AD Recycle Bin, etc.) assert the honest
-"no modelled path" blind spot instead.
+group quick wins). Scenarios whose escalation pivots through host-side loot
+that BloodHound never collects (an AD Recycle Bin restore, etc.) assert the
+honest "no modelled path" blind spot instead.
 """
 
 from __future__ import annotations
@@ -71,10 +71,10 @@ def _audit_rules(g):
 # --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("box,owned,must_have_edges", [
-    ("support", "support", {"GenericAll"}),
-    ("object", "maria", {"GenericWrite", "WriteOwner"}),
-    ("intelligence", "tedgraves", {"ReadGMSAPassword", "AllowedToDelegate"}),
-    ("timelapse", "svc_deploy", {"ReadLAPSPassword"}),
+    ("rbcd-genericall", "helpdesk", {"GenericAll"}),
+    ("acl-owner-chain", "mia.ross", {"GenericWrite", "WriteOwner"}),
+    ("gmsa-delegation", "kevin.hale", {"ReadGMSAPassword", "AllowedToDelegate"}),
+    ("laps-reader", "svc_installer", {"ReadLAPSPassword"}),
 ])
 def test_owned_path_reaches_domain_admins(box, owned, must_have_edges):
     g = _graph(box, owned)
@@ -97,9 +97,9 @@ def test_owned_path_reaches_domain_admins(box, owned, must_have_edges):
 # --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("box,owned,last_edge", [
-    ("sauna", "svc_loanmgr", "DCSync"),
-    ("administrator", "ethan", "DCSync"),
-    ("forest", "svc-alfresco", "WriteDacl"),
+    ("dcsync-service", "svc_reports", "DCSync"),
+    ("dcsync-chain", "erin", "DCSync"),
+    ("exchange-writedacl", "svc-crm", "WriteDacl"),
 ])
 def test_owned_path_reaches_domain_takeover(box, owned, last_edge):
     g = _graph(box, owned)
@@ -110,42 +110,42 @@ def test_owned_path_reaches_domain_takeover(box, owned, last_edge):
 
 
 # --------------------------------------------------------------------------
-# outbound control chains that need not reach Tier 0 (Certified-style)
+# outbound control chains that need not reach Tier 0
 # --------------------------------------------------------------------------
 
-def test_certified_control_reach_chain():
-    g = _graph("certified", "judith.mader")
-    assert _owned_path(g) is None, "certified: there is no BH path to DA (ESC9 is ADCS)"
+def test_esc9_control_reach_chain():
+    g = _graph("esc9-control-chain", "amy.lee")
+    assert _owned_path(g) is None, "esc9-control-chain: there is no BH path to DA (ESC9 is ADCS)"
     reaches = control_reach_from_owned(g, g.owned_nodes())
     reached = {g.g.nodes.get(r.target, {}).get("name", "").upper() for r in reaches}
-    assert any("CA_OPERATOR" in n for n in reached), f"expected ca_operator in control reach, got {reached}"
-    assert any("MANAGEMENT_SVC" in n for n in reached)
+    assert any("CERT_OPERATOR" in n for n in reached), f"expected cert_operator in control reach, got {reached}"
+    assert any("MGMT_SVC" in n for n in reached)
 
 
-def test_blackfield_control_reach_forcechangepassword():
-    g = _graph("blackfield", "support")
+def test_asrep_control_reach_forcechangepassword():
+    g = _graph("asrep-backup-ops", "helpdesk")
     reaches = control_reach_from_owned(g, g.owned_nodes())
     edges = {h.edge_type for r in reaches for h in r.hops}
     reached = {g.g.nodes.get(r.target, {}).get("name", "").upper() for r in reaches}
     assert "ForceChangePassword" in edges
-    assert any("AUDIT2020" in n for n in reached)
+    assert any("AUDITOR" in n for n in reached)
 
 
 # --------------------------------------------------------------------------
-# quick-win-driven boxes
+# quick-win-driven scenarios
 # --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("box,owned,substr", [
-    ("active", "svc_tgs", "Kerberoastable account"),
-    ("blackfield", "support", "AS-REP roastable"),
-    ("sauna", "fsmith", "DCSync rights"),
-    ("cicada", "michael.wrightson", "Credential in account description"),
-    ("cicada", "michael.wrightson", "Tier-0-equivalent group membership (Backup Operators)"),
-    ("return", "svc-printer", "Tier-0-equivalent group membership (Server Operators)"),
-    ("resolute", "melanie", "Tier-0-equivalent group membership (Dnsadmins)"),
-    ("monteverde", "sabatchjobs", "Tier-0-equivalent group membership (Azure Admins)"),
-    ("escape", "ryan.cooper", "ESC1"),
-    ("certified", "judith.mader", "ESC9"),
+    ("kerberoast-admin", "svc_sql", "Kerberoastable account"),
+    ("asrep-backup-ops", "helpdesk", "AS-REP roastable"),
+    ("dcsync-service", "fred.lane", "DCSync rights"),
+    ("desc-creds-backup", "tom.baker", "Credential in account description"),
+    ("desc-creds-backup", "tom.baker", "Tier-0-equivalent group membership (Backup Operators)"),
+    ("server-operators", "svc-scanner", "Tier-0-equivalent group membership (Server Operators)"),
+    ("dnsadmins", "lucy.hart", "Tier-0-equivalent group membership (Dnsadmins)"),
+    ("azure-admins", "svc_sync", "Tier-0-equivalent group membership (Azure Admins)"),
+    ("esc1-template", "liam.ford", "ESC1"),
+    ("esc9-control-chain", "amy.lee", "ESC9"),
 ])
 def test_quickwin_present(box, owned, substr):
     g = _graph(box, owned)
@@ -154,20 +154,20 @@ def test_quickwin_present(box, owned, substr):
 
 
 # --------------------------------------------------------------------------
-# audit-rule-driven boxes
+# audit-rule-driven scenarios
 # --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("box,rule", [
-    ("resolute", "PRIV-DNSADMINS"),
-    ("return", "PRIV-BACKUP-SERVER-OPERATORS"),
-    ("blackfield", "PRIV-BACKUP-SERVER-OPERATORS"),
-    ("cicada", "ACC-DESC-CREDS"),
-    ("escape", "ADCS-ESC1"),
-    ("certified", "ADCS-ESC9"),
-    ("forest", "ACL-CONTROL-TIER0"),
-    ("sauna", "ACL-DCSYNC-NON-TIER0"),
-    ("administrator", "ACL-DCSYNC-NON-TIER0"),
-    ("intelligence", "DEL-CONSTRAINED-TO-DC"),
+    ("dnsadmins", "PRIV-DNSADMINS"),
+    ("server-operators", "PRIV-BACKUP-SERVER-OPERATORS"),
+    ("asrep-backup-ops", "PRIV-BACKUP-SERVER-OPERATORS"),
+    ("desc-creds-backup", "ACC-DESC-CREDS"),
+    ("esc1-template", "ADCS-ESC1"),
+    ("esc9-control-chain", "ADCS-ESC9"),
+    ("exchange-writedacl", "ACL-CONTROL-TIER0"),
+    ("dcsync-service", "ACL-DCSYNC-NON-TIER0"),
+    ("dcsync-chain", "ACL-DCSYNC-NON-TIER0"),
+    ("gmsa-delegation", "DEL-CONSTRAINED-TO-DC"),
 ])
 def test_audit_rule_fires(box, rule):
     g = _graph(box)
@@ -175,11 +175,11 @@ def test_audit_rule_fires(box, rule):
 
 
 # --------------------------------------------------------------------------
-# honest blind spot: Cascade's AD Recycle Bin trick is not a BloodHound edge
+# honest blind spot: an AD Recycle Bin restore is not a BloodHound edge
 # --------------------------------------------------------------------------
 
-def test_cascade_no_modelled_path():
-    g = _graph("cascade", "arksvc")
+def test_recycle_bin_no_modelled_path():
+    g = _graph("recycle-bin-blind", "svc_archive")
     assert _owned_path(g) is None
     assert not control_reach_from_owned(g, g.owned_nodes())
 
@@ -188,10 +188,10 @@ def test_cascade_no_modelled_path():
 # AD CS parsing + no crashes across every fixture
 # --------------------------------------------------------------------------
 
-def test_escape_esc1_detail():
-    g = _graph("escape")
+def test_esc1_detail():
+    g = _graph("esc1-template")
     f = [x for x in analyze_adcs(g) if x.rule_id == "ADCS-ESC1"]
-    assert f and f[0].enrollable_by_anyone, "escape ESC1 should be enrollable by Domain Users"
+    assert f and f[0].enrollable_by_anyone, "ESC1 should be enrollable by Domain Users"
     assert "certipy" in f[0].command
 
 

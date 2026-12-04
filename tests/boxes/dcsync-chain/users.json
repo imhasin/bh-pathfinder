@@ -1,0 +1,91 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-1337",
+   "Properties": {
+    "name": "alice@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-1338",
+   "Properties": {
+    "name": "bob@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000002-2000000002-3000000002-1337",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-1339",
+   "Properties": {
+    "name": "carol@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000002-2000000002-3000000002-1338",
+     "PrincipalType": "User",
+     "RightName": "ForceChangePassword",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-1340",
+   "Properties": {
+    "name": "dave@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-1341",
+   "Properties": {
+    "name": "erin@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000002-2000000002-3000000002-1340",
+     "PrincipalType": "User",
+     "RightName": "GenericWrite",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002-500",
+   "Properties": {
+    "name": "administrator@DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000002-2000000002-3000000002-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 6,
+  "version": 6
+ }
+}

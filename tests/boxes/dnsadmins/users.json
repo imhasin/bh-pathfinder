@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-1106",
+   "Properties": {
+    "name": "lucy.hart@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000012-2000000012-3000000012-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-1105",
+   "Properties": {
+    "name": "ray.dunn@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000012-2000000012-3000000012-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000012-2000000012-3000000012-500",
+   "Properties": {
+    "name": "administrator@DNSADM.EXAMPLE.LOCAL",
+    "domain": "DNSADM.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000012-2000000012-3000000012-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 3,
+  "version": 6
+ }
+}

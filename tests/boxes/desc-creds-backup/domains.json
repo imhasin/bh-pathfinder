@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006",
+   "Properties": {
+    "name": "DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

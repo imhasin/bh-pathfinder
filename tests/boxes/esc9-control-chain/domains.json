@@ -1,0 +1,22 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005",
+   "Properties": {
+    "name": "ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}
