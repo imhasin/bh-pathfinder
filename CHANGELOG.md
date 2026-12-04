@@ -7,6 +7,13 @@ All notable changes to bh-pathfinder are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-04
+
+### Changed
+- Scenario regression fixtures (`tests/boxes/`) now use fully generic synthetic data:
+  technique-named scenarios, `*.EXAMPLE.LOCAL` domains, made-up principals, placeholder
+  SIDs and placeholder passwords. No change to tool behaviour.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added
@@ -230,7 +237,8 @@ All notable changes to bh-pathfinder are documented here. The format follows
 
 [Unreleased]: https://github.com/imhasin/bh-pathfinder/commits/main
 
-[Unreleased]: https://github.com/imhasin/bh-pathfinder/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/imhasin/bh-pathfinder/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/imhasin/bh-pathfinder/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/imhasin/bh-pathfinder/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/imhasin/bh-pathfinder/compare/v0.2.0...v0.3.0
