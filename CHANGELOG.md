@@ -34,18 +34,36 @@ All notable changes to bh-pathfinder are documented here. The format follows
 - **DCSync is derived across group membership**, as BloodHound CE does: a
   principal holding GetChanges through one group and GetChangesAll through
   another now gets a DCSync edge. The edge is drawn from the highest principal
-  holding both, so members of a qualifying group are not duplicated.
+  holding both, so members of a qualifying group are not duplicated, but a
+  principal granted both rights itself always keeps its own edge (removing the
+  group's rights would not remove that grant). Membership cycles get one edge,
+  and the derivation is linear in the size of the membership graph.
+- **Quick wins list every DCSync holder**, not only the first one per domain.
 - **Half replication rights no longer end a path.** GetChanges or GetChangesAll
   alone is not traversable; only DCSync is. This also stops the quiet-path search
   from pricing DCSync at a half-right's cost.
 - **Kerberoast checks skip gMSA/MSA accounts and krbtgt (RID 502)**, and a
   quick win's "privileged" flag now follows nested Tier 0 membership by SID.
 
+- **Hostile input hardening for the new ingest code.** The unmodelled-field check
+  is iterative with a scan budget (a deeply nested field no longer raises
+  RecursionError), and the schema-drift warning tracks at most 1000 fields and
+  prints the top 20.
+
 ### Changed
-- **Paths can end at a domain controller** when the hop into it is already a
-  takeover (resource-based constrained delegation via GenericAll, constrained
-  delegation to the DC, LAPS on the DC), instead of continuing through an
-  admin's session to the Domain Admins group.
+- **Paths can end at a domain controller** when the hop into it is a takeover
+  (admin rights, ACL control such as GenericAll/RBCD, delegation, LAPS on the
+  DC), instead of continuing through an admin's session to the Domain Admins
+  group. Logon-only access (CanRDP, CanPSRemote, ExecuteDCOM, SQLAdmin) never
+  ends a path at a DC and never stands in for a real takeover: from a DC
+  reached that way the search only continues through sessions on it, not the
+  DC's own machine-account rights. The same rule applies to the quiet path,
+  shortcuts and `exposure`. Path headings name a DC end as "Tier 0 (domain
+  controller takeover)".
+- **Name-only targets dropped.** Groups that were targets only because their
+  name contained "ADMINISTRATORS" (e.g. Hyper-V Administrators, Storage Replica
+  Administrators, custom admin groups) are no longer path targets. Add them back
+  with `--tier0-name`.
 
 - **Domain object is now a pathfinding target.** A principal holding DCSync
   (derived GetChanges + GetChangesAll), WriteDacl, GenericAll, Owns or

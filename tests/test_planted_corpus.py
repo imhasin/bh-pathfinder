@@ -153,7 +153,8 @@ def test_cli_tier0_name_flag_does_not_leak_between_runs():
     assert "WORKSTATION ADMINISTRATORS@CORP.LOCAL" not in out
 
 
-def test_schema_drift_warning_names_ignored_fields(tmp_path):
+def test_schema_drift_warning_names_ignored_fields(tmp_path, monkeypatch):
+    monkeypatch.delenv("BHPF_QUIET_SCHEMA", raising=False)
     src = json.load(open(Path(DATA) / "20261203120000_computers.json", encoding="utf-8"))
     src["data"][0]["PrivilegedSessions"] = {"Results": [{"UserSID": "S-1-5-21-1000-2000-3000-1101",
                                                          "ComputerSID": src["data"][0]["ObjectIdentifier"]}],

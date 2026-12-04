@@ -150,6 +150,13 @@ def cmd_stats(args) -> None:
         print(f"  - {graph.display(t)}")
 
 
+def _goal(graph: BHGraph, res) -> str:
+    # paths can end at a DC (taken over via admin rights, RBCD, delegation, LAPS ...)
+    if graph.g.nodes.get(res.nodes[-1], {}).get("type") == "Computer":
+        return "Tier 0 (domain controller takeover)"
+    return "Domain Admins"
+
+
 def cmd_paths(args) -> None:
     graph = _build_graph(args)
     _load_owned(graph, args.owned, args.owned_file)
@@ -170,7 +177,7 @@ def cmd_paths(args) -> None:
     if not args.owned_only:
         res = shortest_path_hops(graph, all_nodes, targets)
         if res:
-            outputs.append(render_path(graph, res, "Shortest path to Domain Admins (from any starting point)", p))
+            outputs.append(render_path(graph, res, f"Shortest path to {_goal(graph, res)} (from any starting point)", p))
             shared_findings.append(path_to_shared(graph, res, "path.any-to-da",
                                                   "Shortest path to Domain Admins from any starting point."))
             shortcut = find_shortcut(graph, res, targets)
@@ -183,7 +190,7 @@ def cmd_paths(args) -> None:
     if owned:
         res = shortest_path_hops(graph, owned, targets)
         if res:
-            outputs.append(render_path(graph, res, "Shortest path to Domain Admins FROM OWNED OBJECTS", p))
+            outputs.append(render_path(graph, res, f"Shortest path to {_goal(graph, res)} FROM OWNED OBJECTS", p))
             shared_findings.append(path_to_shared(graph, res, "path.owned-to-da",
                                                   "Shortest path to Domain Admins from currently-owned objects."))
             shortcut = find_shortcut(graph, res, targets)
@@ -195,7 +202,7 @@ def cmd_paths(args) -> None:
                 if stealth_res and stealth_res.nodes != res.nodes:
                     outputs.append(render_path(
                         graph, stealth_res,
-                        "Quietest (risk-weighted) path to Domain Admins from owned objects", p,
+                        f"Quietest (risk-weighted) path to {_goal(graph, stealth_res)} from owned objects", p,
                     ))
                     shared_findings.append(path_to_shared(
                         graph, stealth_res, "path.owned-to-da-stealth",
@@ -244,6 +251,11 @@ def cmd_quickwins(args) -> None:
     print(render_quick_wins(wins, _painter(args)))
 
 
+def _choke_src(graph: BHGraph, c) -> str:
+    # a DC reached by RDP/WinRM/DCOM/SQL logon only: the route is a session on it
+    return graph.display(c.src) + (" (logon access)" if c.via_logon else "")
+
+
 def cmd_exposure(args) -> None:
     graph = _build_graph(args)
     rep = analyze_exposure(graph, top=args.top)
@@ -258,11 +270,12 @@ def cmd_exposure(args) -> None:
         )]
         for c in rep.choke_points:
             findings.append(schema.SharedFinding(
-                target=f"{graph.display(c.src)} -[{c.edge_type}]-> {graph.display(c.dst)}",
+                target=f"{_choke_src(graph, c)} -[{c.edge_type}]-> {graph.display(c.dst)}",
                 finding_type="exposure.choke-point", severity="high" if c.principals_behind else "medium",
                 evidence={"principals_behind": c.principals_behind},
                 description="Edge into Tier 0; removing it can cut up to this many principals' paths.",
-                metadata={"src": graph.display(c.src), "dst": graph.display(c.dst), "edge_type": c.edge_type},
+                metadata={"src": graph.display(c.src), "dst": graph.display(c.dst), "edge_type": c.edge_type,
+                          "src_reached_by_logon_only": c.via_logon},
             ))
         envelope = schema.build_envelope(_target_label(args, graph), findings)
         _write_report(args, envelope, "bh-pathfinder exposure")
@@ -273,7 +286,7 @@ def cmd_exposure(args) -> None:
     if rep.choke_points:
         print("\nTop choke points (edges into Tier 0, by principals that can reach their source):")
         for c in rep.choke_points:
-            print(f"  {c.principals_behind:>5}  {graph.display(c.src)} -[{c.edge_type}]-> {graph.display(c.dst)}")
+            print(f"  {c.principals_behind:>5}  {_choke_src(graph, c)} -[{c.edge_type}]-> {graph.display(c.dst)}")
 
 
 def cmd_audit(args) -> None:

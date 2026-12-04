@@ -14,7 +14,7 @@ import re
 
 from .adcs import analyze as analyze_adcs
 from .explain import get_edge_info
-from .graphmodel import BHGraph
+from .graphmodel import BHGraph, sid_has_suffix
 
 HIGH_VALUE_HINTS = ("DOMAIN ADMINS", "ENTERPRISE ADMINS", "ADMINISTRATORS", "SCHEMA ADMINS")
 
@@ -69,10 +69,10 @@ TIER0_SUFFIXES = ("-512", "-516", "-518", "-519", "-521", "-526", "-527", "-S-1-
 
 def _is_privileged(graph: BHGraph, nid: str) -> bool:
     data = graph.g.nodes.get(nid, {})
-    if data.get("admincount") or data.get("highvalue") or nid.upper().endswith(TIER0_SUFFIXES + ("-500",)):
+    if data.get("admincount") or data.get("highvalue") or sid_has_suffix(nid, TIER0_SUFFIXES + ("-500",)):
         return True
     for grp in graph.ancestors_via_memberof(nid):
-        if grp.upper().endswith(TIER0_SUFFIXES) or graph.g.nodes.get(grp, {}).get("highvalue"):
+        if sid_has_suffix(grp, TIER0_SUFFIXES) or graph.g.nodes.get(grp, {}).get("highvalue"):
             return True
         if "S-1-" not in grp.upper():
             name = (graph.g.nodes.get(grp, {}).get("name") or "").upper()
@@ -315,7 +315,9 @@ def _dedupe(wins: list[QuickWin]) -> list[QuickWin]:
     seen = set()
     out = []
     for w in wins:
-        sig = (w.title, w.target)
+        # one DCSync win per principal, not per domain: collapsing them by
+        # target hid every DCSync holder but the first
+        sig = (w.title, w.target, w.detail if "DCSync" in w.title else "")
         if sig in seen:
             continue
         seen.add(sig)

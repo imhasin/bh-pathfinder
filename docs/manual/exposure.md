@@ -29,7 +29,10 @@ Plus the [common options](index.md#common-options-every-command).
   principal may also have another route).
 
 Half replication rights (`GetChanges` or `GetChangesAll` alone) are not traversed; only the derived
-`DCSync` edge is.
+`DCSync` edge is. Logon-only access to a domain controller (CanRDP, CanPSRemote, ExecuteDCOM, SQLAdmin)
+counts only when it leads on through a privileged session on that DC; such a choke point is shown as
+`DC01.CORP.LOCAL (logon access) -[HasSession]-> ...`. Scoring is a single pass over the graph, so a
+flat network with thousands of exposed hosts stays fast.
 
 ## Example output
 

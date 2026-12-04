@@ -87,6 +87,8 @@ CONSUMED_KEYS = {
     "AllowedToAct", "LocalAdmins", "LocalGroups", "PSRemoteUsers", "RemoteDesktopUsers", "DcomUsers",
     "SQLAdmins", "Sessions", "Links", "ChildObjects", "Trusts", "CARegistryData", "EnabledCertTemplates",
 }
+_MAX_SCHEMA_KEYS = 1000   # distinct ignored fields tracked per run
+_MAX_SCHEMA_WARN = 20     # shown in the stderr warning
 METADATA_KEYS = {
     "IsDeleted", "IsACLProtected", "Status", "DomainSID", "IsDC", "ContainedBy", "InheritanceHashes",
     "UnresolvedMembers",
@@ -94,16 +96,29 @@ METADATA_KEYS = {
 
 
 def _has_content(val) -> bool:
-    """True if a collector field carries data (ignores empty lists, status flags, Collected=True)."""
-    if isinstance(val, bool) or val is None:
-        return False
-    if isinstance(val, (list, tuple)):
-        return len(val) > 0
-    if isinstance(val, dict):
-        return any(_has_content(v) for k, v in val.items() if k not in ("Collected", "FailureReason"))
-    if isinstance(val, str):
-        return bool(val.strip())
-    return True
+    """True if a collector field carries data (ignores empty lists, status flags, Collected=True).
+
+    Iterative with a node budget: field values are attacker-shaped JSON, so a
+    deeply nested or huge value must not recurse or scan without bound."""
+    stack, budget = [val], 10_000
+    while stack and budget > 0:
+        budget -= 1
+        cur = stack.pop()
+        if isinstance(cur, bool) or cur is None:
+            continue
+        if isinstance(cur, (list, tuple)):
+            if cur:
+                return True
+            continue
+        if isinstance(cur, dict):
+            stack.extend(v for k, v in cur.items() if k not in ("Collected", "FailureReason"))
+            continue
+        if isinstance(cur, str):
+            if cur.strip():
+                return True
+            continue
+        return True
+    return bool(stack)  # budget spent on a still-unscanned value: treat as content
 
 
 def _ci_get(d: dict, *keys, default=None):
@@ -195,7 +210,12 @@ class Ingestor:
             self.ingest_path(path)
         self.graph.ignored_keys = dict(self.ignored_keys)
         if self.ignored_keys and not os.environ.get("BHPF_QUIET_SCHEMA"):
-            items = ", ".join(f"{t}.{k} x{n}" for (t, k), n in sorted(self.ignored_keys.items()))
+            ranked = sorted(self.ignored_keys.items(), key=lambda kv: (-kv[1], kv[0]))
+            shown = ranked[:_MAX_SCHEMA_WARN]
+            items = ", ".join(f"{t}.{k[:64]} x{n}" for (t, k), n in shown)
+            more = len(ranked) - len(shown)
+            if more:
+                items += f", ... and {more} more"
             print(f"[!] collector fields not modelled (ignored): {_safe(items)}", file=sys.stderr)
         return self.graph
 
@@ -299,9 +319,13 @@ class Ingestor:
             if isinstance(obj, dict):
                 handler(obj)
                 for key, val in obj.items():
-                    if key in CONSUMED_KEYS or key in METADATA_KEYS or not _has_content(val):
+                    if key in CONSUMED_KEYS or key in METADATA_KEYS:
                         continue
-                    self.ignored_keys[(obj_type, key)] = self.ignored_keys.get((obj_type, key), 0) + 1
+                    slot = (obj_type, key)
+                    if slot not in self.ignored_keys and len(self.ignored_keys) >= _MAX_SCHEMA_KEYS:
+                        continue  # bounded: hostile files can carry any number of distinct keys
+                    if _has_content(val):
+                        self.ignored_keys[slot] = self.ignored_keys.get(slot, 0) + 1
 
     @staticmethod
     def _guess_type_from_filename(filename: str) -> str:

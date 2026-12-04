@@ -83,10 +83,47 @@ def _usable_source_nodes(graph: BHGraph, candidates: list[str]) -> list[str]:
 HALF_RIGHTS = {"GetChanges", "GetChangesAll", "GetChangesInFilteredSet"}
 
 
+# Edges that let a principal log on to / run code on a host as *itself*,
+# without control of the host. Reaching a domain controller this way is not a
+# takeover: such a hop cannot end a path at the DC, and the only way on from
+# there is a privileged user's session on it (BloodHound's CanRDP -> HasSession
+# chain), not the DC's own machine-account rights.
+ACCESS_ONLY_EDGES = frozenset({"CanRDP", "CanPSRemote", "ExecuteDCOM", "SQLAdmin"})
+# Real node ids are upper-cased, so a lower-case marker can never collide.
+_LOGON_SUFFIX = "::logon"
+
+
 def _traversable_copy(graph: BHGraph) -> nx.MultiDiGraph:
+    """Copy of the graph that path searches and exposure run on: half
+    replication rights removed, and access-only edges into a domain controller
+    redirected to a 'logged on to the DC' stand-in node that can only continue
+    through the DC's sessions. Stand-ins carry shadow_of=<dc id>."""
     g = graph.g.copy()
     g.remove_edges_from([(u, v, k) for u, v, k in g.edges(keys=True) if k in HALF_RIGHTS])
+    dcs = [n for n, d in g.nodes(data=True) if d.get("type") == "Computer" and graph.is_domain_controller(n)]
+    for dc in dcs:
+        access = [(u, k) for u, _, k in g.in_edges(dc, keys=True) if k in ACCESS_ONLY_EDGES]
+        if not access:
+            continue
+        stand_in = dc + _LOGON_SUFFIX
+        g.add_node(stand_in, **{**g.nodes[dc], "shadow_of": dc})
+        for u, k in access:
+            g.remove_edge(u, dc, key=k)
+            g.add_edge(u, stand_in, key=k, type=k)
+        for _, dst, k in list(g.out_edges(dc, keys=True)):
+            if k == "HasSession":
+                g.add_edge(stand_in, dst, key=k, type=k)
     return g
+
+
+def real_node(g: nx.MultiDiGraph, n: str) -> str:
+    """Map a DC logon stand-in back to the DC it stands for."""
+    return g.nodes[n].get("shadow_of", n) if g.has_node(n) else n
+
+
+def _unshadow(g: nx.MultiDiGraph, nodes: list[str], hops: list[PathHop]) -> tuple[list[str], list[PathHop]]:
+    return ([real_node(g, n) for n in nodes],
+            [PathHop(real_node(g, h.src), real_node(g, h.dst), h.edge_type) for h in hops])
 
 
 def _build_super_source(graph: BHGraph, sources: list[str]) -> nx.MultiDiGraph:
@@ -152,9 +189,9 @@ def shortest_path_hops(graph: BHGraph, sources: list[str], targets: list[str]) -
                 best_path = real_path
     if best_path is None:
         return None
-    hops = _extract_hops(g, best_path)
-    start_label = graph.display(best_path[0])
-    return PathResult(nodes=best_path, hops=hops, mode="hops", start_label=start_label)
+    nodes, hops = _unshadow(g, best_path, _extract_hops(g, best_path))
+    start_label = graph.display(nodes[0])
+    return PathResult(nodes=nodes, hops=hops, mode="hops", start_label=start_label)
 
 
 def stealthiest_path(graph: BHGraph, sources: list[str], targets: list[str]) -> PathResult | None:
@@ -208,8 +245,9 @@ def stealthiest_path(graph: BHGraph, sources: list[str], targets: list[str]) -> 
     for a, b in zip(real_path, real_path[1:]):
         key = simple[a][b]["key"]
         hops.append(PathHop(a, b, key))
-    start_label = graph.display(real_path[0])
-    return PathResult(nodes=real_path, hops=hops, mode="stealth", start_label=start_label)
+    nodes, hops = _unshadow(g, real_path, hops)
+    start_label = graph.display(nodes[0])
+    return PathResult(nodes=nodes, hops=hops, mode="stealth", start_label=start_label)
 
 
 # Edges that mean "take control of / compromise the destination object".
@@ -310,13 +348,21 @@ def find_shortcut(graph: BHGraph, result: PathResult, targets: list[str]) -> Pat
     other than the one the path already ends at - i.e. "while you're
     here, you also own this other crown-jewel group for no extra steps"."""
     already_reached = result.nodes[-1]
+    # a DC entered by logon access only offers its sessions, not its own rights
+    logon_only = {h.dst for h in result.hops if h.edge_type in ACCESS_ONLY_EDGES
+                  and graph.g.nodes.get(h.dst, {}).get("type") == "Computer" and graph.is_domain_controller(h.dst)}
     for nid in result.nodes[:-1]:
         ed_lookup = graph.g.get_edge_data
         for target in targets:
             if target == already_reached or target in result.nodes:
                 continue
-            ed = ed_lookup(nid, target)
-            if ed:
-                best_key = min(ed, key=lambda k: get_edge_info(k).cost)
+            ed = ed_lookup(nid, target) or {}
+            # same rules as the path search: no half replication rights, and
+            # logon access to a DC is not a takeover of it
+            is_dc = graph.g.nodes.get(target, {}).get("type") == "Computer"
+            keys = [k for k in ed if k not in HALF_RIGHTS and not (is_dc and k in ACCESS_ONLY_EDGES)
+                    and (nid not in logon_only or k == "HasSession")]
+            if keys:
+                best_key = min(keys, key=lambda k: get_edge_info(k).cost)
                 return PathHop(nid, target, best_key)
     return None
