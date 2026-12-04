@@ -67,6 +67,7 @@ nav:
     - paths: manual/paths.md
     - quickwins: manual/quickwins.md
     - audit: manual/audit.md
+    - exposure: manual/exposure.md
   - Recipes: recipes.md
   - Methodology: methodology.md
   - Benchmark: benchmark.md

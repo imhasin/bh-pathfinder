@@ -29,6 +29,7 @@ One input source is **required**:
 | `--owned NAME` | Mark a principal as owned/compromised (name or SID). **Repeatable.** |
 | `--owned-file FILE` | File with one owned principal name/SID per line (`#` comments allowed). |
 | `--persist-owned` | With `--neo4j-uri`: also write `owned=true` onto the matched nodes in the live DB (what BloodHound's "Mark as Owned" sets), so they show as owned in the UI too. Ignored in file mode. |
+| `--tier0-name SUBSTR` | Also treat groups whose name contains `SUBSTR` as Tier 0 path targets (e.g. a custom admin group). **Repeatable.** Well-known Tier 0 (Domain/Enterprise/Schema Admins, Administrators, RID 500, domain controllers) is always matched by SID. `BHPF_TIER0_NAMES` (comma-separated) works as a fallback. |
 | `--color {auto,always,never}` | `auto` (default) colours only on a terminal and respects `NO_COLOR`. |
 | `--json` | Machine-readable output to stdout: the **shared finding-envelope schema** (below). Available on every command. |
 | `--report FILE` | Write a **Markdown findings report** to `FILE`, built from the same schema (below). Available on every command. |
