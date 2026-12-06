@@ -89,6 +89,7 @@ class BHGraph:
             props = None
         # names/properties come from the target directory: drop terminal control chars
         name = strip_control(name)
+        node_type = strip_control(node_type)
         if props:
             props = {k: strip_control(v) for k, v in props.items()}
         if self.g.has_node(oid):
@@ -135,6 +136,7 @@ class BHGraph:
         dst = self.ensure_node(dst)
         if not src or not dst or not isinstance(edge_type, str) or src == dst:
             return
+        edge_type = strip_control(edge_type)
         if self.g.has_edge(src, dst, key=edge_type):
             return
         self.g.add_edge(src, dst, key=edge_type, type=edge_type, source_props=source_props if isinstance(source_props, dict) else {})

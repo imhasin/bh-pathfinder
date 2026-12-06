@@ -19,13 +19,19 @@ from pathlib import Path
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 
 
-def strip_control(value):
+def strip_control(value, _depth: int = 0):
     """Remove terminal-control characters from a string (tabs/newlines kept).
-    Non-strings, and lists of strings, are handled; everything else is returned as-is."""
+    Strings are cleaned, and lists/dicts of them recursively (depth-bounded, since the
+    value is attacker-shaped JSON); everything else is returned as-is."""
     if isinstance(value, str):
         return _CONTROL.sub("", value)
+    if _depth >= 8:
+        return value
     if isinstance(value, list):
-        return [_CONTROL.sub("", v) if isinstance(v, str) else v for v in value]
+        return [strip_control(v, _depth + 1) for v in value]
+    if isinstance(value, dict):
+        return {(_CONTROL.sub("", k) if isinstance(k, str) else k): strip_control(v, _depth + 1)
+                for k, v in value.items()}
     return value
 
 
