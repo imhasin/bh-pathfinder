@@ -47,3 +47,14 @@ def test_zip_total_limit(tmp_path, monkeypatch):
             zf.writestr(f"{i}_users.json", small)
     with pytest.raises(ValueError):
         ingest.Ingestor().ingest_path(str(z))
+
+
+def test_type_labels_and_nested_props_are_sanitised():
+    from bh_pathfinder.graphmodel import BHGraph
+    g = BHGraph()
+    g.add_node("S-1-5-21-1-1", "User\x1b]0;x\x07", "u", props={"n": {"d": ["a\x1b[31m"]}})
+    g.add_node("S-1-5-21-1-2", "Group", "g")
+    g.add_edge("S-1-5-21-1-1", "S-1-5-21-1-2", "Member\x1bOf")
+    assert "\x1b" not in g.g.nodes["S-1-5-21-1-1"]["type"]
+    assert g.g.nodes["S-1-5-21-1-1"]["props"]["n"]["d"] == ["a[31m"]
+    assert all("\x1b" not in k for _, _, k in g.g.edges(keys=True))

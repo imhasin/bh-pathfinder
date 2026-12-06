@@ -53,7 +53,7 @@ def _load_owned(graph: BHGraph, owned_args: list[str] | None, owned_file: str | 
         names.extend(line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#"))
     for n in names:
         if not graph.mark_owned(n):
-            print(f"[!] warning: couldn't find a node matching owned principal '{n}'", file=sys.stderr)
+            print(f"[!] warning: couldn't find a node matching owned principal '{strip_control(n)}'", file=sys.stderr)
 
 
 def _maybe_persist_owned(graph: BHGraph, args) -> None:
