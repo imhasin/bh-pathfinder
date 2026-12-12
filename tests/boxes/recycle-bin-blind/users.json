@@ -1,0 +1,30 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-1106",
+   "Properties": {
+    "name": "svc_archive@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000004-2000000004-3000000004-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000004-2000000004-3000000004-500",
+   "Properties": {
+    "name": "administrator@RECYCLE.EXAMPLE.LOCAL",
+    "domain": "RECYCLE.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000004-2000000004-3000000004-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 2,
+  "version": 6
+ }
+}

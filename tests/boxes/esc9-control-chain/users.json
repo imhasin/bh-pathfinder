@@ -1,0 +1,64 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-1104",
+   "Properties": {
+    "name": "amy.lee@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000005-2000000005-3000000005-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-1106",
+   "Properties": {
+    "name": "mgmt_svc@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000005-2000000005-3000000005-1105",
+     "PrincipalType": "Group",
+     "RightName": "GenericWrite",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000005-2000000005-3000000005-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-1107",
+   "Properties": {
+    "name": "cert_operator@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000005-2000000005-3000000005-1106",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000005-2000000005-3000000005-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000005-2000000005-3000000005-500",
+   "Properties": {
+    "name": "administrator@ESC9.EXAMPLE.LOCAL",
+    "domain": "ESC9.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000005-2000000005-3000000005-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 4,
+  "version": 6
+ }
+}

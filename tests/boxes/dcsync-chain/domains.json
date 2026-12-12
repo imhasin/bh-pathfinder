@@ -1,0 +1,35 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000002-2000000002-3000000002",
+   "Properties": {
+    "name": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "domain": "DCSYNCCHAIN.EXAMPLE.LOCAL",
+    "functionallevel": "2016",
+    "highvalue": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000002-2000000002-3000000002-1341",
+     "PrincipalType": "User",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000000002-2000000002-3000000002-1341",
+     "PrincipalType": "User",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    }
+   ],
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": []
+  }
+ ],
+ "meta": {
+  "type": "domains",
+  "count": 1,
+  "version": 6
+ }
+}

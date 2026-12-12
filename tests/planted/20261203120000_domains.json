@@ -1,0 +1,160 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000",
+   "Properties": {
+    "name": "CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "functionallevel": "2016",
+    "distinguishedname": "DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-519",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-519",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "CORP.LOCAL-S-1-5-32-544",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "CORP.LOCAL-S-1-5-32-544",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-516",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1105",
+     "PrincipalType": "User",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1105",
+     "PrincipalType": "User",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1106",
+     "PrincipalType": "User",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1207",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1208",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": [],
+   "GPOChanges": {
+    "LocalAdmins": [],
+    "RemoteDesktopUsers": [],
+    "DcomUsers": [],
+    "PSRemoteUsers": [],
+    "AffectedComputers": []
+   }
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4000-5000-6000",
+   "Properties": {
+    "name": "FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "functionallevel": "2016",
+    "distinguishedname": "DC=FILIALE,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-4000-5000-6000-512",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-4000-5000-6000-512",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "FILIALE.LOCAL-S-1-5-32-544",
+     "PrincipalType": "Group",
+     "RightName": "GetChanges",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "FILIALE.LOCAL-S-1-5-32-544",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-4000-5000-6000-516",
+     "PrincipalType": "Group",
+     "RightName": "GetChangesAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Trusts": [],
+   "Links": [],
+   "ChildObjects": [],
+   "GPOChanges": {
+    "LocalAdmins": [],
+    "RemoteDesktopUsers": [],
+    "DcomUsers": [],
+    "PSRemoteUsers": [],
+    "AffectedComputers": []
+   }
+  }
+ ],
+ "meta": {
+  "methods": 521215,
+  "type": "domains",
+  "count": 2,
+  "version": 6
+ }
+}

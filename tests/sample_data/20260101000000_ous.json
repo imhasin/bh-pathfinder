@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-3000",
+      "Properties": {
+        "name": "FINANCE@CORP.LOCAL"
+      },
+      "ChildObjects": [],
+      "Aces": [
+        {
+          "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-513",
+          "PrincipalType": "Group",
+          "RightName": "GenericWrite",
+          "IsInherited": false
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "type": "ous",
+    "count": 1,
+    "version": 6
+  }
+}

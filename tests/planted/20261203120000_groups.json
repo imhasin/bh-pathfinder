@@ -1,0 +1,633 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "domain admins",
+    "admincount": true,
+    "description": null,
+    "distinguishedname": "CN=DOMAIN ADMINS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "Owns",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-500",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1205",
+     "ObjectType": "Group"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1211",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "enterprise admins",
+    "admincount": true,
+    "description": null,
+    "distinguishedname": "CN=ENTERPRISE ADMINS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "Owns",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "CORP.LOCAL-S-1-5-32-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "administrators",
+    "admincount": true,
+    "description": null,
+    "distinguishedname": "CN=ADMINISTRATORS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "Owns",
+     "IsInherited": false
+    },
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-512",
+     "PrincipalType": "Group",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-512",
+     "ObjectType": "Group"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-519",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-516",
+   "Properties": {
+    "name": "DOMAIN CONTROLLERS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "domain controllers",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMAIN CONTROLLERS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1001",
+     "ObjectType": "Computer"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-513",
+   "Properties": {
+    "name": "DOMAIN USERS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "domain users",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMAIN USERS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-500",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-502",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1102",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1103",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1104",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1105",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1106",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1107",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1108",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1109",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1110",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1111",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1112",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1113",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1114",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1115",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1116",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1117",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1118",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1119",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-515",
+   "Properties": {
+    "name": "DOMAIN COMPUTERS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "domain computers",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMAIN COMPUTERS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1301",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1302",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1303",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1304",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1305",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1306",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1307",
+     "ObjectType": "Computer"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1308",
+     "ObjectType": "Computer"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1201",
+   "Properties": {
+    "name": "IT SUPPORT@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "it support",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=IT SUPPORT,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1212",
+     "PrincipalType": "Group",
+     "RightName": "WriteDacl",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1107",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1108",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1202",
+   "Properties": {
+    "name": "SERVER ADMINS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "server admins",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=SERVER ADMINS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000-2000-3000-1201",
+     "PrincipalType": "Group",
+     "RightName": "GenericWrite",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1203",
+   "Properties": {
+    "name": "NEST L1@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "nest l1",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=NEST L1,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1102",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1204",
+   "Properties": {
+    "name": "NEST L2@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "nest l2",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=NEST L2,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1203",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1205",
+   "Properties": {
+    "name": "NEST L3@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "nest l3",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=NEST L3,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1204",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1207",
+   "Properties": {
+    "name": "REPL GROUP A@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "repl group a",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=REPL GROUP A,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1104",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1208",
+   "Properties": {
+    "name": "REPL GROUP B@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "repl group b",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=REPL GROUP B,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1104",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1209",
+   "Properties": {
+    "name": "WORKSTATION ADMINISTRATORS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "workstation administrators",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=WORKSTATION ADMINISTRATORS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1115",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1210",
+   "Properties": {
+    "name": "DOMAIN ADMINS REPORTING@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "domain admins reporting",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMAIN ADMINS REPORTING,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1116",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1211",
+   "Properties": {
+    "name": "TIER0 SERVICE ACCOUNTS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "tier0 service accounts",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=TIER0 SERVICE ACCOUNTS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1103",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1212",
+   "Properties": {
+    "name": "OPERATIONS@CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "operations",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=OPERATIONS,CN=USERS,DC=CORP,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1118",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4000-5000-6000-512",
+   "Properties": {
+    "name": "DOMÄNEN-ADMINS@FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "samaccountname": "domänen-admins",
+    "admincount": true,
+    "description": null,
+    "distinguishedname": "CN=DOMÄNEN-ADMINS,CN=USERS,DC=FILIALE,DC=LOCAL"
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-4000-5000-6000-2102",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2101",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "FILIALE.LOCAL-S-1-5-32-544",
+   "Properties": {
+    "name": "ADMINISTRATOREN@FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "samaccountname": "administratoren",
+    "admincount": true,
+    "description": null,
+    "distinguishedname": "CN=ADMINISTRATOREN,CN=USERS,DC=FILIALE,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-512",
+     "ObjectType": "Group"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4000-5000-6000-516",
+   "Properties": {
+    "name": "DOMÄNENCONTROLLER@FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "samaccountname": "domänencontroller",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMÄNENCONTROLLER,CN=USERS,DC=FILIALE,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2001",
+     "ObjectType": "Computer"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4000-5000-6000-513",
+   "Properties": {
+    "name": "DOMÄNEN-BENUTZER@FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "samaccountname": "domänen-benutzer",
+    "admincount": false,
+    "description": null,
+    "distinguishedname": "CN=DOMÄNEN-BENUTZER,CN=USERS,DC=FILIALE,DC=LOCAL"
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2101",
+     "ObjectType": "User"
+    },
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2102",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "methods": 521215,
+  "type": "groups",
+  "count": 21,
+  "version": 6
+ }
+}

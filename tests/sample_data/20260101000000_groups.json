@@ -1,0 +1,91 @@
+{
+  "data": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-512",
+      "Properties": {
+        "name": "DOMAIN ADMINS@CORP.LOCAL",
+        "highvalue": true,
+        "admincount": true
+      },
+      "Members": [
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1601",
+          "ObjectType": "User"
+        }
+      ],
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1500",
+      "Properties": {
+        "name": "IT SUPPORT@CORP.LOCAL",
+        "highvalue": false,
+        "admincount": false
+      },
+      "Members": [],
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1501",
+      "Properties": {
+        "name": "HELPDESK@CORP.LOCAL",
+        "highvalue": false,
+        "admincount": false
+      },
+      "Members": [
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1600",
+          "ObjectType": "User"
+        }
+      ],
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1500",
+      "Properties": {
+        "name": "IT SUPPORT@CORP.LOCAL"
+      },
+      "Members": [],
+      "Aces": [
+        {
+          "PrincipalSID": "S-1-5-21-1111111111-2222222222-3333333333-1501",
+          "PrincipalType": "Group",
+          "RightName": "GenericAll",
+          "IsInherited": false
+        }
+      ]
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-513",
+      "Properties": {
+        "name": "DOMAIN USERS@CORP.LOCAL",
+        "highvalue": false,
+        "admincount": false
+      },
+      "Members": [
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1600",
+          "ObjectType": "User"
+        },
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1601",
+          "ObjectType": "User"
+        },
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1602",
+          "ObjectType": "User"
+        },
+        {
+          "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1603",
+          "ObjectType": "User"
+        }
+      ],
+      "Aces": []
+    }
+  ],
+  "meta": {
+    "type": "groups",
+    "count": 5,
+    "version": 6
+  }
+}

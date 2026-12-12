@@ -1,0 +1,28 @@
+Owned -> Domain Admins
+======================
+
+Start:  User JDOE@CORP.LOCAL
+End:    Group DOMAIN ADMINS@CORP.LOCAL
+Length: 5 hop(s)  (1 noisy)
+Flow:   JDOE@CORP.LOCAL -[MemberOf]-> HELPDESK@CORP.LOCAL -[GenericAll]-> IT SUPPORT@CORP.LOCAL -[AdminTo]-> WS02.CORP.LOCAL -[HasSession]-> ADMIN_ALICE@CORP.LOCAL -[MemberOf]-> DOMAIN ADMINS@CORP.LOCAL
+
+Hop 1: [MemberOf] User JDOE@CORP.LOCAL -> Group HELPDESK@CORP.LOCAL
+  User JDOE@CORP.LOCAL is a member of Group HELPDESK@CORP.LOCAL.
+  How: No action needed here - this is inherited group membership. Every ACE, local-admin right, or session right granted to Group HELPDESK@CORP.LOCAL is also usable by User JDOE@CORP.LOCAL (group nesting is transitive in AD).
+
+Hop 2: [GenericAll] Group HELPDESK@CORP.LOCAL -> Group IT SUPPORT@CORP.LOCAL
+  Group HELPDESK@CORP.LOCAL has full control (GenericAll) over Group IT SUPPORT@CORP.LOCAL.
+  How: Full control means pick whichever is fastest: if Group IT SUPPORT@CORP.LOCAL is a user, reset its password (net rpc / Set-DomainUserPassword) or write a shadow credential (certipy/Whisker). If Group IT SUPPORT@CORP.LOCAL is a group, add Group HELPDESK@CORP.LOCAL as a member (net rpc group addmem). If Group IT SUPPORT@CORP.LOCAL is a computer, set msDS-AllowedToActOnBehalfOfOtherIdentity for an RBCD attack (impacket rbcd.py / wrap with getST.py).
+  Note: this hop is likely to be noticed (lockout/reset/alert-worthy).
+
+Hop 3: [AdminTo] Group IT SUPPORT@CORP.LOCAL -> Computer WS02.CORP.LOCAL
+  Group IT SUPPORT@CORP.LOCAL has local administrator rights on Computer WS02.CORP.LOCAL.
+  How: RDP/PSRemote/PsExec/wmiexec onto Computer WS02.CORP.LOCAL as Group IT SUPPORT@CORP.LOCAL and you have SYSTEM-equivalent control: dump LSASS (nxc smb <target> -u USER -p PASS -M lsassy, or secretsdump.py -sam/-lsa) to pull cached credentials and local hashes for the next hop.
+
+Hop 4: [HasSession] Computer WS02.CORP.LOCAL -> User ADMIN_ALICE@CORP.LOCAL
+  A user is (or recently was) logged on to Computer WS02.CORP.LOCAL, which gives whoever controls Computer WS02.CORP.LOCAL a shot at harvesting User ADMIN_ALICE@CORP.LOCAL's credentials.
+  How: If you already have admin on Computer WS02.CORP.LOCAL, dump its memory (nxc smb <source> -u USER -p PASS -M lsassy, or secretsdump.py) to pull User ADMIN_ALICE@CORP.LOCAL's cached credentials/hash out of LSASS.
+
+Hop 5: [MemberOf] User ADMIN_ALICE@CORP.LOCAL -> Group DOMAIN ADMINS@CORP.LOCAL
+  User ADMIN_ALICE@CORP.LOCAL is a member of Group DOMAIN ADMINS@CORP.LOCAL.
+  How: No action needed here - this is inherited group membership. Every ACE, local-admin right, or session right granted to Group DOMAIN ADMINS@CORP.LOCAL is also usable by User ADMIN_ALICE@CORP.LOCAL (group nesting is transitive in AD).

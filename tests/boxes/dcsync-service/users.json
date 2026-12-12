@@ -1,0 +1,42 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000014-2000000014-3000000014-1105",
+   "Properties": {
+    "name": "fred.lane@DCSYNCSVC.EXAMPLE.LOCAL",
+    "domain": "DCSYNCSVC.EXAMPLE.LOCAL",
+    "enabled": true,
+    "dontreqpreauth": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000014-2000000014-3000000014-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000014-2000000014-3000000014-1109",
+   "Properties": {
+    "name": "svc_reports@DCSYNCSVC.EXAMPLE.LOCAL",
+    "domain": "DCSYNCSVC.EXAMPLE.LOCAL",
+    "enabled": true,
+    "pwdneverexpires": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000014-2000000014-3000000014-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000014-2000000014-3000000014-500",
+   "Properties": {
+    "name": "administrator@DCSYNCSVC.EXAMPLE.LOCAL",
+    "domain": "DCSYNCSVC.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000014-2000000014-3000000014-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 3,
+  "version": 6
+ }
+}

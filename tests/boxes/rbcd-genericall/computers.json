@@ -1,0 +1,36 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000015-2000000015-3000000015-1000",
+   "Properties": {
+    "name": "DC@RBCD.EXAMPLE.LOCAL",
+    "domain": "RBCD.EXAMPLE.LOCAL",
+    "enabled": true,
+    "isdc": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000015-2000000015-3000000015-1105",
+     "PrincipalType": "User",
+     "RightName": "GenericAll",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000015-2000000015-3000000015-515",
+   "Sessions": {
+    "Results": [
+     {
+      "ComputerSID": "S-1-5-21-1000000015-2000000015-3000000015-1000",
+      "UserSID": "S-1-5-21-1000000015-2000000015-3000000015-500"
+     }
+    ],
+    "Collected": true
+   }
+  }
+ ],
+ "meta": {
+  "type": "computers",
+  "count": 1,
+  "version": 6
+ }
+}

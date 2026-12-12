@@ -1,0 +1,70 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-513",
+   "Properties": {
+    "name": "DOMAIN USERS@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1144",
+   "Properties": {
+    "name": "IT HELPDESK@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1143",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1143",
+   "Properties": {
+    "name": "kevin.hale@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "enabled": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000009-2000000009-3000000009-513"
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1150",
+   "Properties": {
+    "name": "svc_web@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "enabled": true,
+    "trustedtoauth": true
+   },
+   "Aces": [
+    {
+     "PrincipalSID": "S-1-5-21-1000000009-2000000009-3000000009-1144",
+     "PrincipalType": "Group",
+     "RightName": "ReadGMSAPassword",
+     "IsInherited": false
+    }
+   ],
+   "PrimaryGroupSID": "S-1-5-21-1000000009-2000000009-3000000009-513",
+   "AllowedToDelegate": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-1000"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000009-2000000009-3000000009-500",
+   "Properties": {
+    "name": "administrator@GMSA.EXAMPLE.LOCAL",
+    "domain": "GMSA.EXAMPLE.LOCAL",
+    "enabled": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "PrimaryGroupSID": "S-1-5-21-1000000009-2000000009-3000000009-513"
+  }
+ ],
+ "meta": {
+  "type": "users",
+  "count": 3,
+  "version": 6
+ }
+}

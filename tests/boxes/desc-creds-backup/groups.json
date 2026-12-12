@@ -1,0 +1,71 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-512",
+   "Properties": {
+    "name": "DOMAIN ADMINS@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-500",
+     "ObjectType": "User"
+    }
+   ]
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-513",
+   "Properties": {
+    "name": "DOMAIN USERS@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL"
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-519",
+   "Properties": {
+    "name": "ENTERPRISE ADMINS@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-544",
+   "Properties": {
+    "name": "ADMINISTRATORS@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "highvalue": true,
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": []
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-551",
+   "Properties": {
+    "name": "BACKUP OPERATORS@DESCCREDS.EXAMPLE.LOCAL",
+    "domain": "DESCCREDS.EXAMPLE.LOCAL",
+    "admincount": true
+   },
+   "Aces": [],
+   "Members": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000000006-2000000006-3000000006-1106",
+     "ObjectType": "User"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "type": "groups",
+  "count": 5,
+  "version": 6
+ }
+}

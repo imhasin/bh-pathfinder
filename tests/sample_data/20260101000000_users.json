@@ -1,0 +1,60 @@
+{
+  "data": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1600",
+      "Properties": {
+        "name": "JDOE@CORP.LOCAL",
+        "enabled": true,
+        "admincount": false,
+        "hasspn": false,
+        "dontreqpreauth": false
+      },
+      "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-513",
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1601",
+      "Properties": {
+        "name": "ADMIN_ALICE@CORP.LOCAL",
+        "enabled": true,
+        "admincount": true,
+        "hasspn": false,
+        "dontreqpreauth": false
+      },
+      "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-513",
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1602",
+      "Properties": {
+        "name": "SVC_SQL@CORP.LOCAL",
+        "enabled": true,
+        "admincount": true,
+        "hasspn": true,
+        "dontreqpreauth": false,
+        "serviceprincipalnames": [
+          "MSSQLSvc/db01.corp.local:1433"
+        ]
+      },
+      "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-513",
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1603",
+      "Properties": {
+        "name": "ASREP_USER@CORP.LOCAL",
+        "enabled": true,
+        "admincount": false,
+        "hasspn": false,
+        "dontreqpreauth": true
+      },
+      "PrimaryGroupSID": "S-1-5-21-1111111111-2222222222-3333333333-513",
+      "Aces": []
+    }
+  ],
+  "meta": {
+    "type": "users",
+    "count": 4,
+    "version": 6
+  }
+}

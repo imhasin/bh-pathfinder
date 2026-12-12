@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2000",
+      "Properties": {
+        "name": "WS02.CORP.LOCAL",
+        "enabled": true,
+        "isdc": false,
+        "unconstraineddelegation": false,
+        "haslaps": true
+      },
+      "LocalAdmins": {
+        "Results": [
+          {
+            "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-1500",
+            "ObjectType": "Group"
+          }
+        ]
+      },
+      "Sessions": {
+        "Results": [
+          {
+            "ComputerSID": "S-1-5-21-1111111111-2222222222-3333333333-2000",
+            "UserSID": "S-1-5-21-1111111111-2222222222-3333333333-1601"
+          }
+        ]
+      },
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2001",
+      "Properties": {
+        "name": "WS03.CORP.LOCAL",
+        "enabled": true,
+        "isdc": false,
+        "unconstraineddelegation": true,
+        "haslaps": false
+      },
+      "Aces": []
+    },
+    {
+      "ObjectIdentifier": "S-1-5-21-1111111111-2222222222-3333333333-2002",
+      "Properties": {
+        "name": "DC01.CORP.LOCAL",
+        "enabled": true,
+        "isdc": true,
+        "unconstraineddelegation": false,
+        "haslaps": false
+      },
+      "Aces": []
+    }
+  ],
+  "meta": {
+    "type": "computers",
+    "count": 3,
+    "version": 6
+  }
+}

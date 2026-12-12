@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bh-pathfinder"
+dynamic = ["version"]
+description = "Standalone BloodHound quick-win hunter and Domain Admins path finder for bloodhound-python / SharpHound(CE) / nxc bloodhound output, with plain-English per-hop explanations"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "networkx>=3.0,<4",
+]
+
+[project.optional-dependencies]
+neo4j = ["neo4j>=5.0,<7"]
+dev = ["pytest>=7", "pytest-cov>=4", "neo4j>=5.0,<7"]
+
+[project.scripts]
+bh-pathfinder = "bh_pathfinder.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bh_pathfinder"]
+
+# Version comes from git: tag vX.Y.Z = release, every commit after it builds as
+# X.Y.(Z+1).devN+g<hash>, so each push is a new version and `pipx upgrade`
+# both reinstalls and reports it. Fallback is for builds without git metadata
+# (e.g. a GitHub source zip).
+[tool.hatch.version]
+source = "vcs"
+raw-options = { fallback_version = "0.0.0+unknown" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "adversarial: hostile/malformed input must never crash, hang or exhaust memory",
+]
+
+[tool.coverage.run]
+source = ["bh_pathfinder"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

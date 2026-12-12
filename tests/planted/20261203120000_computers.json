@@ -1,0 +1,687 @@
+{
+ "data": [
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1001",
+   "Properties": {
+    "name": "DC01.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "DC01$",
+    "enabled": true,
+    "unconstraineddelegation": true,
+    "trustedtoauth": false,
+    "isdc": true,
+    "haslaps": false,
+    "operatingsystem": "Windows Server 2022 Standard",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/dc01",
+     "ldap/dc01.corp.local"
+    ],
+    "distinguishedname": "CN=DC01,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-516",
+   "IsDC": true,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [
+     {
+      "UserSID": "S-1-5-21-1000-2000-3000-1101",
+      "ComputerSID": "S-1-5-21-1000-2000-3000-1001"
+     }
+    ],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1001-544",
+     "Name": "ADMINISTRATORS@DC01.CORP.LOCAL",
+     "Results": [],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1301",
+   "Properties": {
+    "name": "WEB01.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WEB01$",
+    "enabled": true,
+    "unconstraineddelegation": true,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows Server 2022 Standard",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/web01"
+    ],
+    "distinguishedname": "CN=WEB01,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1301-544",
+     "Name": "ADMINISTRATORS@WEB01.CORP.LOCAL",
+     "Results": [],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1302",
+   "Properties": {
+    "name": "APP01.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "APP01$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": true,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows Server 2022 Standard",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/app01"
+    ],
+    "distinguishedname": "CN=APP01,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1001",
+     "ObjectType": "Computer"
+    }
+   ],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1302-544",
+     "Name": "ADMINISTRATORS@APP01.CORP.LOCAL",
+     "Results": [],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1303",
+   "Properties": {
+    "name": "SRV01.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "SRV01$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows Server 2022 Standard",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/srv01"
+    ],
+    "distinguishedname": "CN=SRV01,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [
+     {
+      "UserSID": "S-1-5-21-1000-2000-3000-1101",
+      "ComputerSID": "S-1-5-21-1000-2000-3000-1303"
+     }
+    ],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1303-544",
+     "Name": "ADMINISTRATORS@SRV01.CORP.LOCAL",
+     "Results": [
+      {
+       "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1202",
+       "ObjectType": "Group"
+      }
+     ],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1304",
+   "Properties": {
+    "name": "WKS01.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WKS01$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/wks01"
+    ],
+    "distinguishedname": "CN=WKS01,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [
+     {
+      "UserSID": "S-1-5-21-1000-2000-3000-1115",
+      "ComputerSID": "S-1-5-21-1000-2000-3000-1304"
+     }
+    ],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1304-544",
+     "Name": "ADMINISTRATORS@WKS01.CORP.LOCAL",
+     "Results": [
+      {
+       "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1209",
+       "ObjectType": "Group"
+      }
+     ],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1305",
+   "Properties": {
+    "name": "WKS02.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WKS02$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/wks02"
+    ],
+    "distinguishedname": "CN=WKS02,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1305-544",
+     "Name": "ADMINISTRATORS@WKS02.CORP.LOCAL",
+     "Results": [
+      {
+       "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1209",
+       "ObjectType": "Group"
+      }
+     ],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1306",
+   "Properties": {
+    "name": "WKS03.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WKS03$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/wks03"
+    ],
+    "distinguishedname": "CN=WKS03,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1306-544",
+     "Name": "ADMINISTRATORS@WKS03.CORP.LOCAL",
+     "Results": [
+      {
+       "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1209",
+       "ObjectType": "Group"
+      }
+     ],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1307",
+   "Properties": {
+    "name": "WKS04.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WKS04$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/wks04"
+    ],
+    "distinguishedname": "CN=WKS04,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [
+     {
+      "UserSID": "S-1-5-21-1000-2000-3000-1118",
+      "ComputerSID": "S-1-5-21-1000-2000-3000-1307"
+     }
+    ],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1307-544",
+     "Name": "ADMINISTRATORS@WKS04.CORP.LOCAL",
+     "Results": [
+      {
+       "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1117",
+       "ObjectType": "User"
+      }
+     ],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1308",
+   "Properties": {
+    "name": "WKS05.CORP.LOCAL",
+    "domain": "CORP.LOCAL",
+    "domainsid": "S-1-5-21-1000-2000-3000",
+    "samaccountname": "WKS05$",
+    "enabled": true,
+    "unconstraineddelegation": false,
+    "trustedtoauth": false,
+    "isdc": false,
+    "haslaps": true,
+    "operatingsystem": "Windows 11 Enterprise",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/wks05"
+    ],
+    "distinguishedname": "CN=WKS05,OU=COMPUTERS,DC=CORP,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-1000-2000-3000-515",
+   "IsDC": false,
+   "DomainSID": "S-1-5-21-1000-2000-3000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [
+     {
+      "UserSID": "S-1-5-21-1000-2000-3000-1102",
+      "ComputerSID": "S-1-5-21-1000-2000-3000-1308"
+     }
+    ],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-1000-2000-3000-1308-544",
+     "Name": "ADMINISTRATORS@WKS05.CORP.LOCAL",
+     "Results": [],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  },
+  {
+   "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2001",
+   "Properties": {
+    "name": "DC02.FILIALE.LOCAL",
+    "domain": "FILIALE.LOCAL",
+    "domainsid": "S-1-5-21-4000-5000-6000",
+    "samaccountname": "DC02$",
+    "enabled": true,
+    "unconstraineddelegation": true,
+    "trustedtoauth": false,
+    "isdc": true,
+    "haslaps": false,
+    "operatingsystem": "Windows Server 2022 Standard",
+    "lastlogon": 1795996400,
+    "lastlogontimestamp": 1795996400,
+    "pwdlastset": 1795136000,
+    "whencreated": 1726880000,
+    "description": null,
+    "serviceprincipalnames": [
+     "HOST/dc02",
+     "ldap/dc02.filiale.local"
+    ],
+    "distinguishedname": "CN=DC02,OU=COMPUTERS,DC=FILIALE,DC=LOCAL",
+    "sidhistory": []
+   },
+   "Aces": [],
+   "IsDeleted": false,
+   "IsACLProtected": false,
+   "PrimaryGroupSID": "S-1-5-21-4000-5000-6000-516",
+   "IsDC": true,
+   "DomainSID": "S-1-5-21-4000-5000-6000",
+   "AllowedToDelegate": [],
+   "AllowedToAct": [],
+   "HasSIDHistory": [],
+   "DumpSMSAPassword": [],
+   "Sessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "PrivilegedSessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "RegistrySessions": {
+    "Results": [],
+    "Collected": true,
+    "FailureReason": null
+   },
+   "LocalGroups": [
+    {
+     "ObjectIdentifier": "S-1-5-21-4000-5000-6000-2001-544",
+     "Name": "ADMINISTRATORS@DC02.FILIALE.LOCAL",
+     "Results": [],
+     "LocalNames": [],
+     "Collected": true,
+     "FailureReason": null
+    }
+   ],
+   "UserRights": [],
+   "Status": null
+  }
+ ],
+ "meta": {
+  "methods": 521215,
+  "type": "computers",
+  "count": 10,
+  "version": 6
+ }
+}
